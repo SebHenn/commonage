@@ -19,7 +19,7 @@ does not belong in a public place.
 
 | Version | Security fixes | For how long |
 |---|---|---|
-| The newest minor (today 0.5; after 1.0, the newest 1.x) | Yes: Commonage, and relevant fixes in .NET, libvips and the base images, as a rule within a week of a fix being available | As long as it is the newest |
+| The newest minor (today 0.8; after 1.0, the newest 1.x) | Yes: Commonage, and relevant fixes in .NET, libvips and the base images, as a rule within a week of a fix being available | As long as it is the newest |
 | Any older minor | No | Update to the newest one |
 
 "Fix" means a bug-fix release of the newest minor (for example 0.5.1). Fixes are not made for older minors, and there is

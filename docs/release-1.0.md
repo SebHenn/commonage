@@ -4,7 +4,7 @@ What has to be true before Commonage is called 1.0, how each condition is checke
 written down so that it is checked, not remembered. The plan behind it is in
 [plan-m28-toward-1-0.md](plan-m28-toward-1-0.md), part 3.
 
-Status written on 2026-11-23, on top of v0.5.0 with M28 parts 1 and 2 merged. **Not every condition is met, and this page says
+Status written on 2026-11-23, on top of v0.5.0 with M28 parts 1 and 2 merged; the upgrade rows and the version lists were brought up to 0.8.0 on 2026-11-28. **Not every condition is met, and this page says
 which.** Nothing here changes how the program behaves.
 
 ## What 1.0 means
@@ -37,18 +37,17 @@ database all come back, refuses an unknown release, a wrong version and an updat
 code in the pull request, checks that updating to the version it is already on changes nothing, and finally restores the old
 release's backup into the new version (the app upgrades that database when it starts) and checks the content is back.
 
-Which minors are covered: the published images are 0.1.1, 0.2.0, 0.3.0, 0.4.0, 0.4.1, 0.5.0, 0.6.0 and 0.7.0 (checked against the registry's
-tag list on 2026-11-23). v0.1.0 never had an image, so 0.1 is tested as v0.1.1. The `update-from` job in `ci.yml` runs one
+Which minors are covered: the published images are 0.1.1, 0.2.0, 0.3.0, 0.4.0, 0.4.1, 0.5.0, 0.6.0, 0.7.0 and 0.8.0 (0.1.1 to 0.6.0 checked against the registry's
+tag list on 2026-11-23; 0.7.0 and 0.8.0 by their release runs). v0.1.0 never had an image, so 0.1 is tested as v0.1.1. The `update-from` job in `ci.yml` runs one
 matrix entry for each of 0.1 to 0.7 with `fail-fast: false`; the older `update` job still tests the newest earlier release. A
 new minor needs a new line in the matrix. The `update-from-*` check names are new and are not required checks until the
 maintainer makes them so.
 
 What is **not** shown, said plainly:
 
-- The matrix has not run in CI yet, and `scripts/test-update.sh` was **not run here** (Docker Desktop was not running, and it
-  is not started without asking). It passes `sh -n` and its release selection was checked against the tags only. Releases
-  0.1 to 0.4 have not been tried by this script at all: an old release's own scripts or health check may need a small fix the
-  first time. Read the first CI run before ticking this condition.
+- The upgrade from 0.1 to 0.7 and the `update` job passed in CI on the 0.8.0 release commit (checked 2026-11-28). The jobs run in CI only:
+  `scripts/test-update.sh` was not run on the maintainer's machine, and an old release's own scripts or health check may still need a
+  small fix the first time a new minor is added.
 - Only the newest patch of each minor is the starting point (0.4.0 is not tried separately from 0.4.1).
 - The archive in it holds the demo content, not a large or old one.
 
@@ -101,4 +100,4 @@ repository. The maintainer should check them against the pull requests (#72 and 
 3. Add a second reviewer of the `release` environment, or someone who takes over (condition 5); see [handover.md](handover.md).
 4. Run and date the final privacy review, and confirm the log above.
 5. Find a group, and decide when "supported" is announced.
-6. Check the README status line, which still says v0.4.
+6. (Done with 0.8.0: the README status line says v0.8.)

@@ -56,7 +56,7 @@ Estimates assume about 10 hours a week. Every milestone ends with something demo
   describes, so there is never a change without an entry or the other way round. Actions are stored by name. An
   entry keeps the item's title and the account name as they were, so it still makes sense after either is deleted
   (the link to the item is set to null). It never holds contributor names or email addresses, so removing a
-  contributor's data never touches the log. Entries are kept indefinitely for now.
+  contributor's data never touches the log. Entries are kept for as long as the retention setting says (M18; the default is always).
 - Export: one ZIP with `archive.json` (complete, versioned format), `items.csv` (for spreadsheets, protected
   against formula injection), the original files and a README; streamed to the browser, so no temporary copy is
   needed. Files are checked against their SHA-256 while exporting. Contributor names and emails only on request.
@@ -83,7 +83,7 @@ Estimates assume about 10 hours a week. Every milestone ends with something demo
   checks but no approving review; nobody can bypass the rules. GitHub does not let authors approve their own pull
   requests, so Scorecard's branch protection and code review alerts are dismissed for this reason. Require a review
   when a second maintainer joins.
-- Every public page queries `CommonageDbContext.PublishedItems`, never `ArchiveItems` directly.
+- Every public page queries `CommonageDbContext.VisibleItems` (it was `PublishedItems` before M27), never `ArchiveItems` directly.
 - Migrations are applied automatically at startup (single-instance self-hosting).
 - UI text is English-keyed and translated through `Resources/SharedResource.{culture}.resx`.
 - **Languages.** Commonage is meant to support most languages in the long run, for its interface and for the
@@ -121,7 +121,7 @@ Estimates assume about 10 hours a week. Every milestone ends with something demo
 - Tags are a `Tag` table with a many-to-many link to items, matched case-insensitively. `ArchiveItem.TagNames`
   repeats the names so the generated search column can include them; `SetTags` keeps it in sync.
 - Filtering, sorting and paging live in `Search/ItemSearch.cs` and take the base query as input, so public
-  pages still start from `PublishedItems`. The page number is the query value `p`, because `page` is reserved
+  pages still start from `VisibleItems`. The page number is the query value `p`, because `page` is reserved
   by Razor Pages.
 - Deleting never removes anything at once: items and photos go to a bin for 30 days first, hidden by EF Core query
   filters so no query can show them by accident (`Data/ArchiveBin.cs`). Pages that need them ask with
@@ -177,11 +177,11 @@ real pace over M7 and M8 before promising dates. Each milestone is a minor relea
 | **M19 Discovery** ✅ | 3 | A visitor taps "1960s" and finds the flood, opens "Places" and picks "Mill Street". A curator merges "Mill St" into "Mill Street". |
 | **M20 Community knowledge** ✅ | 4 | With the feature switched on, a visitor says "that's my aunt on the left" or asks for removal from an item page, and a curator handles it. A curator prints a poster with a QR code for a contribution link. |
 | **M21 Import and scale** ✅ | 4 | A group imports a spreadsheet and a ZIP of scans after a dry run that lists every problem. A 50,000-item archive on a small ARM server stays fast and exports without running out of memory. |
-| **M22 Release and ARM** | 1 | v0.5.0 is tagged with M19 to M21. The scale benchmark has run on an ARM machine and its numbers are written down here. |
-| **M23 Documents** | 5 | A curator uploads a 20-page PDF. Visitors page through it as images and search finds its text. AVIF and GIF are accepted. |
-| **M24 Helpers and accounts** | 3 | A helper describes and uploads but cannot publish, delete or see contributors' email addresses. Accounts have display names and a last login. |
-| **M25 Oral histories** | 4 | A curator uploads an interview. Visitors play it with its transcript beside it, and the file carries no metadata. |
-| **M26 Description history** | 3 | A curator sees who changed which field and when, and restores an earlier description. |
+| **M22 Release and ARM** ✅ | 1 | v0.5.0 is tagged with M19 to M21. The scale benchmark has run on an ARM machine and its numbers are written down here. |
+| **M23 Documents** ✅ | 5 | A curator uploads a 20-page PDF. Visitors page through it as images and search finds its text. AVIF and GIF are accepted. |
+| **M24 Helpers and accounts** ✅ | 3 | A helper describes and uploads but cannot publish, delete or see contributors' email addresses. Accounts have display names and a last login. |
+| **M25 Oral histories** ✅ | 4 | A curator uploads an interview. Visitors play it with its transcript beside it, and the file carries no metadata. |
+| **M26 Description history** ✅ | 3 | A curator sees who changed which field and when, and restores an earlier description. |
 | **M27 Visibility levels** ✅ | 5 | An item can be public as a record without its media, or embargoed until a date. Every public query goes through `VisibleItems`. |
 | **M28 Toward 1.0** ✅ | 3 | Commonage reads its own export, so archives can be merged. Dublin Core and a JSON alternate exist. A 1.0 checklist is written ([release-1.0.md](release-1.0.md)); not all of it is met yet. |
 | **M29 Stories** ✅ | 4 | A curator puts text and items in order as a story. Visitors read it at `/stories/{id}`, and an item they may not see leaves no trace in it. Stories go to the bin like items. |

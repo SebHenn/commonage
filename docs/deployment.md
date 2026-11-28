@@ -64,7 +64,7 @@ COMMONAGE_LOGIN_KEY=<the third value>
 
 COMMONAGE_DOMAIN=archive.example.org
 COMPOSE_FILE=compose.yaml:compose.production.yaml
-COMMONAGE_VERSION=0.4
+COMMONAGE_VERSION=0.8
 ```
 
 `COMMONAGE_LOGIN_KEY` encrypts the keys in the database that keep people logged in and that protect their authenticator
@@ -72,8 +72,8 @@ apps. Without it, a stolen copy of the database, such as a backup, would be enou
 `.env` somewhere safe, apart from the backups**, for example in a password manager: a restore needs the same key, or everyone
 has to log in again and set up their authenticator apps again ([operations.md](operations.md#login-keys)).
 
-`COMMONAGE_VERSION=0.5` follows the bug-fix releases of 0.5 (0.5.1, 0.5.2, ...) whenever you update; a new minor
-version such as 0.6 only comes when you change this line, or with `scripts/update.sh`.
+`COMMONAGE_VERSION=0.8` follows the bug-fix releases of 0.8 (0.8.1, 0.8.2, ...) whenever you update; a new minor
+version such as 0.9 only comes when you change this line, or with `scripts/update.sh`.
 
 The `COMPOSE_FILE` line adds `compose.production.yaml`, so every `docker compose` command, and the backup scripts,
 use the production setup: HTTPS through Caddy, automatic restarts, and no ports open except 80 and 443. (On Windows
@@ -147,7 +147,7 @@ scripts/backup.sh
 git fetch --tags && git checkout v0.8.0
 ```
 
-Add a login key to `.env` as described above, set `COMMONAGE_VERSION=0.4`, then run `docker compose pull` and `docker compose up -d`.
+Add a login key to `.env` as described above, set `COMMONAGE_VERSION=0.8`, then run `docker compose pull` and `docker compose up -d`.
 
 ## Keeping an eye on it
 
