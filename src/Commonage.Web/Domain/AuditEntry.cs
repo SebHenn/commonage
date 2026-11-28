@@ -92,6 +92,7 @@ public enum AuditAction
     PersonPurged,
     PersonTagsConverted,
     PeopleImported,
+    TilesRetried,
 }
 
 /// <summary>

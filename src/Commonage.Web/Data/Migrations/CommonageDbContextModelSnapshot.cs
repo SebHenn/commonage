@@ -204,6 +204,9 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<Guid?>("LogoId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("OfferIiif")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("OtherContentLanguages")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -614,6 +617,30 @@ namespace Commonage.Web.Data.Migrations
 
                     b.Property<Guid>("StorageId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("TileAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TileGeneration")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TileHeight")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TileRotation")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TileSource")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TileSourceVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TileWidth")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("TilesPresent")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("timestamp with time zone");

@@ -106,9 +106,14 @@ keys=$(docker compose exec -T db psql --username=commonage --dbname=commonage -A
     "select count(*) filter (where \"Xml\" like '%encryptedKey%'), count(*) filter (where \"Xml\" like '%requiresEncryption=\"true\"%') from \"DataProtectionKeys\"" | tr -d '\r')
 [ "${keys#*|}" = 0 ] && [ "${keys%|*}" -gt 0 ] || fail "the login keys in the database are not encrypted ($keys: encrypted|readable)"
 
+# Zoom pictures are made again from the previews, so the backup leaves them out. A stand-in file proves it.
+docker compose run --rm --no-deps -T --entrypoint sh web -c 'mkdir -p /app/App_Data/media/tiles/0123456789abcdef0123456789abcdef/1 && echo tile > /app/App_Data/media/tiles/0123456789abcdef0123456789abcdef/1/1-0-0.jpg'     || fail "could not place a stand-in zoom picture"
+
 echo "Backing up..."
 sh scripts/backup.sh "$work/backups"
 backup=$(ls -d "$work"/backups/commonage-*)
+tar -tf - < "$backup/media.tar" | grep -q 'media/tiles' && fail "the backup holds zoom pictures"
+tar -tf - < "$backup/media.tar" | grep -q 'media/' || fail "the backup holds no media at all"
 MSYS_NO_PATHCONV=1 docker compose run --rm --no-deps -T --entrypoint cat web /app/App_Data/last-backup | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' \
     || fail "the backup did not record its date for the app"
 

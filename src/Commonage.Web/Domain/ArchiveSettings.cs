@@ -59,6 +59,12 @@ public class ArchiveSettings
     /// <summary>Whether published items ask visitors "Do you know more about this?". Off until a curator turns it on.</summary>
     public bool AcceptVisitorNotes { get; set; }
 
+    /// <summary>
+    /// Zoom pictures are made, and (from a later part of M31) other archives and research tools may show published items. Off until
+    /// an admin turns it on; not on the Settings page yet.
+    /// </summary>
+    public bool OfferIiif { get; set; }
+
     public static readonly int[] ActivityLogYearChoices = [1, 2, 5, 10];
     public static readonly int[] RejectedMonthChoices = [3, 6, 12, 24];
 }

@@ -150,9 +150,9 @@ rejected and withdrawn items, `RecordOnly` items, and recordings and PDFs get no
 5. Delete the folder of generation `g`. A crash between 3 and 5 leaves a folder that the next cut overwrites or a start-up sweep
    removes (folders under `tiles/{StorageId:N}/` other than the current generation).
 
-Failure counting: only `VipsException` and `InvalidDataException` (a source that breaks the decoder) count as attempts and are
-caught per photo. `IOException` (disk full, permissions) and `FileNotFoundException` **pause cutting and do not count as
-attempts**; the System page says so. `TileAttempts` is reset to 0 after a success for that photo. The loop's existing catch-all
+Failure counting: `VipsException`, `InvalidDataException` (a source that breaks the decoder) and a missing source file
+(`FileNotFoundException`, `DirectoryNotFoundException`) count as attempts and are caught per photo. Real disk faults (disk full,
+permissions, other `IOException`) **pause cutting and do not count as attempts**; the System page says so. `TileAttempts` is reset to 0 after a success for that photo. The loop's existing catch-all
 with its five-second rest stays. After three counted attempts the photo is left without tiles and counted on the System page.
 
 **Switching.** On: the Settings page calls `MediaProcessingQueue.LookThroughOlderFilesAgain()` (as it does for `LargePhotos`
@@ -172,6 +172,14 @@ guid matches no `MediaFile.StorageId` (left by a purge during a cut). The sweep 
 `RequeueUnfinishedAsync`, so nothing can throw out of it and stop the app. A tile request whose file is missing answers the 404.
 
 ## Addresses and serving
+
+**Part 2 serves only through `db.VisibleMedia` (`Visibility.Media`) plus `TilesPresent` plus the freshness check
+(`TileQueries.HaveCurrentTiles`).** It never trusts that a folder exists, and never starts from `TileQueries.ToHaveTiles`, which is
+for cutting only and includes embargoed items on purpose. Tiles of items that stopped being public (unpublished, withdrawn,
+embargoed, in the bin, `RecordOnly`) stay on disk until a purge, switching off or the sweep, and must never be served.
+After a database restore generation numbers can repeat, so tiles use a short `max-age` (600), never `immutable`, and the ETag
+includes a value that changes on every cut: `MediaFile.TilesCutAt` (UTC ticks, set with each cut). That column is added to the
+part 2 migration and to the `ExportTests` left-out list.
 
 | Address | What | Code |
 |---|---|---|
@@ -466,6 +474,11 @@ The `privacy-reviewer` reviewed this plan before part 1; its concerns and the ch
 - **C10:** a separate tile-source version, compared only against the version that last changed preview/large, so an unrelated
   `DerivativeVersion` bump does not switch off all zoom.
 - **C11:** `Image.NewFromStream` from `IFileStorage.OpenRead` plus `CopyMemory` before the crops, not `NewFromFile`.
+- **C12 (part 1 review):** serving only through `VisibleMedia` + `TilesPresent` + freshness, never folder existence or
+  `ToHaveTiles`; tiles of items no longer public are never served; `ToHaveTiles` is documented as cutting-only (test: an embargoed
+  item is cut but not in `VisibleMedia`).
+- **C13 (part 1 review):** after a restore generation numbers can repeat, so `max-age=600`, never `immutable`, and the ETag
+  includes `TilesCutAt`.
 - **N1:** explicit leading-zero rule (none unless exactly `0`, at most 5 digits); edge-tile rounding tested against OpenSeadragon.
 - **N2:** the `303` has a relative `Location`.
 - **N3:** sources of 512 px or less get no tiles and no Zoom button.
@@ -522,3 +535,11 @@ Taken by the planner, to whom the maintainer (Seb H.) delegated them; confirmed 
 8. Resolved *to verify* items: `ArchiveExporter.Version` stays 10 (earlier settings fields were added without a bump; `offerIiif`
    is listed in `docs/operations.md`); the backup excludes `media/tiles` in `scripts/backup.sh` and in the pre-update size check
    of `scripts/update.sh`; a restore leaves no tiles and the sweep re-cuts them.
+
+## Deviations in part 1
+
+- The cutting loop looks again every ten minutes when idle, because publishing an item does not wake it. A pause (low disk, disk error) is one minute.
+- A real disk fault (disk full, `UnauthorizedAccessException`, any other `IOException`) pauses cutting and gives the attempt back. A missing source file (`FileNotFoundException`, `DirectoryNotFoundException`), `InvalidDataException` and the image library's errors count against the photo, with no pause and no 'disk refused' state.
+- The old generation's folder is removed after the new one is saved; if that removal fails it is only logged, and a purge or switching off removes the whole `tiles/{id}/`.
+- `test-update.sh` is not changed; the `update.sh` exclusion is only a size estimate. `test-backup-restore.sh` pins the backup exclusion.
+- Not covered by tests: a `DerivativeVersion` bump leaving tiles alone, and the symlink refusal on machines that cannot make links (the test returns early there).

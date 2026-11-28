@@ -7,6 +7,7 @@ version may change things that need attention when updating, and these notes say
 
 ### Under the hood
 
+- **Zoom pictures, first part.** The archive can now cut photos into 512 pixel tiles in the background (last of all, one photo at a time), from the preview or large copy and never from the original. Nothing offers them yet and the setting `OfferIiif` is off, so nothing changes for visitors or curators; the System page shows them once on. Backups leave them out.
 - **People, loose ends.** Tests now pin that merging two people never takes an item past the limit of 200 people, the curator screens for people are checked from right to left, and the scale benchmark times the people index at 5,000 people and 50,000 items. No change for visitors or curators.
 
 ## 0.8.0 (2026-11-28)

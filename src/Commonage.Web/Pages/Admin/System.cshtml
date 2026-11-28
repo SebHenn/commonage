@@ -159,6 +159,30 @@
     }
 </section>
 
+@if (Model.ShowTiles)
+{
+    <section class="mb-5" aria-labelledby="tiles-heading">
+        <h2 id="tiles-heading" class="h4">@T["Zoom pictures"]</h2>
+        <p>@T.Plural("{0, plural, one {# photo has its zoom pictures.} other {# photos have their zoom pictures.}} Waiting: {1, plural, =0 {none} one {# photo} other {# photos}}.", Model.TilesReady, Math.Max(0, Model.TilesWanted - Model.TilesReady - Model.TilesFailed))</p>
+        <p class="text-muted">@T["The zoom pictures take {0}. They are made from the previews and are not in the backups; they are made again after a restore.", Sizes.Of(T, Model.TileBytes)]</p>
+        @if (Model.TilesWaitForSpace)
+        {
+            <p class="text-warning-emphasis">@T["Making zoom pictures waits until there is more free space on the disk."]</p>
+        }
+        @if (Model.TilesWriteFailed)
+        {
+            <p class="text-warning-emphasis">@T["The disk refused the last zoom picture. The archive tries again in a minute."]</p>
+        }
+        @if (Model.TilesFailed > 0)
+        {
+            <p class="col-lg-8">@T.Plural("{0, plural, one {For one photo, no zoom pictures could be made.} other {For # photos, no zoom pictures could be made.}} The photos themselves are not affected.", Model.TilesFailed)</p>
+            <form method="post" asp-page-handler="RetryTiles" class="mb-3">
+                <button type="submit" class="btn btn-outline-primary">@T["Try the failed ones again"]</button>
+            </form>
+        }
+    </section>
+}
+
 <section class="mb-5" aria-labelledby="software-heading">
     <h2 id="software-heading" class="h4">@T["Software"]</h2>
     <dl class="row">

@@ -148,6 +148,20 @@ the archive makes it for older photos in the background, whenever no new upload 
 and it continues after a restart. On a small server with many photos this can take hours, and the larger size adds about
 0.1 to 0.3 MB per photo to the disk.
 
+### Zoom pictures
+
+For viewers that zoom into a photo, the archive can cut each photo into small square tiles of 512 pixels at several
+magnifications (static IIIF tiles). The setting `OfferIiif` in the settings is off by default and has no switch on the
+Settings page yet; while it is off, nothing is cut, and tiles that exist are removed in the background. While it is on,
+the archive cuts them last of all, one photo at a time, only for photos of published items that show their media and
+only when the picture is bigger than one tile. A tile is made from the preview, or from the large copy when "large photos"
+is on, never from the original, so it carries no camera or location data.
+
+- **Cost:** a photo of 3000 x 2250 pixels becomes 44 tiles and takes roughly as much disk as its large copy again; one of 1600 x 1200 becomes 17 tiles. The System page shows what all zoom pictures take.
+- **Not in backups:** `backup.sh` leaves `media/tiles` out, and `update.sh` leaves it out when it checks that a backup fits. After a restore the archive notices at start that tiles are missing and cuts them again.
+- **Failures:** a photo whose picture breaks the image library is tried three times and then left alone; "Try the failed ones again" on the System page starts it over and is recorded in the activity log. A disk error does not count against a photo: cutting waits a minute and tries again. Below the free-space warning (`Uploads:WarnFreeMegabytes`) cutting waits.
+- **Export:** the export has `offerIiif` in its `settings`. Tiles and the columns that track them are left out of the export; they are made anew from the previews.
+
 ## The bin
 
 Deleting an item or a photo moves it to the bin ("Manage archive" → "Bin"), so a mistake can be undone. It disappears
@@ -172,6 +186,7 @@ for their material to be removed.
 - **Backups and keys**: the last backup, the last restore test, and whether the login keys are encrypted.
 - **Previews**: how many photos wait for their previews, and those for which none could be made, with "Try again" for one or
   all of them. A file the archive cannot read will fail again; its original stays safe and curators can download it from the item.
+- **Zoom pictures** (only while they are switched on or some exist): how many photos have theirs, how many wait, how much disk they take, those that could not be made with "Try the failed ones again", and whether cutting waits for disk space or a disk that works.
 - **Software**: the version, PostgreSQL's version, the last change to the database, and whether search ignores accents with
   the PostgreSQL extension `unaccent` or with the built-in folding.
 
@@ -292,7 +307,7 @@ started for it.
 the `sort` of its items (`RecentlyAdded`, `OldestFirst` or `NewestFirst`) and `coverFileId`, the `id` of the file chosen as its
 cover, or null when none is chosen or that file is not in the export. Items also have `notes`, the messages visitors sent through
 "Do you know more about this?" (kind, message, when received and dealt with); they are null in an export of published items, and
-a note's `message`, `name` and `email` are only there with personal data. `settings` has `acceptVisitorNotes`. Version 3 added each item's rights, credit and catalogue
+a note's `message`, `name` and `email` are only there with personal data. `settings` has `acceptVisitorNotes` and `offerIiif`. Version 3 added each item's rights, credit and catalogue
 details and each photo's description; in `items.csv`, `rights` and `rights_holder` are now the item's own, and the contributor's
 answers moved to `contributor_rights` and `contributor_rights_holder`. Contribution links, with their settings such as inviting visitors from a collection, are not exported; a contribution only
 names the title of its link. An export of published items leaves out what only
@@ -315,7 +330,7 @@ scripts/backup.sh                    # writes backups/commonage-<date>-<time>/
 scripts/backup.sh /mnt/usb-disk      # or into another folder
 ```
 
-Each backup folder holds `database.dump` (`pg_dump`), `media.tar` (all originals and previews) and `SHA256SUMS`.
+Each backup folder holds `database.dump` (`pg_dump`), `media.tar` (all originals and previews, but not the zoom pictures, which are made again) and `SHA256SUMS`.
 The app can keep running during a backup. The database is saved first, so a photo uploaded meanwhile may be in
 `media.tar` without being in the database, which does no harm.
 

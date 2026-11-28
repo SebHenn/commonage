@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Commonage.Web.Media;
 
 /// <summary>
@@ -14,6 +16,17 @@ public interface IFileStorage
     /// <summary>Removes the file stored under the key. Does nothing if there is none, for example a preview that failed.</summary>
     void Delete(string key);
 
+    /// <summary>
+    /// Removes a folder of zoom pictures, <c>tiles/{32 hex}/</c> or <c>tiles/{32 hex}/{generation}/</c>, with everything in it.
+    /// Anything else is refused with an ArgumentException. Does nothing if there is no such folder.
+    /// </summary>
+    void DeleteFolder(string prefix)
+    {
+    }
+
+    /// <summary>The names of the folders under <c>tiles/</c>, one per photo that has or had zoom pictures.</summary>
+    IEnumerable<string> ListTileFolders() => [];
+
     bool Exists(string key)
     {
         try
@@ -29,7 +42,7 @@ public interface IFileStorage
 }
 
 /// <summary>Stores files in a directory on the server, which should be a persistent volume in Docker.</summary>
-public class LocalFileStorage(string rootPath) : IFileStorage
+public partial class LocalFileStorage(string rootPath) : IFileStorage
 {
     private readonly string _root = Path.GetFullPath(rootPath);
 
@@ -77,6 +90,32 @@ public class LocalFileStorage(string rootPath) : IFileStorage
     }
 
     public bool Exists(string key) => File.Exists(Resolve(key));
+
+    [GeneratedRegex(@"^tiles/[0-9a-f]{32}(/[0-9]+)?/?\z")]
+    private static partial Regex TileFolderPattern();
+
+    public void DeleteFolder(string prefix)
+    {
+        // Only the exact shape of a folder of zoom pictures: nothing a key could be made to say, and never tiles/ itself.
+        if (!TileFolderPattern().IsMatch(prefix))
+            throw new ArgumentException($"'{prefix}' is not a folder of zoom pictures.", nameof(prefix));
+        var tiles = Path.Combine(_root, "tiles");
+        var path = Path.GetFullPath(Path.Combine(_root, prefix.TrimEnd('/')));
+        if (!path.StartsWith(tiles + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new ArgumentException($"'{prefix}' points outside the folder of zoom pictures.", nameof(prefix));
+        // A link in the way could lead out of the media folder, and the deletion would follow it.
+        for (var folder = new DirectoryInfo(path); folder is not null && folder.FullName.Length > tiles.Length; folder = folder.Parent)
+            if (folder.Exists && folder.LinkTarget is not null)
+                throw new ArgumentException($"'{prefix}' goes through a link.", nameof(prefix));
+        if (Directory.Exists(path))
+            Directory.Delete(path, recursive: true);
+    }
+
+    public IEnumerable<string> ListTileFolders()
+    {
+        var tiles = Path.Combine(_root, "tiles");
+        return Directory.Exists(tiles) ? Directory.EnumerateDirectories(tiles).Select(d => Path.GetFileName(d)).ToList() : [];
+    }
 
     private string Resolve(string key)
     {

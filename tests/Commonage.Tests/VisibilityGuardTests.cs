@@ -16,6 +16,7 @@ public partial class VisibilityGuardTests
     {
         ["Media/MediaEndpoints.cs"] = "the staff path (/admin/media) reads every file for curators",
         ["Media/MediaProcessing.cs"] = "makes the previews of files nobody may see yet",
+        ["Media/TileQueries.cs"] = "picks the photos to CUT zoom pictures for, and for cutting only: embargoed items are included on purpose; serving must go through db.VisibleMedia / Visibility.Media",
         ["Media/FileTextIndex.cs"] = "keeps the search text of an item's PDFs in step, for staff and background work",
         ["Search/AdminItemList.cs"] = "the curators' list, which sees drafts",
         ["Media/MediaUploadService.cs"] = "the position of the next file counts files in the bin too",

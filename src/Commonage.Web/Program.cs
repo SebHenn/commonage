@@ -91,6 +91,7 @@ builder.Services.AddSingleton<PdfTools>();
 PdfTools.RemoveStaleCopies();
 builder.Services.AddScoped<MediaUploadService>();
 builder.Services.AddSingleton<MediaProcessingQueue>();
+builder.Services.AddSingleton<TilingState>();
 builder.Services.AddHostedService<MediaProcessor>();
 builder.Services.AddScoped<ArchiveBin>();
 builder.Services.AddScoped<ArchiveRetention>();

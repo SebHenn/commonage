@@ -228,7 +228,7 @@ public class SettingsModel(
         settings.TimeZone = string.IsNullOrEmpty(Input.TimeZone) ? null : Input.TimeZone;
         settings.AllowSearchEngines = Input.AllowSearchEngines;
         settings.RequireTwoFactor = Input.RequireTwoFactor;
-        var largePhotosSwitchedOn = Input.LargePhotos && !settings.LargePhotos;
+        var largePhotosChanged = Input.LargePhotos != settings.LargePhotos;
         settings.LargePhotos = Input.LargePhotos;
         settings.AcceptVisitorNotes = Input.AcceptVisitorNotes;
         settings.DefaultRightsUri = string.IsNullOrEmpty(Input.DefaultRightsUri) ? null : Input.DefaultRightsUri;
@@ -259,7 +259,8 @@ public class SettingsModel(
         audit.Record(AuditAction.SettingsChanged, null);
         await db.SaveChangesAsync(cancellationToken);
         profile.Forget();
-        if (largePhotosSwitchedOn)
+        // Zoom pictures follow the large size, so they are looked at again whichever way it goes.
+        if (largePhotosChanged)
             previews.LookThroughOlderFilesAgain();
         if (oldLogo is { } old && old != settings.LogoId)
             logos.Delete(old);

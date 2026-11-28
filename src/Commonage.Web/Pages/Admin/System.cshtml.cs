@@ -25,6 +25,7 @@ public class SystemModel(
     ArchiveHealth health,
     HealthCheckService healthChecks,
     MediaProcessingQueue previews,
+    TilingState tiling,
     LoginKeyStatus loginKeys,
     AuditLog audit,
     IMemoryCache cache,
@@ -66,6 +67,15 @@ public class SystemModel(
     public IReadOnlyList<FailedPreview> Failed { get; private set; } = [];
     public int FailedCount { get; private set; }
     public int WaitingCount { get; private set; }
+
+    /// <summary>Zoom pictures: shown only while they are switched on or some exist.</summary>
+    public bool ShowTiles { get; private set; }
+    public int TilesWanted { get; private set; }
+    public int TilesReady { get; private set; }
+    public int TilesFailed { get; private set; }
+    public long TileBytes { get; private set; }
+    public bool TilesWaitForSpace { get; private set; }
+    public bool TilesWriteFailed { get; private set; }
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -113,6 +123,27 @@ public class SystemModel(
             .Select(f => new FailedPreview(f.Id, f.ArchiveItemId, f.ArchiveItem.Title, f.OriginalFileName, f.ProcessingError, f.UploadedAt))
             .ToListAsync(cancellationToken);
         WaitingCount = await db.MediaFiles.AsNoTracking().CountAsync(f => f.Status == ProcessingStatus.Pending, cancellationToken);
+
+        var settings = await db.ArchiveSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new ArchiveSettings();
+        var offered = settings.OfferIiif;
+        var anyTiles = await db.MediaFiles.IgnoreQueryFilters().AnyAsync(f => f.TilesPresent, cancellationToken);
+        ShowTiles = offered || anyTiles;
+        if (ShowTiles)
+        {
+            var wanted = db.MediaFiles.AsNoTracking().Where(TileQueries.ToHaveTiles);
+            TilesWanted = offered ? await wanted.CountAsync(cancellationToken) : 0;
+            TilesReady = offered ? await wanted.Where(TileQueries.HaveCurrentTiles(settings.LargePhotos)).CountAsync(cancellationToken) : 0;
+            TilesFailed = offered
+                ? await wanted.Where(TileQueries.LackCurrentTiles(settings.LargePhotos)).CountAsync(f => f.TileAttempts >= MediaFile.MaxTileAttempts, cancellationToken)
+                : 0;
+            TileBytes = await cache.GetOrCreateAsync("system:tile-bytes", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
+                return Task.Run(health.MeasureTileBytes, cancellationToken);
+            });
+            TilesWaitForSpace = offered && health.IsLowOnSpace;
+            TilesWriteFailed = tiling.WriteFailed;
+        }
     }
 
     /// <summary>
@@ -131,6 +162,22 @@ public class SystemModel(
             return null;
         var withPictures = added * Math.Max(1.0, (double)StorageBytes / OriginalsBytes);
         return (days, free / (withPictures / days) / 30.4);
+    }
+
+    public async Task<IActionResult> OnPostRetryTilesAsync(CancellationToken cancellationToken)
+    {
+        var failed = await db.MediaFiles.Where(f => f.TileAttempts >= MediaFile.MaxTileAttempts).ToListAsync(cancellationToken);
+        if (failed.Count == 0)
+            return RedirectToPage();
+
+        failed.ForEach(f => f.TileAttempts = 0);
+        // One entry for the whole request, and no subject: it concerns no single item.
+        audit.Record(AuditAction.TilesRetried, null);
+        await db.SaveChangesAsync(cancellationToken);
+        previews.LookThroughOlderFilesAgain();
+
+        TempData["Message"] = localizer.Plural("{0, plural, one {The zoom picture is being made again.} other {# zoom pictures are being made again.}}", failed.Count);
+        return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostRetryAsync(int? id, CancellationToken cancellationToken)
