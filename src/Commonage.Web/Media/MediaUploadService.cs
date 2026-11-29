@@ -66,7 +66,8 @@ public class MediaUploadService(
     IFileStorage storage,
     MediaProcessingQueue queue,
     PdfTools pdf,
-    IOptions<UploadOptions> options)
+    IOptions<UploadOptions> options,
+    ILogger<MediaUploadService> logger)
 {
     /// <summary>Checks a file without storing it, so a form can reject it before saving anything else.</summary>
     public async Task<UploadError> CheckAsync(IFormFile upload, CancellationToken cancellationToken = default)
@@ -178,6 +179,16 @@ public class MediaUploadService(
         await db.SaveChangesAsync(cancellationToken);
         foreach (var key in file.StoredKeys())
             storage.Delete(key);
+        // Every generation of its zoom pictures, whether or not it has any.
+        try
+        {
+            storage.DeleteFolder($"tiles/{file.StorageId:N}/");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The row is gone; a leftover folder belongs to no photo and the sweep at the next start removes it.
+            logger.LogWarning(exception, "Could not remove the zoom pictures of a deleted photo");
+        }
     }
 
     private async Task<(UploadError Error, string? ContentType)> DetectAsync(long length, Stream content, bool documents, CancellationToken cancellationToken)

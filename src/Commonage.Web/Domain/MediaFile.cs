@@ -7,6 +7,14 @@ public enum ProcessingStatus
     Failed = 2,
 }
 
+/// <summary>The copy of a photo that zoom pictures are cut from.</summary>
+public enum TileSource
+{
+    None = 0,
+    Preview = 1,
+    Large = 2,
+}
+
 /// <summary>
 /// An uploaded file attached to an archive item. The original is stored unchanged and only curators can
 /// download it. Visitors see generated previews, and only while the item is published.
@@ -112,4 +120,40 @@ public class MediaFile
 
     /// <summary>Files from before the larger card size have version 1 until the archive has made it, and version 2 until it has thought about the large size.</summary>
     public int DerivativeVersion { get; set; } = 1;
+
+    /// <summary>
+    /// Zoom pictures (tiles) cut from the preview or the large copy, see docs/plan-m31-iiif.md. Raised by one with every cut and
+    /// never reset, not even when tiles are switched off or lost, so an address with a generation never serves two bodies.
+    /// </summary>
+    public int TileGeneration { get; set; }
+
+    /// <summary>Whether the folder of <see cref="TileGeneration"/> holds a complete set.</summary>
+    public bool TilesPresent { get; set; }
+
+    /// <summary>Which copy the tiles were cut from.</summary>
+    public TileSource TileSource { get; set; }
+
+    /// <summary>The size in pixels of the copy the tiles were cut from.</summary>
+    public int? TileWidth { get; set; }
+    public int? TileHeight { get; set; }
+
+    /// <summary>The <see cref="RenderedRotation"/> at the cut.</summary>
+    public int TileRotation { get; set; }
+
+    /// <summary>
+    /// Which <see cref="CurrentTileSourceVersion"/> the tiles were cut under. Separate from <see cref="DerivativeVersion"/>, so that
+    /// a new card size does not switch off every zoom picture.
+    /// </summary>
+    public int TileSourceVersion { get; set; }
+
+    /// <summary>How often cutting was begun, counted before the source is opened, as <see cref="ProcessingAttempts"/>.</summary>
+    public int TileAttempts { get; set; }
+
+    public const int MaxTileAttempts = 3;
+
+    /// <summary>Raised only when preview or large are made in a way that changes their pixels.</summary>
+    public const int CurrentTileSourceVersion = 1;
+
+    /// <summary>Where the tiles of one generation are stored, with a slash at the end.</summary>
+    public string TileFolder(int generation) => $"tiles/{StorageId:N}/{generation}/";
 }

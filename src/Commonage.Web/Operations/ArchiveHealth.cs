@@ -106,6 +106,16 @@ public class ArchiveHealth(
         return new DirectoryInfo(storageRoot).EnumerateFiles("*", everything).Sum(f => f.Length);
     }
 
+    /// <summary>Bytes in the zoom pictures, which are made from the previews and can be made again, so no backup holds them.</summary>
+    public long MeasureTileBytes()
+    {
+        var tiles = Path.Combine(storageRoot, "tiles");
+        if (!Directory.Exists(tiles))
+            return 0;
+        var everything = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
+        return new DirectoryInfo(tiles).EnumerateFiles("*", everything).Sum(f => f.Length);
+    }
+
     public bool BackupIsOverdue =>
         LastBackupAt is not { } at || clock.GetUtcNow().UtcDateTime - at > TimeSpan.FromDays(backups.Value.WarnAfterDays);
 

@@ -155,7 +155,7 @@ public class ArchiveExporter(
             json.WriteEndArray();
             Property(json, "settings", new ExportSettings(
                 settings.DefaultLanguage, settings.ContentLanguage, settings.OtherContentLanguages, settings.AccentColor, settings.TimeZone, settings.DefaultRightsUri, settings.AllowSearchEngines, settings.RequireTwoFactor, settings.LargePhotos, settings.PrivacyReviewed,
-                settings.ImprintNotNeeded, settings.RestoreTestedAt, settings.ActivityLogKeptYears, settings.RejectedKeptMonths, settings.AcceptVisitorNotes, logoPath,
+                settings.ImprintNotNeeded, settings.RestoreTestedAt, settings.ActivityLogKeptYears, settings.RejectedKeptMonths, settings.AcceptVisitorNotes, settings.OfferIiif, logoPath,
                 texts.Select(t => new ExportText(t.Language, t.Kind, t.Text)).ToList()));
             json.WriteEndObject();
         }, cancellationToken);
@@ -495,6 +495,7 @@ internal record ExportSettings(
     int? ActivityLogKeptYears,
     int? RejectedKeptMonths,
     bool AcceptVisitorNotes,
+    bool OfferIiif,
     string? Logo,
     IReadOnlyList<ExportText> Texts);
 

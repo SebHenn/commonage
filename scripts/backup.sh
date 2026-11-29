@@ -32,7 +32,7 @@ echo "Backing up the database..."
 docker compose exec -T db pg_dump --username=commonage --dbname=commonage --format=custom > "$folder/database.dump"
 
 echo "Backing up the uploaded files..."
-docker compose run --rm --no-deps -T --entrypoint tar web -C /app/App_Data -cf - media > "$folder/media.tar"
+docker compose run --rm --no-deps -T --entrypoint tar web -C /app/App_Data --exclude=media/tiles -cf - media > "$folder/media.tar"
 
 (cd "$folder" && sha256 database.dump media.tar > SHA256SUMS)
 echo "Backup written to $folder"

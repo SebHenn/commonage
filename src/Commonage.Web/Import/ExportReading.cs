@@ -43,7 +43,7 @@ public static class ExportImportTable
         Add("ExportSettings", ExportFieldDecision.Dropped, OtherArchive,
             "DefaultLanguage", "ContentLanguage", "OtherContentLanguages", "AccentColor", "TimeZone", "DefaultRightsUri", "AllowSearchEngines",
             "RequireTwoFactor", "LargePhotos", "PrivacyReviewed", "ImprintNotNeeded", "RestoreTestedAt", "ActivityLogKeptYears",
-            "RejectedKeptMonths", "AcceptVisitorNotes", "Logo", "Texts");
+            "RejectedKeptMonths", "AcceptVisitorNotes", "OfferIiif", "Logo", "Texts");
         Add("ExportText", ExportFieldDecision.Dropped, OtherArchive, "Language", "Kind", "Text");
 
         Add("ExportCollection", ExportFieldDecision.ReadForDecision, "Only the key that the items of the export name their collection by.", "Id");

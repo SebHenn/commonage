@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
+using Commonage.Web.Operations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using NetVips;
@@ -29,6 +30,34 @@ public class MediaProcessingQueue
     public bool TryDequeue(out int mediaFileId) => _channel.Reader.TryRead(out mediaFileId);
 
     public ValueTask<bool> WaitAsync(CancellationToken cancellationToken) => _channel.Reader.WaitToReadAsync(cancellationToken);
+
+    /// <summary>Waits for something to do, but not longer than the given time. Returns false if the time ran out.</summary>
+    public async Task<bool> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(timeout);
+        try
+        {
+            return await _channel.Reader.WaitToReadAsync(limit.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+}
+
+/// <summary>What the cutting of zoom pictures has run into, for the System page. Not saved: a restart starts afresh.</summary>
+public class TilingState
+{
+    private volatile bool _writeFailed;
+
+    /// <summary>The last cut or deletion failed with a disk or permission error, so cutting waits and tries again later.</summary>
+    public bool WriteFailed
+    {
+        get => _writeFailed;
+        set => _writeFailed = value;
+    }
 }
 
 /// <summary>
@@ -41,6 +70,8 @@ public class MediaProcessor(
     IServiceScopeFactory scopeFactory,
     IFileStorage storage,
     PdfTools pdf,
+    ArchiveHealth health,
+    TilingState tiling,
     IOptions<UploadOptions> options,
     ILogger<MediaProcessor> logger) : BackgroundService
 {
@@ -56,27 +87,55 @@ public class MediaProcessor(
 
         // New uploads first. Older files get new picture sizes whenever nothing else is waiting, so an archive with
         // many photos stays usable meanwhile. The last id remembers where this pass got to, so a file that cannot be
-        // upgraded is tried again after the next start, not over and over.
+        // upgraded is tried again after the next start, not over and over. Zoom pictures come last of all, one photo at a time.
         var lastUpgraded = 0;
+        var lastTiled = 0;
+        var swept = false;
         while (!stoppingToken.IsCancellationRequested)
         {
             if (queue.ShouldLookAgain())
+            {
                 lastUpgraded = 0;
+                lastTiled = 0;
+            }
 
             try
             {
                 if (queue.TryDequeue(out var mediaFileId))
                 {
                     await ProcessAsync(mediaFileId, stoppingToken);
+                    lastTiled = 0;
                 }
                 else if (await NextToUpgradeAsync(lastUpgraded, stoppingToken) is { } upgrade)
                 {
                     lastUpgraded = upgrade;
                     await UpgradeAsync(upgrade, stoppingToken);
+                    lastTiled = 0;
+                }
+                else if (!swept)
+                {
+                    // Inside the try, so that nothing it runs into can leave this method. Once per start.
+                    swept = true;
+                    await SweepTilesAsync(stoppingToken);
                 }
                 else
                 {
-                    await queue.WaitAsync(stoppingToken);
+                    var (step, id) = await TileNextAsync(lastTiled, stoppingToken);
+                    switch (step)
+                    {
+                        case TileStep.Cut:
+                            lastTiled = id;
+                            break;
+                        case TileStep.Paused:
+                            lastTiled = id;
+                            await queue.WaitAsync(PauseForTiles, stoppingToken);
+                            break;
+                        default:
+                            // Nothing to do. Publishing an item does not wake this loop, so it looks again now and then.
+                            if (!await queue.WaitAsync(LookAgainForTiles, stoppingToken))
+                                lastTiled = 0;
+                            break;
+                    }
                 }
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
@@ -90,6 +149,212 @@ public class MediaProcessor(
     }
 
     private static readonly TimeSpan RestAfterFailure = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan PauseForTiles = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan LookAgainForTiles = TimeSpan.FromMinutes(10);
+
+    private enum TileStep
+    {
+        /// <summary>There is nothing to cut or to remove.</summary>
+        Nothing,
+
+        /// <summary>One photo was dealt with, successfully or not.</summary>
+        Cut,
+
+        /// <summary>Waiting for disk space or a disk that works again.</summary>
+        Paused,
+    }
+
+    /// <summary>
+    /// The lowest priority: one photo's zoom pictures, or while they are switched off, the removal of one photo's. Attempts are
+    /// counted before the source is opened, as for previews. Only a source that breaks the image library counts against the photo;
+    /// a full or unwritable disk pauses the cutting and costs the photo nothing.
+    /// </summary>
+    private async Task<(TileStep Step, int Id)> TileNextAsync(int after, CancellationToken cancellationToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommonageDbContext>();
+        var settings = await db.ArchiveSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new ArchiveSettings();
+
+        if (!settings.OfferIiif)
+        {
+            var obsolete = await db.MediaFiles.IgnoreQueryFilters().Where(f => f.TilesPresent).OrderBy(f => f.Id).FirstOrDefaultAsync(cancellationToken);
+            if (obsolete is null)
+                return (TileStep.Nothing, 0);
+            try
+            {
+                // Everything of the photo, every generation. The generation counter stays, so an old address is never served again.
+                storage.DeleteFolder($"tiles/{obsolete.StorageId:N}/");
+                obsolete.TilesPresent = false;
+                await db.SaveChangesAsync(cancellationToken);
+                tiling.WriteFailed = false;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(exception, "Could not remove the zoom pictures of media file {MediaFileId}", obsolete.Id);
+                tiling.WriteFailed = true;
+                return (TileStep.Paused, obsolete.Id);
+            }
+            catch (DbUpdateException)
+            {
+                // Purged meanwhile, and its folder with it.
+            }
+            return (TileStep.Cut, obsolete.Id);
+        }
+
+        // Tiles would otherwise push an archive towards the point where uploads are refused.
+        if (health.IsLowOnSpace)
+            return (TileStep.Paused, after);
+
+        var large = settings.LargePhotos;
+        var file = await db.MediaFiles
+            .Where(TileQueries.ToHaveTiles)
+            .Where(TileQueries.LackCurrentTiles(large))
+            // A photo that is being turned waits for its new preview, so that the pictures of two turns are never mixed.
+            .Where(f => f.Id > after && f.TileAttempts < MediaFile.MaxTileAttempts && f.Rotation == f.RenderedRotation)
+            .OrderBy(f => f.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (file is null)
+            return (TileStep.Nothing, 0);
+
+        // Counted and saved before the file is opened: what takes the app down leaves nothing after this line but the count.
+        file.TileAttempts++;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return (TileStep.Cut, file.Id);
+        }
+
+        var source = large && file.HasLarge ? TileSource.Large : TileSource.Preview;
+        var generation = file.TileGeneration + 1;
+        var folder = file.TileFolder(generation);
+        var renderedRotation = file.RenderedRotation;
+        TileLayout layout;
+        try
+        {
+            await using var stream = storage.OpenRead(source == TileSource.Large ? file.LargeKey : file.PreviewKey);
+            (int Width, int Height)? preview = source == TileSource.Large && file.PreviewWidth is { } w && file.PreviewHeight is { } h ? (w, h) : null;
+            layout = await TileCutter.CutAsync(stream, storage, folder, preview, cancellationToken);
+        }
+        catch (Exception exception) when (exception is VipsException or InvalidDataException or FileNotFoundException or DirectoryNotFoundException)
+        {
+            // A source that is gone or breaks the decoder is the photo's problem: the attempt stays counted, and no pause follows.
+            logger.LogWarning(exception, "Could not cut zoom pictures for media file {MediaFileId}", file.Id);
+            RemoveHalfWritten(folder);
+            return (TileStep.Cut, file.Id);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // A disk problem is not the photo's fault, so the attempt is given back.
+            logger.LogWarning(exception, "Zoom pictures for media file {MediaFileId} are paused: the disk gave an error", file.Id);
+            tiling.WriteFailed = true;
+            RemoveHalfWritten(folder);
+            try
+            {
+                file.TileAttempts--;
+                await db.SaveChangesAsync(CancellationToken.None);
+            }
+            catch (DbUpdateException)
+            {
+            }
+            return (TileStep.Paused, file.Id);
+        }
+        catch
+        {
+            // The app stops, or something unforeseen: no half-written folder is left behind.
+            RemoveHalfWritten(folder);
+            throw;
+        }
+
+        var previous = file.TileGeneration;
+        file.TileGeneration = generation;
+        file.TilesPresent = true;
+        file.TileSource = source;
+        file.TileWidth = layout.Width;
+        file.TileHeight = layout.Height;
+        file.TileRotation = renderedRotation;
+        file.TileSourceVersion = MediaFile.CurrentTileSourceVersion;
+        file.TileAttempts = 0;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // The photo was purged while it was being cut. Nobody wants its new folder.
+            RemoveHalfWritten(folder);
+            return (TileStep.Cut, file.Id);
+        }
+
+        tiling.WriteFailed = false;
+        if (previous > 0)
+            RemoveHalfWritten(file.TileFolder(previous));
+        return (TileStep.Cut, file.Id);
+    }
+
+    /// <summary>Removes a folder that is not wanted. Failing to is not worth stopping for; a purge or the next start sweeps it.</summary>
+    private void RemoveHalfWritten(string folder)
+    {
+        try
+        {
+            storage.DeleteFolder(folder);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(exception, "Could not remove the zoom pictures in {Folder}", folder);
+        }
+    }
+
+    /// <summary>
+    /// Once at the start: folders of zoom pictures that belong to no photo (a photo purged during a cut leaves one) are removed,
+    /// and photos whose top tile is missing, as after a restore without them, are marked as having none, so that they are cut again.
+    /// </summary>
+    private async Task SweepTilesAsync(CancellationToken cancellationToken)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CommonageDbContext>();
+
+        // The bin included: a photo that may come back keeps its zoom pictures.
+        var known = (await db.MediaFiles.IgnoreQueryFilters().AsNoTracking().Select(f => f.StorageId).ToListAsync(cancellationToken))
+            .Select(id => id.ToString("N")).ToHashSet();
+        try
+        {
+            foreach (var name in storage.ListTileFolders().ToList())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (known.Contains(name))
+                    continue;
+                try
+                {
+                    storage.DeleteFolder($"tiles/{name}/");
+                }
+                catch (ArgumentException)
+                {
+                    // Not a folder this archive made, so not one it removes.
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    logger.LogWarning(exception, "Could not remove the stray zoom pictures of {Folder}", name);
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(exception, "Could not list the zoom picture folders");
+        }
+
+        var present = await db.MediaFiles.IgnoreQueryFilters().AsNoTracking().Where(f => f.TilesPresent)
+            .Select(f => new { f.Id, f.StorageId, f.TileGeneration, f.TileWidth, f.TileHeight }).ToListAsync(cancellationToken);
+        var missing = present
+            .Where(f => f.TileWidth is not { } w || f.TileHeight is not { } h
+                || !storage.Exists($"tiles/{f.StorageId:N}/{f.TileGeneration}/{TileLayout.TileName(new TileLayout(w, h).ScaleFactors[^1], 0, 0)}"))
+            .Select(f => f.Id).ToList();
+        if (missing.Count > 0)
+            await db.MediaFiles.IgnoreQueryFilters().Where(f => missing.Contains(f.Id))
+                .ExecuteUpdateAsync(set => set.SetProperty(f => f.TilesPresent, false), cancellationToken);
+    }
 
     private async Task<int?> NextToUpgradeAsync(int after, CancellationToken cancellationToken)
     {

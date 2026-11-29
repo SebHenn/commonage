@@ -103,6 +103,7 @@ public static class AuditText
         AuditAction.ItemMovedToBinAfterKeptTime => localizer["Moved the rejected or withdrawn contribution to the bin, at the end of the time the archive keeps them"],
         AuditAction.ActivityLogShortened => localizer["Deleted activity log entries older than the archive keeps them"],
         AuditAction.PreviewRetried => localizer["Asked for a failed preview to be made again"],
+        AuditAction.TilesRetried => localizer["Asked for failed zoom pictures to be made again"],
         AuditAction.TagChanged => localizer["Changed the tag"],
         AuditAction.TagsMerged => localizer["Merged two tags into one"],
         AuditAction.TagDeleted => localizer["Deleted the unused tag"],
@@ -120,7 +121,7 @@ public static class AuditText
             or AuditAction.ItemDeleted or AuditAction.ItemMovedToBin or AuditAction.ItemRestored or AuditAction.ItemPurged
             or AuditAction.ItemMovedToBinAfterKeptTime or AuditAction.ItemsImported or AuditAction.ArchiveImported => AuditKind.Items,
         AuditAction.PhotosAdded or AuditAction.PhotosArranged or AuditAction.PhotoDeleted or AuditAction.PhotoMovedToBin
-            or AuditAction.PhotoRestored or AuditAction.PhotoPurged or AuditAction.PreviewRetried or AuditAction.ImportPhotosMissing => AuditKind.Photos,
+            or AuditAction.PhotoRestored or AuditAction.PhotoPurged or AuditAction.PreviewRetried or AuditAction.TilesRetried or AuditAction.ImportPhotosMissing => AuditKind.Photos,
         AuditAction.ContributionReceived or AuditAction.ContributionAccepted or AuditAction.ContributionRejected
             or AuditAction.ContributionWithdrawn or AuditAction.ContributorDetailsRemoved or AuditAction.ContributorDetailsChanged
             or AuditAction.ContributionLinkCreated or AuditAction.ContributionLinkChanged

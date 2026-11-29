@@ -416,7 +416,7 @@ echo "Updating from $previous_ref to $new_ref. Read its notes in CHANGELOG.md fi
 mkdir -p "$backups"
 docker compose up -d --wait db >/dev/null 2>&1 || die "the database does not start."
 database_bytes=$(docker compose exec -T db psql --username=commonage --dbname=commonage -Atc "select pg_database_size('commonage')" | tr -d '\r')
-media_kilobytes=$(docker compose run --rm --no-deps -T --entrypoint du web -sk /app/App_Data 2>/dev/null | cut -f 1)
+media_kilobytes=$(docker compose run --rm --no-deps -T --entrypoint du web -sk --exclude=/app/App_Data/media/tiles /app/App_Data 2>/dev/null | cut -f 1)
 free_kilobytes=$(df -Pk "$backups" | awk 'NR == 2 { print $4 }')
 # Room for the backup, plus a gigabyte for the new image and for the app to keep working.
 needed_kilobytes=$(( database_bytes / 1024 + ${media_kilobytes:-0} + 1048576 ))

@@ -82,7 +82,7 @@ Only that copy is served to visitors, from `/media/{id}/audio` with range reques
 
 Previews are generated in the background with [NetVips](https://github.com/kleisauke/net-vips)
 (libvips). They are rotated upright and contain no EXIF, so GPS coordinates stay in the private
-original. `MediaProcessor` works through them one at a time. Nothing a single file does may leave its loop, because an
+original. `MediaProcessor` works through them one at a time. After the previews it cuts zoom pictures (`TileLayout`, `TileCutter`, `TileQueries`) from the preview or large copy into `tiles/{StorageId}/{generation}/`; the generation only ever grows, so an address is never reused, and `IFileStorage.DeleteFolder` accepts nothing but that folder shape. Nothing a single file does may leave its loop, because an
 exception there stops the whole app: any failure marks that file as failed. A file that kills the process leaves no
 exception behind, so each attempt is counted in `ProcessingAttempts` before the file is opened, and after three the file
 is given up without being opened again. Files come from anyone with a contribution link; `PreviewFailureTests` pins this.
