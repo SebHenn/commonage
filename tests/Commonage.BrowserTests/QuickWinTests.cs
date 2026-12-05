@@ -44,13 +44,16 @@ public class QuickWinTests(BrowserFixture app)
 
         await page.ClickAsync("main form button[type=submit]");
         await page.WaitForSelectorAsync("[data-valmsg-for='Input.Consent']:has-text('Please agree')");
+        Assert.True(await page.EvaluateAsync<bool>("document.activeElement === document.querySelector(\"[name='Input.Consent']\")"));
+        Assert.Equal("true", await page.GetAttributeAsync("input[type=checkbox][name='Input.Consent']", "aria-invalid"));
 
         await page.WaitForSelectorAsync(".chosen-photos li");
         Assert.Equal(1, await page.Locator(".chosen-photos li").CountAsync());
 
         await page.CheckAsync("[name='Input.Consent']");
+        Assert.Null(await page.GetAttributeAsync("input[type=checkbox][name='Input.Consent']", "aria-invalid"));
         await page.ClickAsync("main form button[type=submit]");
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
     }
 
     [Fact]
@@ -90,7 +93,7 @@ public class QuickWinTests(BrowserFixture app)
                 button.click();
             }
             """);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal(1, posts);
     }
@@ -174,7 +177,8 @@ public class QuickWinTests(BrowserFixture app)
         var page = await app.NewPageAsync();
         await page.GotoAsync("/search?q=goalkeeper");
 
-        Assert.Equal("Text", await page.InnerTextAsync(".text-tile"));
+        // The start of the story, not a placeholder word.
+        Assert.StartsWith("Karl kept goal", await page.InnerTextAsync(".text-tile"));
     }
 
     [Fact]
@@ -221,5 +225,18 @@ public class QuickWinTests(BrowserFixture app)
         await page.WaitForSelectorAsync(".alert-success");
 
         Assert.DoesNotContain("Someone else changed", await page.InnerTextAsync("main"));
+    }
+
+    [Fact]
+    public async Task The_note_form_asks_for_the_kind_before_it_is_sent()
+    {
+        var page = await app.NewPageAsync(390, 844);
+        await page.GotoAsync("/items/1/tell");
+        await page.FillAsync("[name='Input.Message']", "The man on the left is my uncle.");
+
+        await page.ClickAsync("main form button[type=submit]");
+
+        await page.WaitForSelectorAsync("[data-valmsg-for='Input.Kind']:has-text('Please choose')");
+        Assert.EndsWith("/items/1/tell", page.Url);
     }
 }

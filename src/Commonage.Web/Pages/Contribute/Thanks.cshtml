@@ -1,4 +1,4 @@
-@page "/contribute/{token}/thanks"
+@page "/contribute/{token}/thanks/{reference?}"
 @model Commonage.Web.Pages.Contribute.ThanksModel
 @{
     ViewData["Title"] = T["Thank you"];
@@ -7,8 +7,13 @@
 <div class="col-lg-8">
     <h1>@T["Thank you"]</h1>
     <p>@T["We have received what you sent in. A curator will look at it, and it will appear in the archive once it is approved."]</p>
+    @if (Model.Title is { } title)
+    {
+        <p>@T.Plural("Your contribution “{0}” with {1, plural, =0 {no photos} one {# photo} other {# photos}} has arrived.", title.Length > 0 ? title : T["Untitled"].Value, Model.PhotoCount)</p>
+    }
     @if (Model.Reference is { } reference)
     {
+        <p>@T["Keep this page or take a screenshot: its address holds your reference."]</p>
         <p>@T["Your reference: {0}. Please note it down: you can quote it if you want to ask about what you sent, or have it taken down. No email will follow.", reference]</p>
     }
     <p class="d-flex flex-wrap gap-3">

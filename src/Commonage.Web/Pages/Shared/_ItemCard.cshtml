@@ -2,7 +2,8 @@
 @inject Commonage.Web.Operations.ArchiveProfile Profile
 @{
     var showCollection = ViewData["ShowCollection"] is true;
-    var material = (await Profile.GetAsync()).MaterialLanguage;
+    var identity = await Profile.GetAsync();
+    var material = identity.MaterialLanguage;
 }
 
 @* One item card: the picture (never for a record-only item, see ItemSummary), the title, the date. Shared by lists and stories. *@
@@ -14,15 +15,25 @@
     }
     else
     {
-        <span class="media-thumbnail text-tile" aria-hidden="true"><span>@T["Text"]</span></span>
+        @* The start of the text tells more than a word for "text". Hidden from screen readers: the title names the link. *@
+        <span class="media-thumbnail text-tile" aria-hidden="true">
+            @if (string.IsNullOrWhiteSpace(Model.Excerpt))
+            {
+                <span>@T["Text"]</span>
+            }
+            else
+            {
+                <span class="text-tile-excerpt" lang="@material" dir="auto">@Model.Excerpt</span>
+            }
+        </span>
     }
-    <span class="item-card-title" lang="@material">@Model.Title</span>
+    <span class="item-card-title" lang="@identity.LanguageOf(Model.Title)" dir="auto">@Model.Title</span>
 </a>
 @if (Model.DateText is not null)
 {
-    <small class="d-block text-muted" lang="@material">@Model.DateText</small>
+    <small class="d-block text-muted" lang="@material" dir="auto">@Model.DateText</small>
 }
 @if (showCollection)
 {
-    <small class="d-block text-muted" lang="@material">@Model.CollectionTitle</small>
+    <small class="d-block text-muted" lang="@identity.LanguageOf(Model.CollectionTitle)" dir="auto">@Model.CollectionTitle</small>
 }

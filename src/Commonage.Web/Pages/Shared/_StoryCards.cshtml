@@ -18,11 +18,11 @@
                 {
                     <span class="media-thumbnail text-tile" aria-hidden="true"><span>@T["Text"]</span></span>
                 }
-                <span class="collection-card-title" lang="@material">@story.Title</span>
+                <span class="collection-card-title" lang="@material" dir="auto">@story.Title</span>
             </a>
             @if (!string.IsNullOrWhiteSpace(story.Summary))
             {
-                <p class="mb-1 text-preserve-lines" lang="@material">@story.Summary</p>
+                <p class="mb-1 text-preserve-lines" lang="@material" dir="auto">@story.Summary</p>
             }
         </li>
     }

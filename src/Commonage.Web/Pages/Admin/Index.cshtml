@@ -25,6 +25,12 @@
     }
 </div>
 
+@if (Model.Status == ItemStatus.Submitted && Model.Items.TotalCount > 0)
+{
+    @* The filters and the bulk actions come first, which is a long way by keyboard. *@
+    <p><a href="#item-list">@T["Skip to the list"]</a></p>
+}
+
 @if (Model.WaitingCount > 0 && Model.Status != ItemStatus.Submitted)
 {
     <div class="alert alert-info" role="status">
@@ -183,11 +189,13 @@ else
                     <option value="@Commonage.Web.Pages.Admin.Items.BulkAction.SetPublicFrom">@T["Set the public-from date"]</option>
                 </select>
             </div>
+            @* The first button is what Enter in a field presses. A disabled one stops that, so nothing is changed by accident. *@
+            <button type="submit" disabled hidden></button>
             <button type="submit" name="scope" value="selected" class="btn btn-outline-primary">@T["For the ticked items"]</button>
             <button type="submit" name="scope" value="all" class="btn btn-outline-primary">@T["For all in this list: {0}", Model.Items.TotalCount]</button>
         </form>
         }
-        <div class="table-responsive">
+        <div id="item-list" class="table-responsive" tabindex="-1">
             <table class="table align-middle">
                 <thead>
                     <tr>

@@ -6,7 +6,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Items"]</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/Collections/Index">@T["Collections"]</a></li>
     </ol>
 </nav>
@@ -17,8 +17,15 @@
 {
     <p>
         <a asp-page="/Admin/Index" asp-route-collection="@collectionId">@T["Items: {0}", Model.Use.Items]</a>
-        · <a asp-page="/Collections/Details" asp-route-id="@collectionId">@T["The collection's public page"]</a>
+        @if (Model.Public)
+        {
+            <text>·</text> <a asp-page="/Collections/Details" asp-route-id="@collectionId">@T["The collection's public page"]</a>
+        }
     </p>
+    @if (!Model.Public)
+    {
+        <p class="text-muted">@T["Visitors don't see this collection yet: it has no public items."]</p>
+    }
 }
 
 <form method="post" class="col-lg-8 mb-5" data-warn-unsaved="@(ModelState.IsValid ? "" : "dirty")">

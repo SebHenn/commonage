@@ -222,6 +222,7 @@ public class PeopleBrowserTests(BrowserFixture app)
         await page.GotoAsync($"/Admin/People/Edit/{id}");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Move to bin" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Yes, go ahead" }).ClickAsync();
         Assert.Equal((2, true), await app.PersonStateAsync(name));
         await page.GotoAsync("/Admin/Bin");
         await page.Locator("li, .card").Filter(new() { HasText = name }).Last.GetByRole(AriaRole.Button, new() { Name = "Restore" }).ClickAsync();

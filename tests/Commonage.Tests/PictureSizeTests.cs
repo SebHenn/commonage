@@ -133,9 +133,8 @@ public class PictureSizeTests(CommonageAppFactory app)
 
         var page = await visitor.GetStringAsync("/search?from=1950&to=1960&q=zzzznothing");
 
-        Assert.Contains("From year: 1950", page);
-        Assert.Contains("To year: 1960", page);
-        Assert.Contains("Filters active: 2", page);
+        Assert.Contains("Remove filter 1950–1960", System.Net.WebUtility.HtmlDecode(page));
+        Assert.Contains("Filters active: 1", page);
         Assert.Contains("Or start from one of these", page);
         Assert.Contains("Popular ", page);
     }

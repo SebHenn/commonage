@@ -72,7 +72,8 @@ public class PhoneSendingTests(BrowserFixture app)
         var length = await page.EvaluateAsync<int>("document.querySelector('main form').offsetHeight");
         // Fonts differ between systems, so one long line more on a Linux runner than on Windows already shows.
         // The list of accepted formats (now with AVIF and GIF) wraps to one more line on a phone: 1500 became 1550.
-        Assert.True(length < 1550, $"The form is {length} px long on a phone.");
+        // The size limit and the note that originals stay private, both asked for by the UX review, add about 40 px: 1550 became 1600.
+        Assert.True(length < 1600, $"The form is {length} px long on a phone.");
 
         // Once, on its own, with no introduction saying the same before it.
         Assert.Single(await page.Locator("main :text('A curator looks at everything')").AllAsync());
@@ -150,6 +151,20 @@ public class PhoneSendingTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task A_damaged_photo_is_pointed_out_in_the_list_of_chosen_photos()
+    {
+        var page = await PhoneAsync();
+        await page.GotoAsync(app.ContributionPath);
+        // Starts like a JPEG, so it is let in, and then stops: what a broken download looks like.
+        var cutOff = new FilePayload { Name = "cut-off.jpg", MimeType = "image/jpeg", Buffer = Photo("x").Buffer[..20] };
+
+        await ChooseAsync(page, 2, Photo("fine.jpg"), cutOff);
+
+        await page.WaitForSelectorAsync($"{Rows}:has-text('cut-off.jpg'):has-text('This photo cannot be shown')");
+        Assert.DoesNotContain("cannot be shown", await page.Locator($"{Rows}:has-text('fine.jpg')").InnerTextAsync());
+    }
+
+    [Fact]
     public async Task A_wrong_date_is_found_before_the_photos_travel_and_they_stay_chosen()
     {
         var title = NewTitle();
@@ -178,7 +193,7 @@ public class PhoneSendingTests(BrowserFixture app)
         await page.FillAsync(Date, "1953");
         await page.WaitForSelectorAsync("#date-result:has-text('Understood as')");
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal((1L, 3L), await app.CountContributionsAsync(title));
         Assert.Single(posts);
@@ -207,7 +222,7 @@ public class PhoneSendingTests(BrowserFixture app)
 
         await page.FillAsync(Date, "1953");
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal((1L, 2L), await app.CountContributionsAsync(title));
     }
@@ -254,6 +269,7 @@ public class PhoneSendingTests(BrowserFixture app)
         Assert.True(await page.EvaluateAsync<bool>("document.querySelector('main form').inert"));
         await page.WaitForFunctionAsync("() => { const value = document.querySelector('main progress').value; return value > 0 && value < 1; }");
         await page.WaitForSelectorAsync("main section:has-text('Sending:')");
+        await page.WaitForSelectorAsync("main section:has-text('0 of 1 photo sent')");
         // All of it in view by itself, on a phone where Send was at the very bottom. The page scrolls smoothly, so it may take a moment.
         await page.WaitForFunctionAsync("""
             () => {
@@ -265,7 +281,7 @@ public class PhoneSendingTests(BrowserFixture app)
         // A tap somewhere on the page, which used to count as being about to leave it.
         await page.Mouse.ClickAsync(5, 5);
 
-        await page.WaitForURLAsync("**/thanks", new PageWaitForURLOptions { Timeout = 60000 });
+        await page.WaitForURLAsync("**/thanks/**", new PageWaitForURLOptions { Timeout = 60000 });
 
         Assert.Equal((1L, 1L), await app.CountContributionsAsync(title));
         Assert.Single(posts);
@@ -307,7 +323,7 @@ public class PhoneSendingTests(BrowserFixture app)
         Assert.Equal((1L, 2L), await app.CountContributionsAsync(title));
 
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal((1L, 2L), await app.CountContributionsAsync(title));
         Assert.Contains("Your reference:", await page.InnerTextAsync("main"));
@@ -358,8 +374,23 @@ public class PhoneSendingTests(BrowserFixture app)
         held.SetResult();
 
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
         Assert.Equal((1L, 1L), await app.CountContributionsAsync(title));
+    }
+
+    [Fact]
+    public async Task A_draft_remembers_how_many_photos_were_chosen_so_they_can_be_chosen_again()
+    {
+        var page = await PhoneAsync();
+        await page.GotoAsync(app.ContributionPath);
+        await page.FillAsync(Title, "Flood in Mill Street");
+        await page.SetInputFilesAsync("#Files", Path.Combine("Fixtures", "photo.jpg"));
+        await page.WaitForSelectorAsync(".chosen-photos li");
+
+        page.Dialog += (_, dialog) => dialog.AcceptAsync();
+        await page.ReloadAsync();
+
+        await page.WaitForSelectorAsync(".draft-note:has-text('choose your photo again')");
     }
 
     [Fact]
@@ -438,7 +469,7 @@ public class PhoneSendingTests(BrowserFixture app)
         await page.WaitForFunctionAsync("() => Object.keys(localStorage).length === 1");
 
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal("[]", await page.EvaluateAsync<string>("JSON.stringify(Object.keys(localStorage))"));
         await page.ClickAsync("main a:text-is('Send in something else')");
@@ -456,7 +487,7 @@ public class PhoneSendingTests(BrowserFixture app)
         await page.FillAsync(Description, "No storage here.");
 
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.Equal((1L, 0L), await app.CountContributionsAsync(title));
     }
@@ -497,7 +528,7 @@ public class PhoneSendingTests(BrowserFixture app)
         await page.CheckAsync("[name='Input.Rights'] >> nth=0");
 
         await page.ClickAsync(Send);
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
 
         Assert.NotNull(sent);
         Assert.DoesNotContain("Hans Fotograf", sent);

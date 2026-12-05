@@ -65,6 +65,24 @@ public partial class TwoFactorTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task Only_opening_the_setup_page_does_not_sign_the_curator_out_of_their_other_devices()
+    {
+        using var admin = app.CreateClient();
+        await Browser.LogInAsCuratorAsync(admin);
+        var (laptop, _, email, password) = await app.CreateAccountAsync(admin);
+        using var phone = app.CreateClient();
+        await Browser.LogInAsync(phone, email, password);
+        var stamp = () => app.WithDbAsync(db => db.Users.Where(u => u.Email == email).Select(u => u.SecurityStamp).SingleAsync());
+        var before = await stamp();
+
+        Assert.Contains("setup-key", await phone.GetStringAsync("/Account/TwoFactor"));
+
+        // A changed stamp is what ends the logins on other devices, within a minute.
+        Assert.Equal(before, await stamp());
+        Assert.True(await Browser.IsLoggedInAsync(laptop));
+    }
+
+    [Fact]
     public async Task After_setting_up_an_app_a_curator_needs_its_code_to_log_in()
     {
         var (client, _, email, password, key, codes) = await CuratorWithAppAsync();

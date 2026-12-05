@@ -12,7 +12,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/People/Index">@T["People"]</a></li>
-        <li class="breadcrumb-item"><a asp-page="/Admin/People/Edit" asp-route-id="@source.Id" lang="@material">@source.Name</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/People/Edit" asp-route-id="@source.Id" lang="@material" dir="auto">@source.Name</a></li>
     </ol>
 </nav>
 
@@ -24,7 +24,7 @@
     <ul class="col-lg-8">
         @foreach (var item in Model.Items)
         {
-            <li class="text-break" lang="@material">@ArchiveItem.ShownTitle(T, item.Title)</li>
+            <li class="text-break" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, item.Title)</li>
         }
     </ul>
 
@@ -37,7 +37,7 @@
         }
         <div class="col-sm-8">
             <label for="with" class="form-label">@T["Name or number of the other person"]</label>
-            <input id="with" name="with" value="@Model.With" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" />
+            <input id="with" name="with" value="@Model.With" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" dir="auto" />
         </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-primary">@T["Find"]</button>
@@ -54,11 +54,11 @@
             @foreach (var match in Model.Matches)
             {
                 <li class="list-group-item d-flex flex-wrap gap-2 align-items-baseline">
-                    <a asp-page="/Admin/People/Move" asp-route-id="@source.Id" asp-route-items="@Model.ItemIds" asp-route-target="@match.Id" class="me-auto text-break" lang="@material">@match.Name</a>
+                    <a asp-page="/Admin/People/Move" asp-route-id="@source.Id" asp-route-items="@Model.ItemIds" asp-route-target="@match.Id" class="me-auto text-break" lang="@material" dir="auto">@match.Name</a>
                     <small class="text-muted">@T["Number {0}", match.Id]</small>
                     @if (match.BornText is not null || match.DiedText is not null)
                     {
-                        <small class="text-muted" lang="@material">@(match.BornText ?? "?") – @(match.DiedText ?? "?")</small>
+                        <small class="text-muted" lang="@material" dir="auto">@(match.BornText ?? "?") – @(match.DiedText ?? "?")</small>
                     }
                     <small class="text-muted">@T.Plural("{0, plural, one {# item} other {# items}}", match.Items)</small>
                 </li>
@@ -75,7 +75,7 @@
         }
         <div class="col-sm-8">
             <label for="newName" class="form-label">@T["Name of the new person"]</label>
-            <input id="newName" name="newName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" />
+            <input id="newName" name="newName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" dir="auto" />
             <span class="text-danger">@Html.ValidationMessage("newName")</span>
         </div>
         <div class="col-auto">
@@ -125,7 +125,7 @@ else
     <ul class="mb-4">
         @foreach (var item in Model.Items)
         {
-            <li class="text-break" lang="@material">@ArchiveItem.ShownTitle(T, item.Title)</li>
+            <li class="text-break" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, item.Title)</li>
         }
     </ul>
 

@@ -6,15 +6,19 @@ using Commonage.Web.Domain;
 namespace Commonage.Web.Search;
 
 /// <summary>What an item card in a list or search result shows.</summary>
-public record ItemSummary(int Id, string Title, string? DateText, int? ThumbnailMediaFileId, string CollectionTitle)
+public record ItemSummary(int Id, string Title, string? DateText, int? ThumbnailMediaFileId, string CollectionTitle, string? Excerpt)
 {
+    /// <summary>How much of a description a card without a picture reads; what does not fit is cut off by the styles.</summary>
+    private const int ExcerptLength = 200;
+
     public static readonly Expression<Func<ArchiveItem, ItemSummary>> FromItem = i => new ItemSummary(
         i.Id,
         i.Title,
         i.DateText,
         // A record without its media has no picture, also not as a thumbnail.
         i.MediaLevel != MediaLevel.Everything ? null : i.MediaFiles.Where(f => f.Status == ProcessingStatus.Ready && !f.ContentType.StartsWith("audio/")).OrderBy(f => f.Position).ThenBy(f => f.Id).Select(f => (int?)f.Id).FirstOrDefault(),
-        i.Collection.Title);
+        i.Collection.Title,
+        i.Description == null ? null : i.Description.Substring(0, ExcerptLength));
 }
 
 /// <summary>A collection as visitors find it. One without anything public yet has nothing to show them.</summary>
