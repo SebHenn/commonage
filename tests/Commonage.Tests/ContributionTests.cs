@@ -96,6 +96,31 @@ public class ContributionTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task An_address_typed_from_a_poster_opens_the_form_and_takes_the_contribution()
+    {
+        var token = await CreateLinkAsync();
+        var typed = token.Replace("-", "").ToUpperInvariant();
+        using var visitor = app.CreateClient();
+
+        var sent = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{typed}", ValidFields("Typed in"), ("flood.jpg", Photo));
+
+        Assert.Contains("Thank you", await sent.Content.ReadAsStringAsync());
+        Assert.Equal(1, await CountContributionsAsync(token));
+    }
+
+    [Fact]
+    public async Task A_damaged_photo_is_refused_by_name_before_anything_is_kept()
+    {
+        var token = await CreateLinkAsync();
+        using var visitor = app.CreateClient();
+
+        var sent = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", ValidFields("Broken"), ("broken.jpg", Photo[..20]));
+
+        Assert.Contains("broken.jpg could not be read as a photo", await sent.Content.ReadAsStringAsync());
+        Assert.Equal(0, await CountContributionsAsync(token));
+    }
+
+    [Fact]
     public async Task A_PDF_is_not_taken_from_a_stranger()
     {
         var token = await CreateLinkAsync();
@@ -133,6 +158,27 @@ public class ContributionTests(CommonageAppFactory app)
         Assert.Contains("Please tell us who made it.", page);
         Assert.Contains("Please agree, so that we can include what you send in.", page);
         Assert.Equal(0, await CountContributionsAsync(token));
+    }
+
+    [Fact]
+    public async Task The_question_of_a_form_comes_back_unchanged_on_the_page_that_asks_without_JavaScript()
+    {
+        var token = await CreateLinkAsync();
+        using var visitor = app.CreateClient();
+        await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", ValidFields("Asked about"));
+        var item = await WithDbAsync(db => db.ArchiveItems.SingleAsync(i => i.Contribution!.ContributionLink!.Token == token));
+        using var curator = app.CreateClient();
+        await Browser.LogInAsCuratorAsync(curator);
+        var editPage = $"/Admin/Items/Edit/{item.Id}";
+
+        var form = await curator.GetStringAsync(editPage);
+        var question = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(form, "name=\"confirm-question\"[^>]*value=\"([^\"]*)\"").Groups[1].Value);
+        Assert.StartsWith("Remove the contributor's name", question);
+
+        var asked = await Browser.PostFormAsync(curator, $"{editPage}?handler=RemoveContributorDetails", new() { ["confirm-question"] = question + " (1 + 1)" }, editPage);
+        Assert.Contains("contributor's name", System.Net.WebUtility.HtmlDecode(await asked.Content.ReadAsStringAsync()));
+        Assert.Contains("(1 + 1)", System.Net.WebUtility.HtmlDecode(await asked.Content.ReadAsStringAsync()));
+        Assert.DoesNotContain("&amp;#x27;", await asked.Content.ReadAsStringAsync());
     }
 
     [Fact]

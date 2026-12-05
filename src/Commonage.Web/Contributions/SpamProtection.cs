@@ -38,6 +38,15 @@ public class FormTimer(IDataProtectionProvider dataProtection, IOptions<Contribu
 
 public static class SpamProtection
 {
+    /// <summary>/contribute/{token}/thanks and /contribute/{token}/thanks/{reference}, and nothing else.</summary>
+    private static bool IsThanksPage(PathString path)
+    {
+        var segments = path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length is 3 or 4
+            && segments[0].Equals("contribute", StringComparison.OrdinalIgnoreCase)
+            && segments[2].Equals("thanks", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Limits how often one IP address can send in contributions and try to log in. Only those POSTs count.</summary>
     public static IServiceCollection AddRateLimits(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
@@ -51,6 +60,14 @@ public static class SpamProtection
                     return RateLimitPartition.GetFixedWindowLimiter(
                         "date check " + context.Connection.RemoteIpAddress,
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 3000, Window = TimeSpan.FromHours(1) });
+                }
+
+                // A reference in the address of the thanks page shows the title of what it belongs to, so guessing is slowed down.
+                if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) && IsThanksPage(context.Request.Path))
+                {
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        "thanks " + context.Connection.RemoteIpAddress,
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromHours(1) });
                 }
 
                 if (!HttpMethods.IsPost(context.Request.Method))

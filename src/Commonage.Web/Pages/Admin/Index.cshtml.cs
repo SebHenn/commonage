@@ -81,6 +81,8 @@ public class IndexModel(CommonageDbContext db, ArchiveHealth health, ArchiveProf
             new(localizer["Write an imprint, or note that you need none"], identity.Text(ArchiveTextKind.Imprint) is not null || identity.ImprintNotNeeded, settings),
             new(localizer["Create the first collection"], HasCollections, "/Admin/Collections/Edit"),
             new(localizer["Create the first contribution link"], await db.ContributionLinks.AnyAsync(cancellationToken), "/Admin/Contributions/Edit"),
+            // Off until turned on, and easy to never find. Reviewing the privacy text is saved on the same page, so counts as having seen it.
+            new(localizer["Decide whether visitors can tell you what they know about an item"], identity.AcceptVisitorNotes || identity.PrivacyReviewed, settings),
             new(localizer["Set up nightly backups (docs/deployment.md)"], health.LastBackupAt is not null, null),
             new(localizer["Test restoring a backup, on another machine (docs/deployment.md)"], identity.RestoreTestedAt is not null, null),
         ], identity.RestoreTestedAt is not null);

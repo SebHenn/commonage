@@ -20,17 +20,17 @@
 
 <article class="item-layout @(Model.MediaFiles.Count > 0 ? "item-layout-with-media" : "")">
     <div class="item-head">
-        <h1 lang="@(Model.Title.Length > 0 ? material : null)">@title</h1>
+        <h1 lang="@(Model.Title.Length > 0 ? identity.LanguageOf(Model.Title) : null)" dir="auto">@title</h1>
         @if (Model.DateText is not null)
         {
             @* Everything from that time, so that a date leads somewhere. *@
             @if (Model.DateFrom is not null || Model.DateTo is not null)
             {
-                <p class="mb-0"><a asp-page="/Search" asp-route-from="@Model.DateFrom?.Year" asp-route-to="@Model.DateTo?.Year" class="item-date" title="@T["Everything from this time"]" lang="@material">@Model.DateText</a></p>
+                <p class="mb-0"><a asp-page="/Search" asp-route-from="@Model.DateFrom?.Year" asp-route-to="@Model.DateTo?.Year" class="item-date" title="@T["Everything from this time"]" lang="@material" dir="auto">@Model.DateText</a></p>
             }
             else
             {
-                <p class="text-muted mb-0" lang="@material">@Model.DateText</p>
+                <p class="text-muted mb-0" lang="@material" dir="auto">@Model.DateText</p>
             }
         }
     </div>
@@ -61,7 +61,7 @@
                     <audio controls preload="none" src="@mediaAddress/@file.Id/audio" aria-label="@T["Recording of {0}", title]"></audio>
                     @if (file.Caption is not null)
                     {
-                        <figcaption><span lang="@material">@file.Caption</span></figcaption>
+                        <figcaption><span lang="@identity.LanguageOf(file.Caption)" dir="auto">@file.Caption</span></figcaption>
                     }
                 </figure>
             }
@@ -112,7 +112,7 @@
                             }
                             @if (file.Caption is not null)
                             {
-                                <span lang="@material">@file.Caption</span>
+                                <span lang="@identity.LanguageOf(file.Caption)" dir="auto">@file.Caption</span>
                             }
                         </figcaption>
                     }
@@ -127,7 +127,7 @@
     <div class="item-text prose">
         @if (!string.IsNullOrWhiteSpace(Model.Description))
         {
-            <p class="text-preserve-lines" lang="@material">@Model.Description</p>
+            <p class="text-preserve-lines" lang="@identity.LanguageOf(Model.Description)" dir="auto">@Model.Description</p>
         }
         @if (Model.Contribution is { ShowName: true, ContributorName: { } contributorName })
         {
@@ -141,7 +141,7 @@
                 <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0" aria-labelledby="item-people">
                     @foreach (var person in named)
                     {
-                        <li><a asp-page="/People/Details" asp-route-key="@person.PublicId" class="badge rounded-pill text-bg-light border tag-link" lang="@material"><bdi>@person.Name</bdi></a></li>
+                        <li><a asp-page="/People/Details" asp-route-key="@person.PublicId" class="badge rounded-pill text-bg-light border tag-link" lang="@material" dir="auto"><bdi>@person.Name</bdi></a></li>
                     }
                 </ul>
             </div>
@@ -166,10 +166,10 @@
                             <span class="small text-muted" id="tags-@kind.Key">@label</span>
                         }
                     }
-                    <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0" lang="@material" aria-labelledby="@(label is null ? null : $"tags-{kind.Key}")">
+                    <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0" aria-labelledby="@(label is null ? null : $"tags-{kind.Key}")">
                         @foreach (var tag in kind)
                         {
-                            <li><a asp-page="/Search" asp-route-tag="@tag.Name" class="badge rounded-pill text-bg-light border tag-link">@tag.Name</a></li>
+                            <li><a asp-page="/Search" asp-route-tag="@tag.Name" class="badge rounded-pill text-bg-light border tag-link" lang="@identity.LanguageOf(tag.Name)" dir="auto">@tag.Name</a></li>
                         }
                     </ul>
                 </div>
@@ -186,7 +186,7 @@
             </p>
             @if (Model.Credit is not null)
             {
-                <p class="mb-1" lang="@material">@Model.Credit</p>
+                <p class="mb-1" lang="@identity.LanguageOf(Model.Credit)" dir="auto">@Model.Credit</p>
             }
             @if (identity.Text(ArchiveTextKind.Contact) is not null)
             {
@@ -197,7 +197,7 @@
         {
             @* Both buttons only work with JavaScript, so it shows them. The line itself is there for everyone. *@
             <div class="item-share d-print-none">
-                <button type="button" class="btn btn-sm btn-outline-primary" hidden data-share="@address" data-share-title="@title" data-done-text="@T["Link copied"]" aria-describedby="share-status">@T["Share"]</button>
+                <button type="button" class="btn btn-outline-primary" hidden data-share="@address" data-share-title="@title" data-done-text="@T["Link copied"]" aria-describedby="share-status">@T["Share"]</button>
                 <span id="share-status" class="small ms-2" role="status"></span>
                 <details class="mt-2">
                     <summary>@T["Cite this item"]</summary>

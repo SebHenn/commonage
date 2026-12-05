@@ -30,6 +30,21 @@ public sealed class ArchiveIdentity(ArchiveSettings settings, IReadOnlyList<Arch
         null => settings.DefaultLanguage,
     };
 
+    private static readonly HashSet<string> RightToLeftLanguages = ["ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "dv", "ckb"];
+
+    /// <summary>
+    /// The language to claim for one text of the archive's material, for the lang attribute. The archive's main language, except
+    /// for a text in Arabic or Hebrew script in an archive that is not written in such a language: it would be read out in the
+    /// wrong voice, so no language is claimed for it. The page marks its direction with dir="auto".
+    /// </summary>
+    public string? LanguageOf(string? text)
+    {
+        var language = MaterialLanguage;
+        if (language is null || text is null || RightToLeftLanguages.Contains(language.Split('-')[0].ToLowerInvariant()))
+            return language;
+        return text.Any(c => c is >= '֐' and <= 'ࣿ' or >= 'יִ' and <= '﷿' or >= 'ﹰ' and <= '﻿') ? null : language;
+    }
+
     /// <summary>Dates are read in the material's languages and in the language of whoever types them.</summary>
     public DateLanguages DateLanguagesFor(string interfaceLanguage) =>
         DateLanguages.For(settings.ContentLanguage, OtherContentLanguages, interfaceLanguage);

@@ -9,7 +9,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Admin/Items/Edit" asp-route-id="@Model.ItemId" lang="@material">@ArchiveItem.ShownTitle(T, Model.ItemTitle)</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Items/Edit" asp-route-id="@Model.ItemId" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, Model.ItemTitle)</a></li>
     </ol>
 </nav>
 
@@ -24,10 +24,10 @@
             {
                 <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
                     <span class="me-auto">
-                        <span class="text-break" lang="@material">@match.Name</span>
+                        <span class="text-break" lang="@material" dir="auto">@match.Name</span>
                         @if (match.BornText is not null || match.DiedText is not null)
                         {
-                            <small class="d-block text-muted" lang="@material">@match.BornText – @match.DiedText</small>
+                            <small class="d-block text-muted" lang="@material" dir="auto">@match.BornText – @match.DiedText</small>
                         }
                         <small class="d-block text-muted">@T.Plural("{0, plural, one {# item} other {# items}}", match.Items)</small>
                     </span>
@@ -60,7 +60,7 @@
             <partial name="_ErrorSummary" />
             <div class="mb-3">
                 <label asp-for="Name" class="form-label">@T["Name of the person"]</label>
-                <input asp-for="Name" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" required />
+                <input asp-for="Name" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" dir="auto" required />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
             <button type="submit" class="btn btn-primary">@T["Add"]</button>

@@ -138,13 +138,14 @@ public class IndexModel(
         if (!Input.Consent)
             ModelState.AddModelError("Input.Consent", localizer["Please agree, so that we can include what you send in."]);
         if (!string.IsNullOrWhiteSpace(Input.Date) && !DateRange.TryParse(Input.Date, out _))
-            ModelState.AddModelError("Input.Date", localizer["This date could not be understood. Please include a year, for example: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955."]);
+            ModelState.AddModelError("Input.Date", localizer["This date could not be understood. Please include a year, for example 1953 or 1950s. If you don't know the year, leave this empty and write what you know in the description."]);
         if (Files.Count > MaxFiles)
             ModelState.AddModelError("Files", localizer.Plural("You can send at most {0, plural, one {# photo} other {# photos}} at once.", MaxFiles));
-        foreach (var file in Files)
+        // Looking into a stranger's files costs time, so it is only done for a number of files that can be sent.
+        foreach (var file in Files.Count > MaxFiles ? [] : Files)
         {
             if (await uploads.CheckAsync(file, cancellationToken) is var error and not UploadError.None)
-                ModelState.AddModelError("Files", UploadErrorMessages.Describe(localizer, error, file.FileName));
+                ModelState.AddModelError("Files", UploadErrorMessages.Describe(localizer, error, file.FileName, uploads.MaxFileSizeMegabytes));
         }
 
         var linkIsFull = Files.Count > 0 && await WouldExceedDailyLimitAsync(link, cancellationToken);
@@ -231,7 +232,7 @@ public class IndexModel(
         try
         {
             foreach (var file in Files)
-                await uploads.AddAsync(item, file, documents: false, CancellationToken.None);
+                await uploads.AddAsync(item, file, documents: false, CancellationToken.None, headerChecked: true);
         }
         catch
         {
@@ -248,10 +249,9 @@ public class IndexModel(
 
     private IActionResult Sent(string token, string reference)
     {
-        TempData["Reference"] = reference;
         return Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase)
-            ? new JsonResult(new { thanksUrl = Url.Page("Thanks", new { token }) })
-            : RedirectToPage("Thanks", new { token });
+            ? new JsonResult(new { thanksUrl = Url.Page("Thanks", new { token, reference }) })
+            : RedirectToPage("Thanks", new { token, reference });
     }
 
     /// <summary>The reference of the same form sent earlier, also when that contribution is in the bin by now.</summary>
@@ -282,7 +282,8 @@ public class IndexModel(
     /// <summary>Only a closed link of this archive gets the page; the page shows nothing from the link, not even its heading.</summary>
     private async Task<IActionResult> ClosedOrNotFoundAsync(string token)
     {
-        if (!await db.ContributionLinks.AnyAsync(l => l.Token == token))
+        var typed = ContributionLink.AsTyped(token);
+        if (!await db.ContributionLinks.AnyAsync(l => l.Token == token || l.Token == typed))
             return NotFound();
 
         Closed = true;
@@ -291,6 +292,9 @@ public class IndexModel(
         return Page();
     }
 
-    private Task<ContributionLink?> FindLinkAsync(string token) =>
-        db.ContributionLinks.FirstOrDefaultAsync(l => l.Token == token && l.IsActive);
+    private Task<ContributionLink?> FindLinkAsync(string token)
+    {
+        var typed = ContributionLink.AsTyped(token);
+        return db.ContributionLinks.FirstOrDefaultAsync(l => (l.Token == token || l.Token == typed) && l.IsActive);
+    }
 }

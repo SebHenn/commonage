@@ -162,7 +162,7 @@ public class BehaviourTests(BrowserFixture app)
         await page.CheckAsync("[name='Input.Consent']");
         await page.ClickAsync("main form button[type=submit]");
 
-        await page.WaitForURLAsync("**/thanks");
+        await page.WaitForURLAsync("**/thanks/**");
         Assert.Contains("Thank you", await page.InnerTextAsync("main"));
     }
 

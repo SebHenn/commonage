@@ -1,9 +1,20 @@
 // Forms marked with data-confirm ask before they are sent, for actions that cannot be undone.
 // The question is an attribute rather than inline script, so any text in any language is safe in it.
+// Without this script, the server asks on a page of its own, until a post comes with "confirmed".
 document.addEventListener('submit', event => {
-    const question = event.target.dataset.confirm;
-    if (question && !window.confirm(question))
+    const form = event.target;
+    const question = form.dataset?.confirm;
+    if (!question)
+        return;
+    if (!window.confirm(question)) {
         event.preventDefault();
+        return;
+    }
+    const confirmed = document.createElement('input');
+    confirmed.type = 'hidden';
+    confirmed.name = 'confirmed';
+    confirmed.value = 'true';
+    form.append(confirmed);
 });
 
 // A form that came back with errors: the summary of them gets the focus, so it is read out and in view.
@@ -23,16 +34,29 @@ for (const message of document.querySelectorAll('[data-valmsg-for]')) {
 }
 
 // A required checkbox. ASP.NET's validation leaves checkboxes out, and sending the form to find out would lose chosen files.
+document.addEventListener('change', event => {
+    if (event.target.matches?.('input[type=checkbox][data-required-message]') && event.target.checked)
+        event.target.removeAttribute('aria-invalid');
+});
 document.addEventListener('submit', event => {
+    let first = true;
     for (const box of event.target.querySelectorAll('input[type=checkbox][data-required-message]')) {
         if (box.checked)
             continue;
         event.preventDefault();
+        box.setAttribute('aria-invalid', 'true');
+        // The first one gets the focus, which also scrolls it into view: nothing else on the page would show what is missing.
+        const focus = first;
+        first = false;
         // Later, because ASP.NET's validation runs next and empties the message of a field it finds valid.
         setTimeout(() => {
             const message = event.target.querySelector(`[data-valmsg-for="${box.name}"]`);
-            if (message)
+            if (message) {
+                message.setAttribute('role', 'alert');
                 message.textContent = box.dataset.requiredMessage;
+            }
+            if (focus)
+                box.focus();
         });
     }
 }, true);
@@ -127,7 +151,7 @@ for (const input of document.querySelectorAll('input[data-date-result]')) {
 for (const input of document.querySelectorAll('input[type=file][data-choose-text]')) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-outline-secondary';
+    button.className = 'btn btn-outline-primary';
     button.textContent = input.dataset.chooseText;
     button.addEventListener('click', () => input.click());
 
@@ -180,7 +204,8 @@ function sayDone(button, done) {
 for (const button of document.querySelectorAll('button[data-copy-from]')) {
     button.hidden = false;
     button.addEventListener('click', async () => {
-        sayDone(button, await copyText(document.getElementById(button.dataset.copyFrom).textContent));
+        const source = document.getElementById(button.dataset.copyFrom);
+        sayDone(button, await copyText(source instanceof HTMLInputElement ? source.value : source.textContent));
     });
 }
 

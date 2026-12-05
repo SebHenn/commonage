@@ -1,0 +1,20 @@
+@model Commonage.Web.Forms.ConfirmStep
+@{
+    ViewData["Title"] = T["Please confirm"];
+}
+
+<div class="col-lg-8">
+    <h1>@ViewData["Title"]</h1>
+    <form method="post" action="@Model.Action" asp-antiforgery="false">
+        @foreach (var (name, value) in Model.Fields)
+        {
+            <input type="hidden" name="@name" value="@value" />
+        }
+        <input type="hidden" name="@Commonage.Web.Forms.Confirmation.ConfirmedField" value="true" />
+        <p role="alert" tabindex="-1" data-focus-on-load>@Model.Question</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-danger">@T["Yes, go ahead"]</button>
+            <a href="@Model.CancelAddress" class="btn btn-outline-secondary">@T["Cancel"]</a>
+        </div>
+    </form>
+</div>

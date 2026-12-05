@@ -22,7 +22,7 @@
 </nav>
 
 <article class="person">
-    <h1 lang="@material"><bdi>@person.Name</bdi></h1>
+    <h1 lang="@material" dir="auto"><bdi>@person.Name</bdi></h1>
     @if (person.OtherNames.Count > 0)
     {
         <p class="text-muted">
@@ -39,18 +39,18 @@
             @if (person.BornText is not null)
             {
                 <dt class="col-sm-2">@T["Born"]</dt>
-                <dd class="col-sm-10" lang="@material">@person.BornText</dd>
+                <dd class="col-sm-10" lang="@material" dir="auto">@person.BornText</dd>
             }
             @if (person.DiedText is not null)
             {
                 <dt class="col-sm-2">@T["Died"]</dt>
-                <dd class="col-sm-10" lang="@material">@person.DiedText</dd>
+                <dd class="col-sm-10" lang="@material" dir="auto">@person.DiedText</dd>
             }
         </dl>
     }
     @if (person.Biography is not null)
     {
-        <p class="text-preserve-lines col-lg-8" lang="@material">@person.Biography</p>
+        <p class="text-preserve-lines col-lg-8" lang="@material" dir="auto">@person.Biography</p>
     }
 
     <h2 class="h4">@T["Items"]</h2>

@@ -588,6 +588,7 @@ public class MediaProcessor(
         if (file.Status == ProcessingStatus.Failed)
             return;
 
+        var incomplete = false;
         try
         {
             if (file.IsAudio)
@@ -612,8 +613,13 @@ public class MediaProcessor(
 
             if (!file.IsAudio)
                 await RenderAllAsync(file, await LargeIsWantedAsync(db, cancellationToken), cancellationToken);
+            if (!file.IsAudio && !file.IsPdf)
+            {
+                await using var whole = storage.OpenRead(file.OriginalKey);
+                incomplete = file.ContentType is "image/jpeg" or "image/png" && IsCutShort(whole);
+            }
             file.Status = ProcessingStatus.Ready;
-            file.ProcessingError = null;
+            file.ProcessingError = incomplete ? MediaFile.IncompleteMarker : null;
         }
         // Whatever goes wrong with one file is that file's problem. Only the app stopping is let through.
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
@@ -675,6 +681,42 @@ public class MediaProcessor(
             File.Delete(temporary);
         }
     }
+
+    /// <summary>
+    /// Whether the file ends before its picture does. The previews are made all the same, with the missing part grey, so
+    /// only reading every pixel strictly tells a curator that there is something to ask for again.
+    /// </summary>
+    public static bool IsCutShort(Stream source)
+    {
+        try
+        {
+            using var image = Image.NewFromStream(source, access: Enums.Access.Sequential,
+                kwargs: new VOption { { "fail_on", Enums.FailOn.Truncated } });
+            // Only formats that are read line by line are read to the end, and not beyond a size, so this never holds a big picture in memory.
+            if ((long)image.Width * image.Height > MaxPixelsToReadThrough)
+                return false;
+            image.Avg();
+            return false;
+        }
+        catch (VipsException exception) when (EndsEarly(exception.Message))
+        {
+            return true;
+        }
+        catch (VipsException)
+        {
+            // Not being able to read it for another reason (memory, a library limit) says nothing about the file.
+            return false;
+        }
+    }
+
+    private const long MaxPixelsToReadThrough = 40_000_000;
+
+    private static bool EndsEarly(string message) =>
+        message.Contains("premature end", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("unexpected end", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("truncated", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("not enough data", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("end of file", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Shrinks the image to fit a square of the given size, applying the EXIF rotation and then the given one, and drops all metadata.</summary>
     private static byte[] Resize(Stream source, int size, int rotation, out int width, out int height)

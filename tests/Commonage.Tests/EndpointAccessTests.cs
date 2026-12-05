@@ -25,7 +25,7 @@ public class EndpointAccessTests(CommonageAppFactory app)
         "/media/{id:int}/audio",
         "/branding.css", "/branding/{id:guid}/{variant}", "/robots.txt", "/feed.xml", "/sitemap.xml", "/health", "/date-check",
         // Open to whoever has the link.
-        "/contribute/{token}", "/contribute/{token}/thanks", "/Account/SetPassword",
+        "/contribute/{token}", "/contribute/{token}/thanks/{reference?}", "/Account/SetPassword",
         "/Account/Login", "/Account/LoginTwoFactor", "/Account/Logout", "/Account/AccessDenied",
         // Where a file in wwwroot that the build does not know is looked for.
         "/{**path:file}",
