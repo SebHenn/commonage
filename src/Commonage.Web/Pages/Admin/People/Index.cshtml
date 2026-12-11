@@ -20,7 +20,7 @@
     <partial name="_ErrorSummary" />
     <div class="col-sm-8">
         <label asp-for="NewName" class="form-label">@T["Name of the new person"]</label>
-        <input asp-for="NewName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" />
+        <input asp-for="NewName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" dir="auto" />
     </div>
     <div class="col-auto">
         <button type="submit" class="btn btn-primary">@T["New person"]</button>
@@ -34,7 +34,7 @@
     }
     <div class="col-sm-5 col-lg-4">
         <label asp-for="Text" class="form-label">@T["Search by name"]</label>
-        <input asp-for="Text" name="q" class="form-control" lang="@material" />
+        <input asp-for="Text" name="q" class="form-control" lang="@material" dir="auto" />
     </div>
     <div class="col-sm-4 col-lg-3">
         <label asp-for="Who" class="form-label">@T["Who may see them"]</label>
@@ -70,7 +70,7 @@ else
                 <ul>
                     @foreach (var confirmPerson in Model.ConfirmPeople)
                     {
-                        <li class="text-break" lang="@material">@confirmPerson.Name</li>
+                        <li class="text-break" lang="@material" dir="auto">@confirmPerson.Name</li>
                     }
                 </ul>
                 <form method="post" asp-page-handler="BulkReview" class="d-flex flex-wrap gap-2" data-send-once>
@@ -97,13 +97,14 @@ else
                     <li class="list-group-item d-flex flex-wrap gap-2 align-items-baseline">
                         <input type="checkbox" class="form-check-input" name="selected" value="@person.Id" id="person-@person.Id" />
                         <label for="person-@person.Id" class="visually-hidden">@T["Tick {0}", person.Name]</label>
-                        <a asp-page="/Admin/People/Edit" asp-route-id="@person.Id" class="text-break me-auto" lang="@material">@person.Name</a>
+                        <a asp-page="/Admin/People/Edit" asp-route-id="@person.Id" class="text-break me-auto" lang="@material" dir="auto">@person.Name</a>
+                        <small class="text-muted">@T["No. {0}", person.Id]</small>
                         <partial name="_DisclosureBadge" model="person.Disclosure" />
                         <small class="text-muted">@T.Plural("{0, plural, one {# item} other {# items}}", person.Items)</small>
                         <small class="text-muted">@T.Plural("{0, plural, one {# item visitors may see} other {# items visitors may see}}", person.VisibleItems)</small>
                         @if (person.ItemTitles.Count > 0)
                         {
-                            <small class="w-100 text-muted text-break" lang="@material">@string.Join(" · ", person.ItemTitles.Select(t => string.IsNullOrWhiteSpace(t) ? "…" : t))</small>
+                            <small class="w-100 text-muted text-break" lang="@material" dir="auto">@string.Join(" · ", person.ItemTitles.Select(t => string.IsNullOrWhiteSpace(t) ? "…" : t))</small>
                         }
                     </li>
                 }
@@ -120,7 +121,8 @@ else
         @foreach (var person in Model.People.Items)
         {
             <li class="list-group-item d-flex flex-wrap gap-2 align-items-baseline">
-                <a asp-page="/Admin/People/Edit" asp-route-id="@person.Id" class="text-break me-auto" lang="@material">@person.Name</a>
+                <a asp-page="/Admin/People/Edit" asp-route-id="@person.Id" class="text-break me-auto" lang="@material" dir="auto">@person.Name</a>
+                <small class="text-muted">@T["No. {0}", person.Id]</small>
                 <partial name="_DisclosureBadge" model="person.Disclosure" />
                 <small class="text-muted">@T.Plural("{0, plural, one {# item} other {# items}}", person.Items)</small>
                 <small class="text-muted">@T.Plural("{0, plural, one {# item visitors may see} other {# items visitors may see}}", person.VisibleItems)</small>

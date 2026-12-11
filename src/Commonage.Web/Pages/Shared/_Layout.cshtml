@@ -1,6 +1,7 @@
 ﻿@inject IConfiguration Configuration
 @inject Commonage.Web.Operations.ArchiveProfile Profile
 @inject SupportedLanguages Languages
+@inject Commonage.Web.Data.CommonageDbContext Database
 @{
     var culture = System.Globalization.CultureInfo.CurrentUICulture;
     var rightToLeft = culture.TextInfo.IsRightToLeft;
@@ -8,8 +9,13 @@
     var identity = await Profile.GetAsync();
     var isPrivatePage = new[] { "/Admin", "/Account", "/Contribute", "/Items/Tell" }.Any(p => (ViewContext.RouteData.Values["page"]?.ToString() ?? "").StartsWith(p, StringComparison.OrdinalIgnoreCase));
     var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    // Someone who came to send something gets the name and the languages, and the form soon after: no navigation.
+    var compactHeader = currentPage.StartsWith("/Contribute", StringComparison.OrdinalIgnoreCase);
     var canManage = Commonage.Web.Identity.Roles.MayManage(User) || User.IsInRole(Commonage.Web.Identity.Roles.Helper);
-    string? Current(params string[] pages) => pages.Any(p => currentPage.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? "page" : null;
+    // Telling something about an item is not looking through the collections.
+    string? Current(params string[] pages) => currentPage != "/Items/Tell" && pages.Any(p => currentPage.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? "page" : null;
+    // Not asked on the error page, which must also appear when the database cannot be reached.
+    var showPeople = !compactHeader && currentPage != "/Error" && await Commonage.Web.Data.VisiblePeople.AnyAsync(Database, Context.RequestAborted);
 }
 <!DOCTYPE html>
 <html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")">
@@ -86,14 +92,23 @@
                     @identity.Name
                 </a>
                 @* What visitors need is always visible, also on a phone. Only what signed-in people need folds away. *@
-                <ul class="navbar-nav flex-row gap-3 me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Collections/Index" aria-current="@Current("/Collections", "/Items")">@T["Collections"]</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Search" aria-current="@Current("/Search")">@T["Search"]</a>
-                    </li>
-                </ul>
+                @if (!compactHeader)
+                {
+                    <ul class="navbar-nav flex-row flex-wrap column-gap-3 row-gap-1 me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Collections/Index" aria-current="@Current("/Collections", "/Items")">@T["Collections"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/Search" aria-current="@Current("/Search")">@T["Search"]</a>
+                        </li>
+                        @if (showPeople)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/People/Index" aria-current="@Current("/People")">@T["People"]</a>
+                            </li>
+                        }
+                    </ul>
+                }
                 @* In the header, because a visitor who does not read the page's language must find it first. *@
                 <details class="language-picker">
                     <summary class="nav-link text-dark">
@@ -114,7 +129,7 @@
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <div id="account-menu" class="navbar-collapse collapse flex-sm-grow-0">
-                        <div class="d-sm-flex gap-3">
+                        <div class="d-sm-flex flex-wrap gap-3">
                             @if (canManage)
                             {
                                 <a class="nav-link text-dark" asp-area="" asp-page="/Admin/Index" aria-current="@Current("/Admin")">@T["Manage archive"]</a>
@@ -137,7 +152,13 @@
         <main id="main" tabindex="-1" class="pb-3" data-address="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")">
             @if (TempData["Message"] is string message)
             {
-                <div class="alert alert-success" role="status">@message</div>
+                <div class="alert alert-success" role="status">
+                    <div>@message</div>
+                    @if (TempData["MessageNext"] is string messageNext)
+                    {
+                        <div>@messageNext</div>
+                    }
+                </div>
             }
             @if (TempData["Error"] is string error)
             {

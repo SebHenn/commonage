@@ -72,6 +72,8 @@ public class StoryBrowserTests(BrowserFixture app)
         Assert.Equal(["Second part", "First part"], await TextsAsync(page));
 
         await page.ClickAsync("button[aria-label='Remove: Text 1 of 2']");
+        // Without JavaScript the server asks first, on a page of its own.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Yes, go ahead" }).ClickAsync();
         Assert.Equal(["First part"], await TextsAsync(page));
     }
 

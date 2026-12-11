@@ -20,6 +20,9 @@ public class EditModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<S
 
     public int? CollectionId { get; private set; }
 
+    /// <summary>Whether visitors have a page for the collection. Without a public item they do not.</summary>
+    public bool Public { get; private set; }
+
     /// <summary>Photos the cover can be chosen from: those of the collection's items, published ones first.</summary>
     public IReadOnlyList<CoverChoice> CoverChoices { get; private set; } = [];
 
@@ -157,6 +160,7 @@ public class EditModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<S
     {
         var id = collection.Id;
         CollectionId = id;
+        Public = await db.VisibleItems.AnyAsync(i => i.CollectionId == id, cancellationToken);
         Use = new CollectionUse(
             await db.ArchiveItems.CountAsync(i => i.CollectionId == id, cancellationToken),
             await db.ArchiveItems.IgnoreQueryFilters().CountAsync(i => i.CollectionId == id && i.DeletedAt != null, cancellationToken),

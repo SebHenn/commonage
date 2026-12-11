@@ -7,6 +7,8 @@
   --commonage-surface: #ffffff;
   --commonage-surface-muted: #f4f2ed;
   --commonage-border: #dfdbd2;
+  /* The edge of something to fill in or tick needs 3:1 against the page, which the soft colour of cards and rules is far from. */
+  --commonage-control-border: #8a8478;
   --commonage-radius: .5rem;
   --commonage-heading-font: ui-serif, Georgia, Cambria, "Times New Roman", "Noto Serif", serif;
 
@@ -31,8 +33,33 @@ h1, .h1, h2, .h2, h3, .h3 {
   line-height: 1.25;
 }
 
+/* With large text on a small screen, one long word of a heading is wider than the screen. */
 h1, .h1 {
   font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* Smaller on the contribution form, so the first screen of a phone with large text reaches the form. */
+h1.contribute-title {
+  font-size: clamp(1.4rem, .9rem + 2.4vw, 2.5rem);
+}
+
+.form-control, .form-select, .form-check-input {
+  border-color: var(--commonage-control-border);
+}
+
+/* Buttons and badges can hold a whole sentence or a very long word, which wraps rather than widening the page. */
+.btn {
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.badge {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
 }
 
 h2, .h2 {
@@ -77,6 +104,11 @@ main:focus {
   box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
 }
 
+/* Bootstrap keeps a wide screen's header on one line, whatever the size of the text. */
+.site-navbar, .site-navbar > .container {
+  flex-wrap: wrap;
+}
+
 .navbar-logo {
   height: 2rem;
   width: auto;
@@ -98,8 +130,10 @@ main:focus {
   text-align: center;
 }
 
+/* Always at the end of its line, also when large text puts it on a line of its own: the menu opens towards the start from there. */
 .language-picker {
   position: relative;
+  margin-inline-start: auto;
 }
 
 .language-picker summary {
@@ -108,6 +142,8 @@ main:focus {
 
 .language-picker summary::after {
   content: " ▾";
+  /* The empty text after the slash keeps the arrow out of the button's name; older browsers keep the line above. */
+  content: " ▾" / "";
 }
 
 .language-menu {
@@ -118,6 +154,7 @@ main:focus {
   flex-direction: column;
   align-items: stretch;
   min-width: 10rem;
+  max-inline-size: calc(100vw - 2rem);
   padding: .25rem;
   background-color: var(--commonage-surface);
   border: 1px solid var(--commonage-border);
@@ -161,12 +198,13 @@ main:focus {
   background-color: var(--commonage-surface-muted);
 }
 
+/* No width here: the width and height of the img element then keep the picture's place before it is loaded. */
 .media-preview {
   display: block;
-  max-width: 100%;
+  max-inline-size: 100%;
   max-height: 80vh;
-  width: auto;
-  height: auto;
+  block-size: auto;
+  object-fit: contain;
   margin-inline: auto;
 }
 
@@ -183,6 +221,18 @@ main:focus {
 /* The link around the tile would underline the word otherwise. */
 .text-tile > span {
   display: inline-block;
+}
+
+.text-tile > .text-tile-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 
 /* Cards */
@@ -459,7 +509,8 @@ main:focus {
 /* The photos someone has chosen on the contribution form: small enough that ten of them leave Send within reach. */
 .chosen-photos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  /* At a large text size the thumbnails still stand in a row, not one to a screen. */
+  grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 40%), 1fr));
   gap: 1rem 0.75rem;
   padding: 0;
   margin-block: 0.75rem 0;
@@ -482,7 +533,7 @@ main:focus {
   display: block;
   inline-size: 100%;
   aspect-ratio: 1;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--bs-border-radius);
   background: var(--bs-secondary-bg);
 }
@@ -576,6 +627,16 @@ main:focus {
 
 .upload-queue li[data-state="identical"] .upload-state {
   color: var(--bs-warning-text-emphasis);
+}
+
+.photo-position {
+    inline-size: 5rem;
+}
+
+/* As flex items they would otherwise be at least as wide as the longest choice. */
+.bulk-bar > div {
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .bulk-bar select {
@@ -810,4 +871,25 @@ main:focus {
   block-size: 6rem;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+/* A form whose messages come and go while it is filled in: their place stays, so the Send button does not move away
+   from under a finger when a fixed mistake's message disappears. */
+.reserve-messages [data-valmsg-for] {
+  display: block;
+  min-block-size: 1.5em;
+}
+
+/* A list entry whose text runs the other way than the page (dir="auto") puts its bullet on the far side, outside the
+   list's padding, where it would widen the page. The bullet stays inside the entry instead. */
+li[dir="auto"] {
+  list-style-position: inside;
+}
+
+/* Shows which item a message is about, without pushing the form far down. */
+.tell-picture {
+  display: block;
+  max-inline-size: 12rem;
+  max-block-size: 12rem;
+  border-radius: var(--bs-border-radius);
 }

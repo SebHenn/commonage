@@ -34,13 +34,18 @@
     {
         <a asp-page="/Admin/Items/Preview" asp-route-id="@Model.ItemId">@T["Preview"]</a>
     }
-    @if (Model.PreviousId is { } previousId)
+    @if (Model.PreviousId is not null || Model.NextId is not null)
     {
-        <a asp-route-id="@previousId" asp-route-back="@Model.Back" rel="prev">@T["Previous item"]</a>
-    }
-    @if (Model.NextId is { } nextId)
-    {
-        <a asp-route-id="@nextId" asp-route-back="@Model.Back" rel="next">@T["Next item"]</a>
+        <span class="d-inline-flex gap-3">
+            @if (Model.PreviousId is { } previousId)
+            {
+                <a asp-route-id="@previousId" asp-route-back="@Model.Back" rel="prev">@T["Previous item"]</a>
+            }
+            @if (Model.NextId is { } nextId)
+            {
+                <a asp-route-id="@nextId" asp-route-back="@Model.Back" rel="next">@T["Next item"]</a>
+            }
+        </span>
     }
 </div>
 
@@ -70,6 +75,7 @@
             @if (Model.CurrentStatus == ItemStatus.Submitted)
             {
                 <p>@T["Check the contribution, complete the details below, then publish it, accept it as a draft or reject it."]</p>
+                <p><a href="#decision">@T["Go to the decision"]</a></p>
             }
             else if (Model.CurrentStatus == ItemStatus.Withdrawn)
             {
@@ -242,6 +248,10 @@
                 @T["Found when visitors filter by: {0}", range]
             }
         </div>
+        @if (Model.DateIsInFuture)
+        {
+            <div class="form-text text-warning-emphasis">@T["This date is in the future. Please check it."]</div>
+        }
     </div>
     <div class="mb-3">
         <label asp-for="Input.Tags" class="form-label"></label>
@@ -290,7 +300,14 @@
 
     <partial name="_Catalogue" model="Model" />
 
-    <div class="d-flex flex-wrap gap-2">
+    @if (mayManage && Model.ItemId is not null && Model.CurrentStatus is ItemStatus.Draft or ItemStatus.Submitted
+        && Model.MediaFiles.Any(f => !f.IsAudio && !f.IsPdf)
+        && Model.MediaFiles.Where(f => !f.IsAudio && !f.IsPdf).All(f => string.IsNullOrWhiteSpace(f.AltText)))
+    {
+        <p class="alert alert-warning">@T["No photo has a description of what it shows yet. People who cannot see the photos rely on it."]</p>
+    }
+
+    <div id="decision" class="d-flex flex-wrap gap-2">
         @switch (Model.CurrentStatus)
         {
             case ItemStatus.Published:
@@ -473,7 +490,7 @@
     {
     <form method="post" asp-page-handler="Delete" asp-route-id="@Model.ItemId" class="mt-5"
           data-confirm="@T.Plural("Move this item to the bin? It disappears from the archive at once. You can restore it there for {0, plural, one {# day} other {# days}}.", Commonage.Web.Data.ArchiveBin.RetentionDays)">
-        <button type="submit" class="btn btn-outline-danger">@T["Move to bin"]</button>
+        <button type="submit" class="btn btn-outline-danger" aria-label="@T["Move to bin: {0}", ArchiveItem.ShownTitle(T, Model.SavedTitle ?? "")]">@T["Move to bin"]</button>
     </form>
     }
 }

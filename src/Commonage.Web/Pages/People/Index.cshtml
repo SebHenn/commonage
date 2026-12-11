@@ -38,7 +38,7 @@ else
                 <ul class="list-unstyled">
                     @foreach (var person in letter.Entries)
                     {
-                        <li><a asp-page="/People/Details" asp-route-key="@person.PublicId"><bdi>@person.Name</bdi></a> <span class="text-muted small" aria-label="@T.Plural("{0, plural, one {# item} other {# items}}", person.Count)">(@person.Count)</span></li>
+                        <li><a asp-page="/People/Details" asp-route-key="@person.PublicId" dir="auto"><bdi>@person.Name</bdi></a> <span class="text-muted small" aria-label="@T.Plural("{0, plural, one {# item} other {# items}}", person.Count)">(@person.Count)</span></li>
                     }
                 </ul>
             </section>

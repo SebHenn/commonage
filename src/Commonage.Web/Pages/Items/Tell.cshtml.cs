@@ -4,6 +4,7 @@ using Commonage.Web.Contributions;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Operations;
+using Commonage.Web.Search;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,9 @@ public class TellModel(
     public bool Sent { get; set; }
 
     public ArchiveItem Item { get; private set; } = null!;
+
+    /// <summary>The picture visitors see of the item, to show which one the message is about.</summary>
+    public int? ThumbnailMediaFileId { get; private set; }
 
     public class InputModel
     {
@@ -114,6 +118,7 @@ public class TellModel(
         if (await db.VisibleItems.FirstOrDefaultAsync(i => i.Id == id, cancellationToken) is not { } item)
             return false;
         Item = item;
+        ThumbnailMediaFileId = (await db.VisibleItems.Where(i => i.Id == id).Select(ItemSummary.FromItem).FirstOrDefaultAsync(cancellationToken))?.ThumbnailMediaFileId;
         return true;
     }
 }

@@ -39,11 +39,11 @@
                             </p>
                             <div class="d-flex flex-wrap gap-2">
                                 <form method="post" asp-page-handler="RestoreItem" asp-route-id="@item.Id">
-                                    <button type="submit" class="btn btn-sm btn-primary">@T["Restore"]</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" aria-label="@T["Restore {0}", ArchiveItem.ShownTitle(T, item.Title)]">@T["Restore"]</button>
                                 </form>
                                 <form method="post" asp-page-handler="DeleteItem" asp-route-id="@item.Id"
                                       data-confirm="@T["Delete this item for good, with all its photos and original files? This cannot be undone."]">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Delete for good"]</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@T["Delete for good: {0}", ArchiveItem.ShownTitle(T, item.Title)]">@T["Delete for good"]</button>
                                 </form>
                             </div>
                         </div>
@@ -80,11 +80,11 @@
                             </p>
                             <div class="d-flex flex-wrap gap-2">
                                 <form method="post" asp-page-handler="RestorePhoto" asp-route-id="@file.Id">
-                                    <button type="submit" class="btn btn-sm btn-primary">@T["Restore"]</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" aria-label="@T["Restore {0}", file.OriginalFileName]">@T["Restore"]</button>
                                 </form>
                                 <form method="post" asp-page-handler="DeletePhoto" asp-route-id="@file.Id"
                                       data-confirm="@T["Delete this photo and its original file for good? This cannot be undone."]">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Delete for good"]</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@T["Delete for good: {0}", file.OriginalFileName]">@T["Delete for good"]</button>
                                 </form>
                             </div>
                         </div>
@@ -117,11 +117,11 @@
                             </p>
                             <div class="d-flex flex-wrap gap-2">
                                 <form method="post" asp-page-handler="RestoreStory" asp-route-id="@story.Id">
-                                    <button type="submit" class="btn btn-sm btn-primary">@T["Restore"]</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" aria-label="@T["Restore {0}", story.Title]">@T["Restore"]</button>
                                 </form>
                                 <form method="post" asp-page-handler="DeleteStory" asp-route-id="@story.Id"
                                       data-confirm="@T["Delete this story for good, with all its parts? This cannot be undone. The items in it stay in the archive."]">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Delete for good"]</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@T["Delete for good: {0}", story.Title]">@T["Delete for good"]</button>
                                 </form>
                             </div>
                         </div>
@@ -155,11 +155,11 @@
                             </p>
                             <div class="d-flex flex-wrap gap-2">
                                 <form method="post" asp-page-handler="RestorePerson" asp-route-id="@person.Id">
-                                    <button type="submit" class="btn btn-sm btn-primary">@T["Restore"]</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" aria-label="@T["Restore {0}", person.Name]">@T["Restore"]</button>
                                 </form>
                                 <form method="post" asp-page-handler="DeletePerson" asp-route-id="@person.Id"
                                       data-confirm="@T["Delete this person for good, with their other names and their links to items? This cannot be undone. The items stay in the archive."]">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Delete for good"]</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@T["Delete for good: {0}", person.Name]">@T["Delete for good"]</button>
                                 </form>
                             </div>
                         </div>

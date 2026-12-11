@@ -36,7 +36,10 @@
         }
     </nav>
 }
-@if ((await Profile.GetAsync()).AcceptVisitorNotes)
+@{
+    var archive = await Profile.GetAsync();
+}
+@if (archive.AcceptVisitorNotes)
 {
     <section class="mt-5 d-print-none" aria-labelledby="tell-heading">
         <h2 id="tell-heading" class="h4">@T["Do you know more about this?"]</h2>
@@ -46,6 +49,14 @@
         }
         <p>@T["Who is in the picture, where was it, is something wrong? Tell the curators."]</p>
         <a asp-page="/Items/Tell" asp-route-id="@Model.Item.Id" class="btn btn-outline-primary">@T["Tell us"]</a>
+    </section>
+}
+else if (archive.Text(Commonage.Web.Domain.ArchiveTextKind.Contact) is not null)
+{
+    @* No form while the archive takes no notes, but someone who knows a name still has a way. *@
+    <section class="mt-5 d-print-none" aria-labelledby="tell-heading">
+        <h2 id="tell-heading" class="h4">@T["Do you know more about this?"]</h2>
+        <p class="mb-0"><a asp-page="/Info" asp-route-slug="contact">@T["How to reach the archive"]</a></p>
     </section>
 }
 @if (around.SameCollection.Count > 0)

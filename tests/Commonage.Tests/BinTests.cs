@@ -80,6 +80,25 @@ public class BinTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task Without_JavaScript_a_form_that_asks_first_deletes_nothing_until_it_is_confirmed()
+    {
+        var (item, _, curator) = await PublishedItemWithPhotoAsync();
+        using (curator)
+        {
+            await Browser.PostFormAsync(curator, $"{ItemPage(item)}?handler=Delete", new(), ItemPage(item));
+            var url = $"/Admin/Bin?handler=DeleteItem&id={item.Id}";
+            Assert.Contains("name=\"confirm-question\"", await curator.GetStringAsync("/Admin/Bin"));
+
+            var asked = await Browser.PostFormAsync(curator, url, new() { ["confirm-question"] = "Delete for good?" }, "/Admin/Bin");
+            Assert.Contains("Delete for good?", await asked.Content.ReadAsStringAsync());
+            Assert.NotNull(await FindEvenInBinAsync(item.Id));
+
+            await Browser.PostFormAsync(curator, url, new() { ["confirm-question"] = "Delete for good?", ["confirmed"] = "true" }, "/Admin/Bin");
+            Assert.Null(await FindEvenInBinAsync(item.Id));
+        }
+    }
+
+    [Fact]
     public async Task A_photo_in_the_bin_leaves_the_public_page_and_can_come_back()
     {
         var (item, file, curator) = await PublishedItemWithPhotoAsync();

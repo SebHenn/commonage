@@ -64,12 +64,14 @@ public class DesignTests(BrowserFixture app)
     public async Task A_filter_can_be_removed_on_its_own()
     {
         var page = await app.NewPageAsync();
-        await page.GotoAsync("/search?from=1950&to=1970");
+        await page.GotoAsync("/search?from=1950&to=1970&sort=OldestFirst");
 
-        await page.ClickAsync("a.tag-link:has-text('From year: 1950')");
+        // A period is one filter: both ends go together, and the rest stays.
+        await page.ClickAsync("a.tag-link:has-text('1950–1970')");
 
-        Assert.DoesNotContain("from=1950", page.Url);
-        Assert.Contains("to=1970", page.Url);
+        Assert.DoesNotContain("from=", page.Url);
+        Assert.DoesNotContain("to=", page.Url);
+        Assert.Contains("sort=OldestFirst", page.Url);
     }
 
     [Fact]

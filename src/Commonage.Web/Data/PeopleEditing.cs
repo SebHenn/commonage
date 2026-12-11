@@ -42,6 +42,20 @@ public static class PeopleEditing
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>People whose name or other name contains the text, ignoring accents and case, wherever it stands in the name. Nothing for empty text.</summary>
+    public static async Task<List<PersonMatch>> NamesContainingAsync(this CommonageDbContext db, string text, int limit, CancellationToken cancellationToken = default)
+    {
+        var folded = (await db.FoldAsync(text.Trim(), cancellationToken)).Trim();
+        if (folded.Length == 0)
+            return [];
+        return await db.People.AsNoTracking()
+            .Where(p => p.FoldedName.Contains(folded) || p.Names.Any(n => n.FoldedName.Contains(folded)))
+            .OrderBy(p => p.Name).ThenBy(p => p.Id)
+            .Select(p => new PersonMatch(p.Id, p.Name, p.BornText, p.DiedText, p.Links.Count))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
     public static string LikePrefix(string folded) =>
         folded.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
 

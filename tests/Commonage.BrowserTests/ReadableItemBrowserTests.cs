@@ -208,6 +208,23 @@ public class ReadableItemBrowserTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task A_curator_moves_a_photo_to_a_position_without_a_reload()
+    {
+        var page = await ItemWithPhotosAsync($"Many pages {Guid.NewGuid():N}", "one.jpg", "two.jpg", "three.jpg");
+        var navigations = 0;
+        page.FrameNavigated += (_, _) => navigations++;
+
+        await page.FillAsync($"{Cards}:has-text('three.jpg') input[name=position]", "1");
+        await page.ClickAsync($"{Cards}:has-text('three.jpg') button[value=position]");
+        await page.WaitForFunctionAsync("() => document.querySelector('[data-photo-card] .text-truncate').textContent.trim() === 'three.jpg'");
+
+        Assert.Equal(["three.jpg", "one.jpg", "two.jpg"], await OrderAsync(page));
+        // The numbers in the other boxes follow, so the next move starts from where each photo is now.
+        Assert.Equal("3", await page.InputValueAsync($"{Cards}:has-text('two.jpg') input[name=position]"));
+        Assert.Equal(0, navigations);
+    }
+
+    [Fact]
     public async Task A_curator_turns_a_photo_and_sees_it_turned_without_a_reload()
     {
         var page = await ItemWithPhotosAsync($"A sideways scan {Guid.NewGuid():N}", "sideways.jpg");

@@ -43,6 +43,21 @@ public class ContributionLinkBrowserTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task The_setup_link_of_a_new_account_can_be_copied_in_one_go()
+    {
+        var page = await app.LogInAsync();
+        await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"], new BrowserContextGrantPermissionsOptions { Origin = app.BaseUrl });
+        await page.GotoAsync("/Admin/Users/Edit");
+        await page.FillAsync("[name='Input.Email']", $"copy-{Guid.NewGuid():N}@example.org");
+        await page.ClickAsync("button:text-is('Create account')");
+
+        await page.ClickAsync("button[data-copy-from='setup-link']");
+
+        await Assertions.Expect(page.Locator("#copy-status")).ToHaveTextAsync("Copied");
+        Assert.Equal(await page.InputValueAsync("#setup-link"), await page.EvaluateAsync<string>("navigator.clipboard.readText()"));
+    }
+
+    [Fact]
     public async Task The_poster_works_without_JavaScript()
     {
         var page = await app.LogInAsync(javaScript: false);
