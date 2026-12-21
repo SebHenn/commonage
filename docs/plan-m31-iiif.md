@@ -397,6 +397,9 @@ under the material language or `"none"`. No sentence is put together from parts.
 
 ## Parts
 
+Part 3 comes after M32 parts 1 to 5 ([roadmap.md](roadmap.md)): the viewer's dialog and buttons use the `--ui-*` roles, pass
+the styleguide's checklist and work in dark mode.
+
 | Part | Content | Behaviour change |
 |---|---|---|
 | 1. Tiles | Migration `AddIiifTiles`, `ArchiveSettings.OfferIiif` (hidden on the Settings page until part 3, *or* shown with "has no effect yet"; decided: hidden), `TileLayout`, the cutting step in `MediaProcessor`, `IFileStorage.DeleteFolder`, the purge, the sweep, the System page lines and `TilesRetried`, backup exclusion, export decisions, tests 1, 4, 6 (tiles half), 7 (purge), 11, 12, 13, 17, 18 | None for visitors; nothing is cut while the setting is off |

@@ -221,6 +221,10 @@ to try it locally, set `COMMONAGE_DOMAIN=localhost` (Caddy then uses its own loc
 them. Use logical properties (`margin-inline-start`, `ms-*`), never left and right, and system fonts only. A new interface
 language is its resource file and one line in `SupportedLanguages.cs`, see [translating.md](translating.md#a-new-language).
 
+From M32 ([roadmap.md](roadmap.md)) the screens follow the dev-kit styleguide: its rules for states, accessibility, forms and
+wording apply, and `docs/DESIGN.md` (added in M32 part 1) wins over it for every value. Its checker, `uicheck.py`, is not part
+of this repository; run it with `--design docs/DESIGN.md` where it is installed.
+
 ## Forms
 
 A form with fields starts with `<partial name="_ErrorSummary" />`. `asp-validation-for` and `asp-for` then link messages
