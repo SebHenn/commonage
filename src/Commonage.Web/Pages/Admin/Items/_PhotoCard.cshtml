@@ -53,10 +53,26 @@
                 <span class="badge text-bg-secondary" data-photo-cover hidden="@(!isFirst)">@T["Cover"]</span>
             </div>
             <div class="text-truncate" title="@file.OriginalFileName">@file.OriginalFileName</div>
-            <div class="text-muted mb-2">@((file.SizeBytes / 1024.0 / 1024.0).ToString("0.0")) MB</div>
+            <div class="text-muted mb-2">@Commonage.Web.Sizes.Of(T, file.SizeBytes)</div>
+            @if (file.LooksIncomplete)
+            {
+                <p class="text-warning-emphasis mb-2">@T["This photo looks incomplete. Ask for it again before publishing."]</p>
+            }
             @if (Model.SameAs is { } same)
             {
                 <div class="mb-2"><span class="badge text-bg-warning text-wrap">@T["The archive already has this file"]</span> <a asp-page="/Admin/Items/Edit" asp-route-id="@same.ItemId">@ArchiveItem.ShownTitle(T, same.ItemTitle)</a></div>
+                @if (same.Others.Count > 0)
+                {
+                    <details class="mb-2">
+                        <summary>@T.Plural("Also in {0, plural, one {# other item} other {# other items}}", same.Others.Count)</summary>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var other in same.Others)
+                            {
+                                <li><a asp-page="/Admin/Items/Edit" asp-route-id="@other.ItemId">@ArchiveItem.ShownTitle(T, other.ItemTitle)</a></li>
+                            }
+                        </ul>
+                    </details>
+                }
             }
             @* Saved with the item: the form attribute makes these fields part of the form above or below. *@
             <label for="@captionId" class="form-label mb-1">@T["Caption"]</label>
@@ -74,6 +90,15 @@
                 <button type="submit" name="direction" value="later" class="btn btn-sm btn-outline-secondary" disabled="@isLast" aria-label="@T["Later: {0}", file.OriginalFileName]">@T["Later"]</button>
                 <button type="submit" name="direction" value="first" class="btn btn-sm btn-outline-secondary" hidden="@isFirst" aria-label="@T["Use as cover: {0}", file.OriginalFileName]">@T["Use as cover"]</button>
             </form>
+            @* With many photos, one step at a time is too slow. *@
+            <form method="post" asp-page="/Admin/Items/Edit" asp-page-handler="MovePhoto" asp-route-id="@Model.ItemId" asp-route-mediaFileId="@file.Id" asp-route-back="@Model.Back"
+                  class="mb-2" data-photo-move data-photo-position hidden="@(Model.Total < 2)">
+                <label for="position-@file.Id" class="form-label mb-1">@T["Move to position"]</label>
+                <div class="d-flex flex-wrap gap-1">
+                    <input id="position-@file.Id" type="number" name="position" min="1" max="@Model.Total" value="@Model.Number" required class="form-control form-control-sm photo-position" />
+                    <button type="submit" name="direction" value="position" class="btn btn-sm btn-outline-secondary" aria-label="@T["Move to position: {0}", file.OriginalFileName]">@T["Move"]</button>
+                </div>
+            </form>
             @* Hidden until there is a preview to turn. uploads.js shows it when one arrives. *@
             @if (!file.IsAudio)
             {
@@ -88,7 +113,7 @@
                 <a href="/admin/media/@file.Id/original" class="btn btn-sm btn-outline-secondary">@T["Original"]</a>
                 <form method="post" asp-page="/Admin/Items/Edit" asp-page-handler="DeleteMedia" asp-route-id="@Model.ItemId" asp-route-mediaFileId="@file.Id" asp-route-back="@Model.Back"
                       data-confirm="@T.Plural("Move this photo to the bin? You can restore it there for {0, plural, one {# day} other {# days}}.", Commonage.Web.Data.ArchiveBin.RetentionDays)">
-                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Move to bin"]</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="@T["Move to bin: {0}", file.OriginalFileName]">@T["Move to bin"]</button>
                 </form>
                 }
             </div>

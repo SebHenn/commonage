@@ -69,7 +69,14 @@ else
                             @AuditText.Describe(T, entry.Action)@if (entry.PersonId is { } personId && Model.PersonNames.TryGetValue(personId, out var personName))
                             {
                                 <text>: </text>
-                                <a asp-page="/Admin/People/Edit" asp-route-id="@personId">@personName</a>
+                                @if (Model.BinnedPeople.Contains(personId))
+                                {
+                                    <a asp-page="/Admin/Bin">@personName</a>
+                                }
+                                else
+                                {
+                                    <a asp-page="/Admin/People/Edit" asp-route-id="@personId">@personName</a>
+                                }
                             }
                             else if (AuditText.KindOf(entry.Action) == AuditKind.People && entry.PersonId is null)
                             {
@@ -78,7 +85,12 @@ else
                             else if (entry.Subject is not null)
                             {
                                 <text>: </text>
-                                @if (entry.StoryId is { } storyId)
+                                @if (entry.StoryId is { } binnedStory && Model.BinnedStories.Contains(binnedStory)
+                                    || entry.StoryId is null && entry.ArchiveItemId is { } binnedItem && Model.BinnedItems.Contains(binnedItem))
+                                {
+                                    <a asp-page="/Admin/Bin">@ArchiveItem.ShownTitle(T, entry.Subject)</a>
+                                }
+                                else if (entry.StoryId is { } storyId)
                                 {
                                     <a asp-page="/Admin/Stories/Edit" asp-route-id="@storyId">@ArchiveItem.ShownTitle(T, entry.Subject)</a>
                                 }
@@ -88,7 +100,7 @@ else
                                 }
                                 else
                                 {
-                                    @ArchiveItem.ShownTitle(T, entry.Subject)
+                                    @ArchiveItem.ShownTitle(T, AuditText.Subject(T, entry.Action, entry.Subject))
                                 }
                             }
                         </td>

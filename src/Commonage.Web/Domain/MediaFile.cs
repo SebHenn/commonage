@@ -43,6 +43,12 @@ public class MediaFile
     public ProcessingStatus Status { get; set; }
     public string? ProcessingError { get; set; }
 
+    /// <summary>Kept in <see cref="ProcessingError"/> of a ready photo whose file ends before its picture does.</summary>
+    public const string IncompleteMarker = "incomplete";
+
+    /// <summary>Previews exist, but part of the picture is missing, as after a broken upload.</summary>
+    public bool LooksIncomplete => Status == ProcessingStatus.Ready && ProcessingError == IncompleteMarker;
+
     /// <summary>
     /// How often making the previews was begun, counted before the file is opened. A file that stops the whole app, by
     /// using up the memory or by crashing the image library, would otherwise be the first thing the app tries after

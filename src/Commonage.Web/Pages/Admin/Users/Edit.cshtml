@@ -1,20 +1,22 @@
 @page "{id?}"
 @model Commonage.Web.Pages.Admin.Users.EditModel
 @using Commonage.Web.Identity
+@inject Commonage.Web.Operations.ArchiveProfile Profile
 @{
+    var requiresApp = (await Profile.GetAsync()).RequireTwoFactor;
     ViewData["Title"] = Model.Account is null ? T["New account"] : T["Account"];
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Items"]</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="Index">@T["Accounts"]</a></li>
     </ol>
 </nav>
 
 <div class="col-lg-8">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-        <h1 class="me-auto mb-0 text-break">@(Model.Account?.Email ?? ViewData["Title"])</h1>
+        <h1 class="me-auto mb-0 text-break" dir="auto">@(Model.Account is null ? ViewData["Title"] : Model.SavedName ?? Model.Account.Email)</h1>
         @if (Model.Account is not null)
         {
             <partial name="_AccountState" model="Model.State" />
@@ -28,6 +30,12 @@
             <p>@T["Give this link to {0}, for example by email or in person. With it, they choose their own password. It works once and for seven days. It is shown only now; you can create a new one at any time.", Model.Account!.Email!]</p>
             <label for="setup-link" class="visually-hidden">@T["Setup link"]</label>
             <input id="setup-link" type="text" readonly value="@setupLink" class="form-control font-monospace" />
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" hidden data-copy-from="setup-link" data-done-text="@T["Copied"]" aria-describedby="copy-status">@T["Copy link"]</button>
+            <span id="copy-status" class="small ms-2" role="status"></span>
+            @if (requiresApp && Model.LastLoginAt is null)
+            {
+                <p class="mt-2 mb-0">@T["This archive requires an authenticator app. The new account sets one up right after choosing a password."]</p>
+            }
         </div>
     }
 
@@ -73,6 +81,11 @@
                 <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
             </div>
             <partial name="_RoleChoice" model="Model.Input.Role" />
+            @if (requiresApp)
+            {
+                <p>@T["This archive requires an authenticator app. This person will set it up the next time they sign in."]</p>
+            }
+            <p><a asp-page="/Admin/Settings" asp-fragment="logging-in">@T["Two-factor sign-in is set for the whole archive in Settings."]</a></p>
             <button type="submit" class="btn btn-primary">@T["Create account"]</button>
         </form>
     }
@@ -112,15 +125,22 @@
         @if (Model.Account.TwoFactorEnabled)
         {
             <p>@T["This person logs in with a code from an authenticator app as well as their password."]</p>
-            <form method="post" asp-page-handler="TurnOffTwoFactor" asp-route-id="@Model.Account.Id"
-                  data-confirm="@T["Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They then log in with their password only, and can set up an app again.", Model.Account.Email!]">
+            var turnOff = requiresApp
+                ? T["Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They set up an app again the next time they sign in.", Model.Account.Email!]
+                : T["Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They then log in with their password only, and can set up an app again.", Model.Account.Email!];
+            <form method="post" asp-page-handler="TurnOffTwoFactor" asp-route-id="@Model.Account.Id" data-confirm="@turnOff">
                 <button type="submit" class="btn btn-outline-secondary">@T["Turn off the authenticator app"]</button>
             </form>
+        }
+        else if (requiresApp)
+        {
+            <p>@T["This archive requires an authenticator app. This person will set it up the next time they sign in."]</p>
         }
         else
         {
             <p>@T["This person logs in with their password only."]</p>
         }
+        <p><a asp-page="/Admin/Settings" asp-fragment="logging-in">@T["Two-factor sign-in is set for the whole archive in Settings."]</a></p>
 
         <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Account.Id" class="mt-5"
               data-confirm="@T["Delete the account of {0}? This cannot be undone. The activity log keeps what the account did.", Model.Account.Email!]">

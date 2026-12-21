@@ -43,6 +43,7 @@
   <data name="A working preview" xml:space="preserve"><value>A working preview</value></data>
   <data name="About this archive" xml:space="preserve"><value>About this archive</value></data>
   <data name="About you" xml:space="preserve"><value>About you</value></data>
+  <data name="About {0, plural, one {# minute} other {# minutes}} left. Please keep this page open and your phone unlocked." xml:space="preserve"><value>About {0, plural, one {# minute} other {# minutes}} left. Please keep this page open and your phone unlocked.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="About {0}" xml:space="preserve"><value>About {0}</value></data>
   <data name="Accept as draft" xml:space="preserve"><value>Accept as draft</value></data>
   <data name="Accepted the contribution as a draft" xml:space="preserve"><value>Accepted the contribution as a draft</value></data>
@@ -87,6 +88,7 @@
   <data name="All stories" xml:space="preserve"><value>All stories</value></data>
   <data name="Almost done: the archive is saving what you sent." xml:space="preserve"><value>Almost done: the archive is saving what you sent.</value></data>
   <data name="Also add files the archive already has" xml:space="preserve"><value>Also add files the archive already has</value></data>
+  <data name="Also in {0, plural, one {# other item} other {# other items}}" xml:space="preserve"><value>Also in {0, plural, one {# other item} other {# other items}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="Also known as" xml:space="preserve"><value>Also known as</value></data>
   <data name="Always" xml:space="preserve"><value>Always</value></data>
   <data name="An item can have at most {0, plural, one {# person} other {# people}}." xml:space="preserve"><value>An item can have at most {0, plural, one {# person} other {# people}}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
@@ -102,6 +104,7 @@
   <data name="Applies once the item is published. A recording's transcript in the description stays visible." xml:space="preserve"><value>Applies once the item is published. A recording's transcript in the description stays visible.</value></data>
   <data name="Apply filters" xml:space="preserve"><value>Apply filters</value></data>
   <data name="Archive settings" xml:space="preserve"><value>Archive settings</value></data>
+  <data name="Archive: {0}" xml:space="preserve"><value>Archive: {0}</value></data>
   <data name="As elsewhere: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955." xml:space="preserve"><value>As elsewhere: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955.</value></data>
   <data name="Ask visitors for help with this item" xml:space="preserve"><value>Ask visitors for help with this item</value></data>
   <data name="Ask visitors “Do you know more about this?” on each published item" xml:space="preserve"><value>Ask visitors “Do you know more about this?” on each published item</value></data>
@@ -200,6 +203,7 @@
   <data name="Contributors are promised they can ask for removal. Say how: an email address, a phone number or a meeting place." xml:space="preserve"><value>Contributors are promised they can ask for removal. Say how: an email address, a phone number or a meeting place.</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copy link" xml:space="preserve"><value>Copy link</value></data>
   <data name="Copy the link" xml:space="preserve"><value>Copy the link</value></data>
   <data name="Correct these details" xml:space="preserve"><value>Correct these details</value></data>
   <data name="Corrected the contributor's details" xml:space="preserve"><value>Corrected the contributor's details</value></data>
@@ -237,9 +241,11 @@
   <data name="Dealt with" xml:space="preserve"><value>Dealt with</value></data>
   <data name="Dealt with on {0}" xml:space="preserve"><value>Dealt with on {0}</value></data>
   <data name="Decades" xml:space="preserve"><value>Decades</value></data>
+  <data name="Decide whether visitors can tell you what they know about an item" xml:space="preserve"><value>Decide whether visitors can tell you what they know about an item</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Delete account" xml:space="preserve"><value>Delete account</value></data>
   <data name="Delete for good" xml:space="preserve"><value>Delete for good</value></data>
+  <data name="Delete for good: {0}" xml:space="preserve"><value>Delete for good: {0}</value></data>
   <data name="Delete the account of {0}? This cannot be undone. The activity log keeps what the account did." xml:space="preserve"><value>Delete the account of {0}? This cannot be undone. The activity log keeps what the account did.</value></data>
   <data name="Delete the collection" xml:space="preserve"><value>Delete the collection</value></data>
   <data name="Delete the tag" xml:space="preserve"><value>Delete the tag</value></data>
@@ -267,6 +273,7 @@
   <data name="Describes items and adds photos. Cannot publish, delete, review contributions or see contributors' details." xml:space="preserve"><value>Describes items and adds photos. Cannot publish, delete, review contributions or see contributors' details.</value></data>
   <data name="Description" xml:space="preserve"><value>Description</value></data>
   <data name="Died" xml:space="preserve"><value>Died</value></data>
+  <data name="Died before born? Please check the dates." xml:space="preserve"><value>Died before born? Please check the dates.</value></data>
   <data name="Died: {0}" xml:space="preserve"><value>Died: {0}</value></data>
   <data name="Disable account" xml:space="preserve"><value>Disable account</value></data>
   <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
@@ -293,7 +300,6 @@
   <data name="Earlier: {0}" xml:space="preserve"><value>Earlier: {0}</value></data>
   <data name="Edit collection" xml:space="preserve"><value>Edit collection</value></data>
   <data name="Edit contribution link" xml:space="preserve"><value>Edit contribution link</value></data>
-  <data name="Edit person" xml:space="preserve"><value>Edit person</value></data>
   <data name="Edit story" xml:space="preserve"><value>Edit story</value></data>
   <data name="Edit: {0}" xml:space="preserve"><value>Edit: {0}</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
@@ -354,6 +360,7 @@
   <data name="Give this link to {0}, for example by email or in person. With it, they choose their own password. It works once and for seven days. It is shown only now; you can create a new one at any time." xml:space="preserve"><value>Give this link to {0}, for example by email or in person. With it, they choose their own password. It works once and for seven days. It is shown only now; you can create a new one at any time.</value></data>
   <data name="Given to the public domain (CC0): free to use" xml:space="preserve"><value>Given to the public domain (CC0): free to use</value></data>
   <data name="Go on to managing the archive" xml:space="preserve"><value>Go on to managing the archive</value></data>
+  <data name="Go to the decision" xml:space="preserve"><value>Go to the decision</value></data>
   <data name="Go to the drafts without a title" xml:space="preserve"><value>Go to the drafts without a title</value></data>
   <data name="Go to the start page" xml:space="preserve"><value>Go to the start page</value></data>
   <data name="Good to know" xml:space="preserve"><value>Good to know</value></data>
@@ -362,18 +369,22 @@
   <data name="Help from visitors" xml:space="preserve"><value>Help from visitors</value></data>
   <data name="Helper" xml:space="preserve"><value>Helper</value></data>
   <data name="Helpers describe items and add photos. Curators review contributions and look after the archive. Admins can also manage accounts, export the archive and read the activity log." xml:space="preserve"><value>Helpers describe items and add photos. Curators review contributions and look after the archive. Admins can also manage accounts, export the archive and read the activity log.</value></data>
+  <data name="Hide from visitors" xml:space="preserve"><value>Hide from visitors</value></data>
   <data name="History" xml:space="preserve"><value>History</value></data>
   <data name="How long records are kept" xml:space="preserve"><value>How long records are kept</value></data>
   <data name="How to reach the archive" xml:space="preserve"><value>How to reach the archive</value></data>
+  <data name="How to reach the archive (opens in a new tab)" xml:space="preserve"><value>How to reach the archive (opens in a new tab)</value></data>
   <data name="How visitors find the items on the collection's page, and where “previous” and “next” on an item lead. Undated items come last when the order goes by date." xml:space="preserve"><value>How visitors find the items on the collection's page, and where “previous” and “next” on an item lead. Undated items come last when the order goes by date.</value></data>
   <data name="I agree that the archive may keep what I send in, describe it and publish it on this website, also where a link to it is shared and in its list of what is new. If I chose so above, my name is shown with it. I can ask the archive to take it down at any time, but it cannot reach copies others have made." xml:space="preserve"><value>I agree that the archive may keep what I send in, describe it and publish it on this website, also where a link to it is shared and in its list of what is new. If I chose so above, my name is shown with it. I can ask the archive to take it down at any time, but it cannot reach copies others have made.</value><comment>What a contributor agrees to. It is stored with what they send in, in their language. Please have a second translator review it.</comment></data>
   <data name="I also allow anyone to reuse it for any purpose, with credit (CC BY 4.0)." xml:space="preserve"><value>I also allow anyone to reuse it for any purpose, with credit (CC BY 4.0).</value><comment>Added to what a contributor agrees to. Please have a second translator review it.</comment></data>
   <data name="I also allow anyone to reuse it for non-commercial purposes, with credit (CC BY-NC 4.0)." xml:space="preserve"><value>I also allow anyone to reuse it for non-commercial purposes, with credit (CC BY-NC 4.0).</value><comment>Added to what a contributor agrees to. Please have a second translator review it.</comment></data>
   <data name="I don't know who made it." xml:space="preserve"><value>I don't know who made it.</value></data>
   <data name="I know more about it" xml:space="preserve"><value>I know more about it</value></data>
-  <data name="I made it myself, for example I took the photos." xml:space="preserve"><value>I made it myself, for example I took the photos.</value></data>
+  <data name="I made it myself, for example I took the picture when it happened." xml:space="preserve"><value>I made it myself, for example I took the picture when it happened.</value></data>
   <data name="If the contributor asks" xml:space="preserve"><value>If the contributor asks</value></data>
   <data name="If you do not know yet, choosing that it is not checked is honest. A free licence is only yours to give for what you hold the rights to." xml:space="preserve"><value>If you do not know yet, choosing that it is not checked is honest. A free licence is only yours to give for what you hold the rights to.</value></data>
+  <data name="If you keep {0} visible, visitors will also see {0} on the items of {1}." xml:space="preserve"><value>If you keep {0} visible, visitors will also see {0} on the items of {1}.</value></data>
+  <data name="If you photographed or scanned an old picture, the question is who took the original picture." xml:space="preserve"><value>If you photographed or scanned an old picture, the question is who took the original picture.</value></data>
   <data name="Import a spreadsheet" xml:space="preserve"><value>Import a spreadsheet</value></data>
   <data name="Import an export" xml:space="preserve"><value>Import an export</value></data>
   <data name="Import from a spreadsheet" xml:space="preserve"><value>Import from a spreadsheet</value></data>
@@ -416,6 +427,8 @@
   <data name="JPEG, PNG, TIFF, WebP, AVIF, GIF or PDF. The original file is kept unchanged and is only visible to curators." xml:space="preserve"><value>JPEG, PNG, TIFF, WebP, AVIF, GIF or PDF. The original file is kept unchanged and is only visible to curators.</value></data>
   <data name="Keep rejected and withdrawn contributions" xml:space="preserve"><value>Keep rejected and withdrawn contributions</value></data>
   <data name="Keep the activity log" xml:space="preserve"><value>Keep the activity log</value></data>
+  <data name="Keep this page or take a screenshot: its address holds your reference." xml:space="preserve"><value>Keep this page or take a screenshot: its address holds your reference.</value></data>
+  <data name="Keep visible" xml:space="preserve"><value>Keep visible</value></data>
   <data name="Kept back from visitors" xml:space="preserve"><value>Kept back from visitors</value></data>
   <data name="Kind" xml:space="preserve"><value>Kind</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
@@ -486,6 +499,7 @@
   <data name="More problems than are listed here: {0}" xml:space="preserve"><value>More problems than are listed here: {0}</value></data>
   <data name="More than one collection has this name. Rename one of them first." xml:space="preserve"><value>More than one collection has this name. Rename one of them first.</value></data>
   <data name="More than one person has this name. Which one is meant?" xml:space="preserve"><value>More than one person has this name. Which one is meant?</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
   <data name="Move items to another person" xml:space="preserve"><value>Move items to another person</value></data>
   <data name="Move many to a collection" xml:space="preserve"><value>Move many to a collection</value></data>
   <data name="Move the items to a new person called “{0}”?" xml:space="preserve"><value>Move the items to a new person called “{0}”?</value></data>
@@ -497,6 +511,9 @@
   <data name="Move this photo to the bin? You can restore it there for {0, plural, one {# day} other {# days}}." xml:space="preserve"><value>Move this photo to the bin? You can restore it there for {0, plural, one {# day} other {# days}}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="Move to a collection" xml:space="preserve"><value>Move to a collection</value></data>
   <data name="Move to bin" xml:space="preserve"><value>Move to bin</value></data>
+  <data name="Move to bin: {0}" xml:space="preserve"><value>Move to bin: {0}</value></data>
+  <data name="Move to position" xml:space="preserve"><value>Move to position</value></data>
+  <data name="Move to position: {0}" xml:space="preserve"><value>Move to position: {0}</value></data>
   <data name="Move: {0}" xml:space="preserve"><value>Move: {0}</value></data>
   <data name="Moved a photo to the bin" xml:space="preserve"><value>Moved a photo to the bin</value></data>
   <data name="Moved items from one person to another" xml:space="preserve"><value>Moved items from one person to another</value></data>
@@ -532,6 +549,7 @@
   <data name="Newest first" xml:space="preserve"><value>Newest first</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="Next item" xml:space="preserve"><value>Next item</value></data>
+  <data name="Next waiting contribution:" xml:space="preserve"><value>Next waiting contribution:</value></data>
   <data name="Next: {0}" xml:space="preserve"><value>Next: {0}</value></data>
   <data name="Nickname" xml:space="preserve"><value>Nickname</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
@@ -553,7 +571,9 @@
   <data name="No other person matches." xml:space="preserve"><value>No other person matches.</value></data>
   <data name="No people are linked to this item." xml:space="preserve"><value>No people are linked to this item.</value></data>
   <data name="No people are named in the archive yet." xml:space="preserve"><value>No people are named in the archive yet.</value></data>
+  <data name="No person has exactly this name. Is it one of these?" xml:space="preserve"><value>No person has exactly this name. Is it one of these?</value></data>
   <data name="No person matches." xml:space="preserve"><value>No person matches.</value></data>
+  <data name="No photo has a description of what it shows yet. People who cannot see the photos rely on it." xml:space="preserve"><value>No photo has a description of what it shows yet. People who cannot see the photos rely on it.</value></data>
   <data name="No photos chosen" xml:space="preserve"><value>No photos chosen</value></data>
   <data name="No places are named in the archive yet." xml:space="preserve"><value>No places are named in the archive yet.</value></data>
   <data name="No preview could be created." xml:space="preserve"><value>No preview could be created.</value></data>
@@ -561,6 +581,7 @@
   <data name="No role" xml:space="preserve"><value>No role</value></data>
   <data name="No stories yet." xml:space="preserve"><value>No stories yet.</value></data>
   <data name="No tags match." xml:space="preserve"><value>No tags match.</value></data>
+  <data name="No. {0}" xml:space="preserve"><value>No. {0}</value></data>
   <data name="No: they should ask first" xml:space="preserve"><value>No: they should ask first</value></data>
   <data name="Nobody is waiting for a review." xml:space="preserve"><value>Nobody is waiting for a review.</value></data>
   <data name="None" xml:space="preserve"><value>None</value></data>
@@ -670,6 +691,7 @@
   <data name="Please choose the spreadsheet, saved as CSV." xml:space="preserve"><value>Please choose the spreadsheet, saved as CSV.</value></data>
   <data name="Please choose what you would like to tell us." xml:space="preserve"><value>Please choose what you would like to tell us.</value></data>
   <data name="Please choose your photos again." xml:space="preserve"><value>Please choose your photos again.</value></data>
+  <data name="Please confirm" xml:space="preserve"><value>Please confirm</value></data>
   <data name="Please enter a date." xml:space="preserve"><value>Please enter a date.</value></data>
   <data name="Please enter a name of at most {0, plural, one {# character} other {# characters}}." xml:space="preserve"><value>Please enter a name of at most {0, plural, one {# character} other {# characters}}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="Please enter a name." xml:space="preserve"><value>Please enter a name.</value></data>
@@ -742,6 +764,7 @@
   <data name="Rejected" xml:space="preserve"><value>Rejected</value></data>
   <data name="Rejected the contribution" xml:space="preserve"><value>Rejected the contribution</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Remove filter {0}" xml:space="preserve"><value>Remove filter {0}</value></data>
   <data name="Remove name and email address" xml:space="preserve"><value>Remove name and email address</value></data>
   <data name="Remove the contributor's name and email address? The material, the rights statement and the consent text stay. This cannot be undone." xml:space="preserve"><value>Remove the contributor's name and email address? The material, the rights statement and the consent text stay. This cannot be undone.</value></data>
   <data name="Remove the logo" xml:space="preserve"><value>Remove the logo</value></data>
@@ -760,6 +783,7 @@
   <data name="Restore" xml:space="preserve"><value>Restore</value></data>
   <data name="Restore last tested" xml:space="preserve"><value>Restore last tested</value></data>
   <data name="Restore this text" xml:space="preserve"><value>Restore this text</value></data>
+  <data name="Restore {0}" xml:space="preserve"><value>Restore {0}</value></data>
   <data name="Restored a photo from the bin" xml:space="preserve"><value>Restored a photo from the bin</value></data>
   <data name="Restored an earlier text of the item" xml:space="preserve"><value>Restored an earlier text of the item</value></data>
   <data name="Restored the item from the bin" xml:space="preserve"><value>Restored the item from the bin</value></data>
@@ -837,6 +861,7 @@
   <data name="Shown to admins on this page and in the list of accounts. Never to visitors." xml:space="preserve"><value>Shown to admins on this page and in the list of accounts. Never to visitors.</value></data>
   <data name="Six digits. Without your phone, type one of your recovery codes instead. Each one works once." xml:space="preserve"><value>Six digits. Without your phone, type one of your recovery codes instead. Each one works once.</value></data>
   <data name="Skip to content" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Skip to the list" xml:space="preserve"><value>Skip to the list</value></data>
   <data name="Software" xml:space="preserve"><value>Software</value></data>
   <data name="Some items keep what the other archive chose for what visitors get of them, or the day from which they are public. They arrive as drafts either way." xml:space="preserve"><value>Some items keep what the other archive chose for what visitors get of them, or the day from which they are public. They arrive as drafts either way.</value></data>
   <data name="Some items wait for someone who knows more about them." xml:space="preserve"><value>Some items wait for someone who knows more about them.</value></data>
@@ -895,11 +920,13 @@
   <data name="The archive did not accept this. Please reload the page and try again. Photos have to be chosen again." xml:space="preserve"><value>The archive did not accept this. Please reload the page and try again. Photos have to be chosen again.</value></data>
   <data name="The archive did not accept this. Reload the page, choose the photos that are missing and try again." xml:space="preserve"><value>The archive did not accept this. Reload the page, choose the photos that are missing and try again.</value></data>
   <data name="The archive has no collections yet." xml:space="preserve"><value>The archive has no collections yet.</value></data>
+  <data name="The archive keeps your original files private. Visitors only see copies without the location or other hidden details." xml:space="preserve"><value>The archive keeps your original files private. Visitors only see copies without the location or other hidden details.</value></data>
   <data name="The archive shows this item as a record only. Its pictures and recordings are not shown here." xml:space="preserve"><value>The archive shows this item as a record only. Its pictures and recordings are not shown here.</value></data>
   <data name="The archive's default: {0}" xml:space="preserve"><value>The archive's default: {0}</value></data>
   <data name="The archive's logo, if it has one. Its name and pages are under &quot;settings&quot; in archive.json." xml:space="preserve"><value>The archive's logo, if it has one. Its name and pages are under "settings" in archive.json.</value></data>
   <data name="The archive's storage is full" xml:space="preserve"><value>The archive's storage is full</value></data>
   <data name="The authenticator app is turned off for this account. The person logs in with their password now." xml:space="preserve"><value>The authenticator app is turned off for this account. The person logs in with their password now.</value></data>
+  <data name="The authenticator app is turned off for this account. The person sets it up again the next time they sign in." xml:space="preserve"><value>The authenticator app is turned off for this account. The person sets it up again the next time they sign in.</value></data>
   <data name="The bin is empty." xml:space="preserve"><value>The bin is empty.</value></data>
   <data name="The biography" xml:space="preserve"><value>The biography</value></data>
   <data name="The caption can be at most {0} characters long." xml:space="preserve"><value>The caption can be at most {0} characters long.</value></data>
@@ -914,8 +941,6 @@
   <data name="The connection to the archive was lost. The photos that arrived are safe. Continue when the connection is back." xml:space="preserve"><value>The connection to the archive was lost. The photos that arrived are safe. Continue when the connection is back.</value></data>
   <data name="The contribution is accepted as a draft." xml:space="preserve"><value>The contribution is accepted as a draft.</value></data>
   <data name="The contribution is marked as withdrawn. It is hidden and cannot be published again." xml:space="preserve"><value>The contribution is marked as withdrawn. It is hidden and cannot be published again.</value></data>
-  <data name="The contribution is rejected. It stays hidden until you delete it." xml:space="preserve"><value>The contribution is rejected. It stays hidden until you delete it.</value></data>
-  <data name="The contribution is rejected. It stays hidden, and goes to the bin in {0, plural, one {# month} other {# months}}." xml:space="preserve"><value>The contribution is rejected. It stays hidden, and goes to the bin in {0, plural, one {# month} other {# months}}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="The contributor" xml:space="preserve"><value>The contributor</value></data>
   <data name="The contributor named as photographer or author: {0}" xml:space="preserve"><value>The contributor named as photographer or author: {0}</value></data>
   <data name="The contributor withdrew their consent. The item stays hidden and cannot be published again. Delete it once it is no longer needed." xml:space="preserve"><value>The contributor withdrew their consent. The item stays hidden and cannot be published again. Delete it once it is no longer needed.</value></data>
@@ -981,7 +1006,7 @@
   <data name="The other person" xml:space="preserve"><value>The other person</value></data>
   <data name="The other person is in the bin. The result stays in the bin, with all the items." xml:space="preserve"><value>The other person is in the bin. The result stays in the bin, with all the items.</value></data>
   <data name="The other person is only seen by curators. The items of this person are no longer shown with a person to visitors." xml:space="preserve"><value>The other person is only seen by curators. The items of this person are no longer shown with a person to visitors.</value></data>
-  <data name="The other person keeps their own biography and note. Copy what you want to keep by hand after the merge." xml:space="preserve"><value>The other person keeps their own biography and note. Copy what you want to keep by hand after the merge.</value></data>
+  <data name="The other person keeps their own biography and note. Copy what you want to keep before you merge. Afterwards this person is in the bin." xml:space="preserve"><value>The other person keeps their own biography and note. Copy what you want to keep before you merge. Afterwards this person is in the bin.</value></data>
   <data name="The password can be at most {1} characters long." xml:space="preserve"><value>The password can be at most {1} characters long.</value></data>
   <data name="The password is not right." xml:space="preserve"><value>The password is not right.</value></data>
   <data name="The password must be at least {0, plural, one {# character} other {# characters}} long." xml:space="preserve"><value>The password must be at least {0, plural, one {# character} other {# characters}} long.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
@@ -1056,11 +1081,16 @@
   <data name="This archive cannot take in anything new at the moment, because its storage is full. Please try again later." xml:space="preserve"><value>This archive cannot take in anything new at the moment, because its storage is full. Please try again later.</value></data>
   <data name="This archive keeps rejected and withdrawn contributions for a set time. This one goes to the bin on {0}." xml:space="preserve"><value>This archive keeps rejected and withdrawn contributions for a set time. This one goes to the bin on {0}.</value></data>
   <data name="This archive requires an authenticator app for everyone who manages it. Set it up here before you go on." xml:space="preserve"><value>This archive requires an authenticator app for everyone who manages it. Set it up here before you go on.</value></data>
+  <data name="This archive requires an authenticator app." xml:space="preserve"><value>This archive requires an authenticator app.</value></data>
+  <data name="This archive requires an authenticator app. The new account sets one up right after choosing a password." xml:space="preserve"><value>This archive requires an authenticator app. The new account sets one up right after choosing a password.</value></data>
+  <data name="This archive requires an authenticator app. This person will set it up the next time they sign in." xml:space="preserve"><value>This archive requires an authenticator app. This person will set it up the next time they sign in.</value></data>
   <data name="This archive stores what people send in through its contribution links: what they wrote, their files, the name they gave, their email address if they gave one, and what they agreed to. Only the archive's curators see names and email addresses, unless someone chose to be named." xml:space="preserve"><value>This archive stores what people send in through its contribution links: what they wrote, their files, the name they gave, their email address if they gave one, and what they agreed to. Only the archive's curators see names and email addresses, unless someone chose to be named.</value><comment>Part of the privacy text an archive starts with. Please have a second translator review it.</comment></data>
   <data name="This code is not right. The app shows a new one every 30 seconds: please type the one it shows now." xml:space="preserve"><value>This code is not right. The app shows a new one every 30 seconds: please type the one it shows now.</value></data>
   <data name="This collection has no published items yet." xml:space="preserve"><value>This collection has no published items yet.</value></data>
   <data name="This colour is too light: white text on it, and text in it, would be hard to read. A similar colour that works is {0}." xml:space="preserve"><value>This colour is too light: white text on it, and text in it, would be hard to read. A similar colour that works is {0}.</value></data>
+  <data name="This date could not be understood. Please include a year, for example 1953 or 1950s. If you don't know the year, leave this empty and write what you know in the description." xml:space="preserve"><value>This date could not be understood. Please include a year, for example 1953 or 1950s. If you don't know the year, leave this empty and write what you know in the description.</value></data>
   <data name="This date could not be understood. Please include a year, for example: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955." xml:space="preserve"><value>This date could not be understood. Please include a year, for example: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955.</value></data>
+  <data name="This date is in the future. Please check it." xml:space="preserve"><value>This date is in the future. Please check it.</value></data>
   <data name="This describes what Commonage itself stores. It is a template and not legal advice: adapt it to what your group does." xml:space="preserve"><value>This describes what Commonage itself stores. It is a template and not legal advice: adapt it to what your group does.</value></data>
   <data name="This draft has no title yet, and cannot be published without one. Give it a title that says what the photo shows." xml:space="preserve"><value>This draft has no title yet, and cannot be published without one. Give it a title that says what the photo shows.</value></data>
   <data name="This export has the format version {0}. This archive reads the versions {1} to {2}." xml:space="preserve"><value>This export has the format version {0}. This archive reads the versions {1} to {2}.</value></data>
@@ -1071,7 +1101,6 @@
   <data name="This file is not in the ZIP file." xml:space="preserve"><value>This file is not in the ZIP file.</value></data>
   <data name="This file is too large." xml:space="preserve"><value>This file is too large.</value></data>
   <data name="This folder is not there any more." xml:space="preserve"><value>This folder is not there any more.</value></data>
-  <data name="This form belongs to {0}." xml:space="preserve"><value>This form belongs to {0}.</value></data>
   <data name="This is a demo archive. Everything in it, people and pictures included, is made up." xml:space="preserve"><value>This is a demo archive. Everything in it, people and pictures included, is made up.</value></data>
   <data name="This is not a Commonage export." xml:space="preserve"><value>This is not a Commonage export.</value></data>
   <data name="This is not a ZIP file, or it holds too many files." xml:space="preserve"><value>This is not a ZIP file, or it holds too many files.</value></data>
@@ -1093,6 +1122,8 @@
   <data name="This person is not linked to any item. Link people on the edit page of an item." xml:space="preserve"><value>This person is not linked to any item. Link people on the edit page of an item.</value></data>
   <data name="This person logs in with a code from an authenticator app as well as their password." xml:space="preserve"><value>This person logs in with a code from an authenticator app as well as their password.</value></data>
   <data name="This person logs in with their password only." xml:space="preserve"><value>This person logs in with their password only.</value></data>
+  <data name="This photo cannot be shown. The file may be damaged. Please remove it, or choose it again." xml:space="preserve"><value>This photo cannot be shown. The file may be damaged. Please remove it, or choose it again.</value></data>
+  <data name="This photo looks incomplete. Ask for it again before publishing." xml:space="preserve"><value>This photo looks incomplete. Ask for it again before publishing.</value></data>
   <data name="This recovery code is not right, or it has been used already." xml:space="preserve"><value>This recovery code is not right, or it has been used already.</value></data>
   <data name="This reference number is already used by another item." xml:space="preserve"><value>This reference number is already used by another item.</value></data>
   <data name="This reference number is already used by: {0}" xml:space="preserve"><value>This reference number is already used by: {0}</value></data>
@@ -1135,12 +1166,14 @@
   <data name="Try them all again" xml:space="preserve"><value>Try them all again</value></data>
   <data name="Turn off" xml:space="preserve"><value>Turn off</value></data>
   <data name="Turn off the authenticator app" xml:space="preserve"><value>Turn off the authenticator app</value></data>
+  <data name="Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They set up an app again the next time they sign in." xml:space="preserve"><value>Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They set up an app again the next time they sign in.</value></data>
   <data name="Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They then log in with their password only, and can set up an app again." xml:space="preserve"><value>Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They then log in with their password only, and can set up an app again.</value></data>
   <data name="Turn on" xml:space="preserve"><value>Turn on</value></data>
   <data name="Turn right" xml:space="preserve"><value>Turn right</value></data>
   <data name="Turn right: {0}" xml:space="preserve"><value>Turn right: {0}</value></data>
   <data name="Turned off the account's authenticator app" xml:space="preserve"><value>Turned off the account's authenticator app</value></data>
   <data name="Turning the photo…" xml:space="preserve"><value>Turning the photo…</value></data>
+  <data name="Two-factor sign-in is set for the whole archive in Settings." xml:space="preserve"><value>Two-factor sign-in is set for the whole archive in Settings.</value></data>
   <data name="Type the six digits the app shows now:" xml:space="preserve"><value>Type the six digits the app shows now:</value></data>
   <data name="Under embargo" xml:space="preserve"><value>Under embargo</value></data>
   <data name="Understood as: {0}" xml:space="preserve"><value>Understood as: {0}</value></data>
@@ -1153,7 +1186,7 @@
   <data name="Until a curator deletes them" xml:space="preserve"><value>Until a curator deletes them</value></data>
   <data name="Untitled" xml:space="preserve"><value>Untitled</value></data>
   <data name="Unused only" xml:space="preserve"><value>Unused only</value></data>
-  <data name="Up to {0, plural, one {# photo} other {# photos}}: JPEG, PNG, TIFF, WebP, AVIF or GIF." xml:space="preserve"><value>Up to {0, plural, one {# photo} other {# photos}}: JPEG, PNG, TIFF, WebP, AVIF or GIF.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="Up to {0, plural, one {# photo} other {# photos}}, each up to {1} MB. Most photos from a phone, a camera or a scanner work." xml:space="preserve"><value>Up to {0, plural, one {# photo} other {# photos}}, each up to {1} MB. Most photos from a phone, a camera or a scanner work.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="Upload" xml:space="preserve"><value>Upload</value></data>
   <data name="Uploaded" xml:space="preserve"><value>Uploaded</value></data>
   <data name="Use as cover" xml:space="preserve"><value>Use as cover</value></data>
@@ -1164,12 +1197,14 @@
   <data name="View public page" xml:space="preserve"><value>View public page</value></data>
   <data name="Visitor" xml:space="preserve"><value>Visitor</value></data>
   <data name="Visitors can open a photo at about 3000 pixels, to read a letter or look at a face. Without this they only get a smaller one, about 1600 pixels, and the archive saves the disk space. The original stays private either way, and larger versions have no location data or other embedded details either." xml:space="preserve"><value>Visitors can open a photo at about 3000 pixels, to read a letter or look at a face. Without this they only get a smaller one, about 1600 pixels, and the archive saves the disk space. The original stays private either way, and larger versions have no location data or other embedded details either.</value></data>
+  <data name="Visitors can see {0} now. After merging they will not, because {1} is set to curators only. Keep {0} visible?" xml:space="preserve"><value>Visitors can see {0} now. After merging they will not, because {1} is set to curators only. Keep {0} visible?</value></data>
   <data name="Visitors can then send the curators more about an item, a correction, or a request to take it down. Only curators read it, under “Notes from visitors”. Name and email address are optional, and the privacy page should say that the archive keeps them." xml:space="preserve"><value>Visitors can then send the curators more about an item, a correction, or a request to take it down. Only curators read it, under “Notes from visitors”. Name and email address are optional, and the privacy page should say that the archive keeps them.</value></data>
   <data name="Visitors do not see this item until {0}." xml:space="preserve"><value>Visitors do not see this item until {0}.</value></data>
   <data name="Visitors do not see this item: it is in the bin." xml:space="preserve"><value>Visitors do not see this item: it is in the bin.</value></data>
   <data name="Visitors do not see this item: it is not published." xml:space="preserve"><value>Visitors do not see this item: it is not published.</value></data>
   <data name="Visitors do not see this item: it was turned down or withdrawn." xml:space="preserve"><value>Visitors do not see this item: it was turned down or withdrawn.</value></data>
   <data name="Visitors do not see this photo yet or at all" xml:space="preserve"><value>Visitors do not see this photo yet or at all</value></data>
+  <data name="Visitors don't see this collection yet: it has no public items." xml:space="preserve"><value>Visitors don't see this collection yet: it has no public items.</value></data>
   <data name="Visitors find all places on a page of their own, once an item with the tag is published." xml:space="preserve"><value>Visitors find all places on a page of their own, once an item with the tag is published.</value></data>
   <data name="Visitors find the collections in this order." xml:space="preserve"><value>Visitors find the collections in this order.</value></data>
   <data name="Visitors see no item of this person." xml:space="preserve"><value>Visitors see no item of this person.</value></data>
@@ -1238,6 +1273,7 @@
   <data name="Yes, add the person" xml:space="preserve"><value>Yes, add the person</value></data>
   <data name="Yes, for any purpose, with credit" xml:space="preserve"><value>Yes, for any purpose, with credit</value></data>
   <data name="Yes, for non-commercial purposes, with credit" xml:space="preserve"><value>Yes, for non-commercial purposes, with credit</value></data>
+  <data name="Yes, go ahead" xml:space="preserve"><value>Yes, go ahead</value></data>
   <data name="Yes, merge them" xml:space="preserve"><value>Yes, merge them</value></data>
   <data name="Yes, move them" xml:space="preserve"><value>Yes, move them</value></data>
   <data name="Yes, show them" xml:space="preserve"><value>Yes, show them</value></data>
@@ -1251,6 +1287,7 @@
   <data name="Your archive" xml:space="preserve"><value>Your archive</value></data>
   <data name="Your changes are not saved yet. They are still in the form below. Compare them with the version saved by the other person. If you save again, your version replaces theirs." xml:space="preserve"><value>Your changes are not saved yet. They are still in the form below. Compare them with the version saved by the other person. If you save again, your version replaces theirs.</value></data>
   <data name="Your changes are saved." xml:space="preserve"><value>Your changes are saved.</value></data>
+  <data name="Your contribution “{0}” with {1, plural, =0 {no photos} one {# photo} other {# photos}} has arrived." xml:space="preserve"><value>Your contribution “{0}” with {1, plural, =0 {no photos} one {# photo} other {# photos}} has arrived.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="Your email address (optional)" xml:space="preserve"><value>Your email address (optional)</value></data>
   <data name="Your message" xml:space="preserve"><value>Your message</value></data>
   <data name="Your message has reached the archive's curators. Nothing of it is shown on the page; what they can use, they will write in themselves." xml:space="preserve"><value>Your message has reached the archive's curators. Nothing of it is shown on the page; what they can use, they will write in themselves.</value></data>
@@ -1261,6 +1298,7 @@
   <data name="Your password is set. You can log in now." xml:space="preserve"><value>Your password is set. You can log in now.</value></data>
   <data name="Your recovery codes" xml:space="preserve"><value>Your recovery codes</value></data>
   <data name="Your reference: {0}. Please note it down: you can quote it if you want to ask about what you sent, or have it taken down. No email will follow." xml:space="preserve"><value>Your reference: {0}. Please note it down: you can quote it if you want to ask about what you sent, or have it taken down. No email will follow.</value></data>
+  <data name="Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it." xml:space="preserve"><value>Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="ZIP file of an export" xml:space="preserve"><value>ZIP file of an export</value></data>
   <data name="ZIP file with the scans (optional)" xml:space="preserve"><value>ZIP file with the scans (optional)</value></data>
   <data name="Zoom pictures" xml:space="preserve"><value>Zoom pictures</value></data>
@@ -1313,15 +1351,19 @@
   <data name="{0, plural, one {The preview is being made again.} other {# previews are being made again.}}" xml:space="preserve"><value>{0, plural, one {The preview is being made again.} other {# previews are being made again.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {The zoom picture is being made again.} other {# zoom pictures are being made again.}}" xml:space="preserve"><value>{0, plural, one {The zoom picture is being made again.} other {# zoom pictures are being made again.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {Used in # story} other {Used in # stories}}" xml:space="preserve"><value>{0, plural, one {Used in # story} other {Used in # stories}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="{0} ({1})" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="{0} GB" xml:space="preserve"><value>{0} GB</value></data>
   <data name="{0} KB" xml:space="preserve"><value>{0} KB</value></data>
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="{0} could not be read as a photo." xml:space="preserve"><value>{0} could not be read as a photo.</value></data>
   <data name="{0} in {1, plural, one {# file} other {# files}}" xml:space="preserve"><value>{0} in {1, plural, one {# file} other {# files}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0} is a PDF, and this archive was set up without the program that reads PDFs." xml:space="preserve"><value>{0} is a PDF, and this archive was set up without the program that reads PDFs.</value></data>
   <data name="{0} is empty." xml:space="preserve"><value>{0} is empty.</value></data>
-  <data name="{0} is in the HEIC format, which this archive cannot read yet. Please save it as a JPEG and choose it again." xml:space="preserve"><value>{0} is in the HEIC format, which this archive cannot read yet. Please save it as a JPEG and choose it again.</value></data>
+  <data name="{0} is in the HEIC format, which this archive cannot read yet. In the camera settings, choose “Most compatible”, or send a screenshot of the photo." xml:space="preserve"><value>{0} is in the HEIC format, which this archive cannot read yet. In the camera settings, choose “Most compatible”, or send a screenshot of the photo.</value></data>
+  <data name="{0} is larger than {1} MB." xml:space="preserve"><value>{0} is larger than {1} MB.</value></data>
   <data name="{0} is not a supported photo format. Please use JPEG, PNG, TIFF, WebP, AVIF or GIF." xml:space="preserve"><value>{0} is not a supported photo format. Please use JPEG, PNG, TIFF, WebP, AVIF or GIF.</value></data>
   <data name="{0} is too large." xml:space="preserve"><value>{0} is too large.</value></data>
+  <data name="{0} of {1, plural, one {# photo} other {# photos}} sent" xml:space="preserve"><value>{0} of {1, plural, one {# photo} other {# photos}} sent</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0} was left out, because together the photos would be too large to send at once. You can send it afterwards." xml:space="preserve"><value>{0} was left out, because together the photos would be too large to send at once. You can send it afterwards.</value></data>
   <data name="{0}, page {1} of {2}" xml:space="preserve"><value>{0}, page {1} of {2}</value></data>
   <data name="{0}, photo {1} of {2}" xml:space="preserve"><value>{0}, photo {1} of {2}</value></data>
@@ -1330,5 +1372,9 @@
   <data name="{0}s" xml:space="preserve"><value>{0}s</value></data>
   <data name="{0}–{1}" xml:space="preserve"><value>{0}–{1}</value></data>
   <data name="“{0}” also finds what is dated {1}." xml:space="preserve"><value>“{0}” also finds what is dated {1}.</value></data>
+  <data name="“{0}” is accepted as a draft." xml:space="preserve"><value>“{0}” is accepted as a draft.</value></data>
+  <data name="“{0}” is published." xml:space="preserve"><value>“{0}” is published.</value></data>
+  <data name="“{0}” is turned down. It stays hidden until you delete it." xml:space="preserve"><value>“{0}” is turned down. It stays hidden until you delete it.</value></data>
+  <data name="“{0}” is turned down. It stays hidden, and goes to the bin in {1, plural, one {# month} other {# months}}." xml:space="preserve"><value>“{0}” is turned down. It stays hidden, and goes to the bin in {1, plural, one {# month} other {# months}}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="“{1}” is merged into “{2}”, {0, plural, =0 {which no item had.} one {on one item.} other {on # items.}}" xml:space="preserve"><value>“{1}” is merged into “{2}”, {0, plural, =0 {which no item had.} one {on one item.} other {on # items.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
 </root>

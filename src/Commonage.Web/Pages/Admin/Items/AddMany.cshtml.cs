@@ -100,7 +100,7 @@ public class AddManyModel(
                 return BadRequest();
             var examined = await uploads.ExamineAsync(files[0], documents: true, cancellationToken);
             if (examined.Error != UploadError.None)
-                return new JsonResult(UploadReply.Refused(UploadErrorMessages.Describe(localizer, examined.Error, files[0].FileName)));
+                return new JsonResult(UploadReply.Refused(UploadErrorMessages.Describe(localizer, examined.Error, files[0].FileName, uploads.MaxFileSizeMegabytes)));
             if (!addIdentical && await uploads.FindIdenticalAsync(examined, !User.MayManage(), cancellationToken) is { } same)
                 return new JsonResult(UploadReply.Identical(localizer, same, ItemUrl(same.ItemId)));
 
@@ -115,7 +115,7 @@ public class AddManyModel(
         {
             var examined = await uploads.ExamineAsync(upload, documents: true, cancellationToken);
             if (examined.Error != UploadError.None)
-                refused.Add(UploadErrorMessages.Describe(localizer, examined.Error, upload.FileName));
+                refused.Add(UploadErrorMessages.Describe(localizer, examined.Error, upload.FileName, uploads.MaxFileSizeMegabytes));
             else if (!addIdentical && await uploads.FindIdenticalAsync(examined, !User.MayManage(), cancellationToken) is not null)
                 left.Add(upload.FileName);
             else

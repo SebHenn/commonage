@@ -57,7 +57,9 @@ is immediate, the other two ask first and change only people nobody has chosen f
 
 **"This is the same person as ..."** merges two people. The other person keeps their data and gets the items and the names, as
 other names that visitors do not see until you tick them. If one of the two was seen by curators only, the result is too, and
-the page says so before anything happens. The merged person goes to the bin.
+the page says so before anything happens. One exception is yours to choose: when the person who stays is set to curators only
+and the one merged into them is visible now, the page asks, and "Keep visible" shows the result to visitors, also on the items
+of the person who was hidden. The merged person goes to the bin.
 
 **Move items.** When two people were joined by mistake, or one tag held two people: on the person's page, tick the items that
 belong elsewhere and choose "Move the ticked items to another person". Say who they go to (the number or the name) or make a new
@@ -82,7 +84,7 @@ last. Open one to:
 - **Delete it,** once it is empty: no items, not even in the bin, and no contribution links that send material to it.
 
 Visitors see the years a collection's published items are from, such as "1930–1965", on its page and its card. Nothing
-needs to be entered for that.
+needs to be entered for that. Visitors do not see a collection at all while it has no public item; its page here says so.
 
 ## Stories
 
@@ -109,7 +111,7 @@ Helpers do not see stories.
 ## Several photos, and letters
 
 - **Order:** "Earlier" and "Later" move a photo, and it happens at once for visitors too. The first photo is the cover, the one seen
-  in lists. "Use as cover" puts a photo first.
+  in lists. "Use as cover" puts a photo first. With many pages, "Move to position" takes one straight to its place.
 - **Turn right:** a quarter at a time, as often as needed. It takes a moment. Only what visitors see is turned, and the original
   stays as it came.
 - **Caption:** what everyone reads under the photo, such as "Page 2". "What does it show?" is for people who cannot see it. The search
@@ -270,6 +272,9 @@ Without JavaScript, all the photos go in one request, at most 1 GB in all, and t
 - **Reject:** spam, or not for this archive. It stays hidden until someone deletes it. An archive can also keep rejected and
   withdrawn contributions for a set time, under "Settings"; then the item page says when it goes to the bin.
 
+"Go to the decision" jumps from the top of the item to these buttons, and after a decision the message offers the next
+waiting contribution.
+
 A yellow note, "The archive already has this file", means a file in it is identical to one you have, with a link to that item.
 It may be a second copy, or someone else's copy of the same photo. Contributors are not told.
 
@@ -277,14 +282,19 @@ Before publishing, look at who made it. If the contributor does not know, or the
 seen, ask yourself whether it should be public. When in doubt, ask them, or keep it as a draft.
 
 If someone says a phone photo was refused because of its format, it is probably HEIC, which the archive cannot read yet. They
-need to save it as a JPEG first. The form tells them so.
+can choose "Most compatible" in the camera settings and take it again, or send a screenshot of the photo. The form tells
+them so.
+
+If a photo's card says that it looks incomplete, the file ends before the picture does, usually after a broken upload. The
+missing part shows as grey. Ask for the photo again before publishing.
 
 ## Sharing a contribution link
 
 "Contribution links" lists each link with its address. **Copy the link** puts the address on the clipboard, ready for a
 newsletter or a message. **Poster to print** opens a sheet with the link's heading and introduction, a QR code that opens the
 form and the address in words for those who cannot scan; print it from the page or with the browser's print command. A poster
-for a closed link would send people to a page that says it is closed, so open the link first.
+for a closed link would send people to a page that says it is closed, so open the link first. Someone who types the address
+may leave out the hyphens or use capitals.
 
 Only the people you give a link to know it exists. If anyone may send something in, tick "Invite visitors on the collection's
 page" on the link: while it is open, the collection's public page then shows its heading and a button to the form. That gives up

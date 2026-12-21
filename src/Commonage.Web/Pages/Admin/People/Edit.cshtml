@@ -5,20 +5,20 @@
 @using Commonage.Web.Pages.Admin.People
 @inject Commonage.Web.Operations.ArchiveProfile Profile
 @{
-    ViewData["Title"] = T["Edit person"];
     var material = (await Profile.GetAsync()).MaterialLanguage;
     var person = Model.Person;
+    ViewData["Title"] = T["Edit: {0}", person.Name];
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Items"]</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/People/Index">@T["People"]</a></li>
     </ol>
 </nav>
 
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <h1 class="me-auto mb-0">@ViewData["Title"]</h1>
+    <h1 class="me-auto mb-0 text-break">@ViewData["Title"]</h1>
     <partial name="_DisclosureBadge" model="person.Disclosure" />
     <a asp-page="/Admin/People/Preview" asp-route-id="@person.Id" class="btn btn-outline-primary">@T["Preview"]</a>
     <a asp-page="/Admin/People/Merge" asp-route-id="@person.Id" class="btn btn-outline-secondary">@T["This is the same person as ..."]</a>
@@ -31,17 +31,17 @@
         <p>@T["Your changes are not saved yet. They are still in the form below. Compare them with the version saved by the other person. If you save again, your version replaces theirs."]</p>
         <dl class="row mb-0">
             <dt class="col-sm-3">@T["Name"]</dt>
-            <dd class="col-sm-9" lang="@material">@saved.Name</dd>
+            <dd class="col-sm-9" lang="@material" dir="auto">@saved.Name</dd>
             <dt class="col-sm-3">@T["Sort name"]</dt>
-            <dd class="col-sm-9" lang="@material">@saved.SortName</dd>
+            <dd class="col-sm-9" lang="@material" dir="auto">@saved.SortName</dd>
             <dt class="col-sm-3">@T["Born"]</dt>
-            <dd class="col-sm-9" lang="@material">@saved.BornText</dd>
+            <dd class="col-sm-9" lang="@material" dir="auto">@saved.BornText</dd>
             <dt class="col-sm-3">@T["Died"]</dt>
-            <dd class="col-sm-9" lang="@material">@saved.DiedText</dd>
+            <dd class="col-sm-9" lang="@material" dir="auto">@saved.DiedText</dd>
             <dt class="col-sm-3">@T["Biography"]</dt>
-            <dd class="col-sm-9 text-preserve-lines" lang="@material">@saved.Biography</dd>
+            <dd class="col-sm-9 text-preserve-lines" lang="@material" dir="auto">@saved.Biography</dd>
             <dt class="col-sm-3">@T["Note for curators"]</dt>
-            <dd class="col-sm-9 mb-0 text-preserve-lines" lang="@material">@saved.CuratorNote</dd>
+            <dd class="col-sm-9 mb-0 text-preserve-lines" lang="@material" dir="auto">@saved.CuratorNote</dd>
         </dl>
     </section>
 }
@@ -54,38 +54,46 @@
     <input type="hidden" asp-for="Input.Version" />
     <div class="mb-3">
         <label asp-for="Input.Name" class="form-label"></label>
-        <input asp-for="Input.Name" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" />
+        <input asp-for="Input.Name" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" dir="auto" />
         <span asp-validation-for="Input.Name" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Input.SortName" class="form-label"></label>
-        <input asp-for="Input.SortName" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" aria-describedby="sortname-help" />
+        <input asp-for="Input.SortName" class="form-control" maxlength="@Person.NameMaxLength" lang="@material" dir="auto" aria-describedby="sortname-help" />
         <div id="sortname-help" class="form-text">@T["The name the person is sorted by in lists. Leave it empty to sort by the name."]</div>
         <span asp-validation-for="Input.SortName" class="text-danger"></span>
     </div>
     <div class="row">
         <div class="col-sm-6 mb-3">
             <label asp-for="Input.Born" class="form-label"></label>
-            <input asp-for="Input.Born" class="form-control" aria-describedby="born-result" data-date-result="born-result" lang="@material" />
+            <input asp-for="Input.Born" class="form-control" aria-describedby="born-result" data-date-result="born-result" lang="@material" dir="auto" />
             <div id="born-result" class="form-text" role="status"></div>
             <span asp-validation-for="Input.Born" class="text-danger"></span>
         </div>
         <div class="col-sm-6 mb-3">
             <label asp-for="Input.Died" class="form-label"></label>
-            <input asp-for="Input.Died" class="form-control" aria-describedby="died-result" data-date-result="died-result" lang="@material" />
+            <input asp-for="Input.Died" class="form-control" aria-describedby="died-result" data-date-result="died-result" lang="@material" dir="auto" />
             <div id="died-result" class="form-text" role="status"></div>
             <span asp-validation-for="Input.Died" class="text-danger"></span>
         </div>
     </div>
     <p class="form-text">@T["Write dates as precisely as they are known, for example: 1953, 12.03.1953, circa 1950. Visitors see them only for a person marked as having died."]</p>
+    @if (person.DiedTo < person.BornFrom)
+    {
+        <p class="form-text text-warning-emphasis">@T["Died before born? Please check the dates."]</p>
+    }
+    @if (Model.HasFutureDate)
+    {
+        <p class="form-text text-warning-emphasis">@T["This date is in the future. Please check it."]</p>
+    }
     <div class="mb-3">
         <label asp-for="Input.Biography" class="form-label"></label>
-        <textarea asp-for="Input.Biography" class="form-control" rows="6" maxlength="@Person.BiographyMaxLength" lang="@material"></textarea>
+        <textarea asp-for="Input.Biography" class="form-control" rows="6" maxlength="@Person.BiographyMaxLength" lang="@material" dir="auto"></textarea>
         <span asp-validation-for="Input.Biography" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Input.CuratorNote" class="form-label"></label>
-        <textarea asp-for="Input.CuratorNote" class="form-control" rows="3" maxlength="@Person.NoteMaxLength" lang="@material" aria-describedby="note-help"></textarea>
+        <textarea asp-for="Input.CuratorNote" class="form-control" rows="3" maxlength="@Person.NoteMaxLength" lang="@material" dir="auto" aria-describedby="note-help"></textarea>
         <div id="note-help" class="form-text">@T["Only curators see this note. It is never shown to visitors or put into a copy made for them."]</div>
         <span asp-validation-for="Input.CuratorNote" class="text-danger"></span>
     </div>
@@ -117,7 +125,7 @@
                     @(string.IsNullOrWhiteSpace(person.Biography) ? T["No biography"] : T["The biography"])
                     @if (!string.IsNullOrWhiteSpace(person.Biography))
                     {
-                        <blockquote class="text-preserve-lines mb-0" lang="@material">@person.Biography</blockquote>
+                        <blockquote class="text-preserve-lines mb-0" lang="@material" dir="auto">@person.Biography</blockquote>
                     }
                 </li>
                 <li>@T.Plural("{0, plural, =0 {No items yet} one {# item that visitors may see} other {# items that visitors may see}}", Model.VisibleItemCount)</li>
@@ -223,7 +231,7 @@
             }
             <div class="col-sm-5">
                 <label for="otherName" class="form-label">@T["Other name"]</label>
-                <input id="otherName" name="name" value="@Model.TypedOtherName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" />
+                <input id="otherName" name="name" value="@Model.TypedOtherName" class="form-control" maxlength="@Person.NameMaxLength" required lang="@material" dir="auto" />
                 <span class="text-danger">@Html.ValidationMessage("otherName")</span>
             </div>
             <div class="col-sm-4">
@@ -266,10 +274,10 @@
                                aria-label="@T["Move: {0}", ArchiveItem.ShownTitle(T, item.Title)]" />
                     </span>
                     <span class="flex-grow-1">
-                        <a asp-page="/Admin/Items/Edit" asp-route-id="@item.Id" class="text-break" lang="@material">@ArchiveItem.ShownTitle(T, item.Title)</a>
+                        <a asp-page="/Admin/Items/Edit" asp-route-id="@item.Id" class="text-break" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, item.Title)</a>
                         @if (item.DateText is not null)
                         {
-                            <small class="d-block text-muted" lang="@material">@item.DateText</small>
+                            <small class="d-block text-muted" lang="@material" dir="auto">@item.DateText</small>
                         }
                         @switch (item.State)
                         {

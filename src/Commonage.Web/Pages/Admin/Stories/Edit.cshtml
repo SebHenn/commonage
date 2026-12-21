@@ -12,7 +12,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Items"]</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/Stories/Index">@T["Stories"]</a></li>
     </ol>
 </nav>
@@ -93,7 +93,7 @@ else
                         var textId = $"text-{block.Id}";
                         <form method="post" asp-page="/Admin/Stories/Edit" asp-page-handler="SaveText" asp-route-id="@story.Id" asp-route-blockId="@block.Id" data-warn-unsaved data-send-once>
                             <label for="@textId" class="form-label">@T["Text"]</label>
-                            <textarea id="@textId" name="text" rows="5" maxlength="@StoryBlock.TextMaxLength" lang="@material" class="form-control mb-2">@(typed ?? block.Text)</textarea>
+                            <textarea id="@textId" name="text" rows="5" maxlength="@StoryBlock.TextMaxLength" lang="@material" dir="auto" class="form-control mb-2">@(typed ?? block.Text)</textarea>
                             <span class="text-danger">@Html.ValidationMessage(textId)</span>
                             <button type="submit" class="btn btn-sm btn-outline-primary">@T["Save text"]</button>
                         </form>
@@ -111,8 +111,8 @@ else
                                 <img src="/admin/media/@mediaFileId/thumbnail" alt="" class="media-thumbnail story-block-thumbnail" loading="lazy" />
                             }
                             <div>
-                                <a asp-page="/Admin/Items/Edit" asp-route-id="@block.ItemId" class="text-break" lang="@material">@ArchiveItem.ShownTitle(T, block.ItemTitle ?? "")</a>
-                                <small class="d-block text-muted">@T["Item number {0}", block.ItemId!.Value]@(block.DateText is null ? "" : " · ")<span lang="@material">@block.DateText</span></small>
+                                <a asp-page="/Admin/Items/Edit" asp-route-id="@block.ItemId" class="text-break" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, block.ItemTitle ?? "")</a>
+                                <small class="d-block text-muted">@T["Item number {0}", block.ItemId!.Value]@(block.DateText is null ? "" : " · ")<span lang="@material" dir="auto">@block.DateText</span></small>
                                 @switch (block.State)
                                 {
                                     case EditModel.ItemState.Draft:
@@ -135,7 +135,7 @@ else
                         </div>
                         <form method="post" asp-page="/Admin/Stories/Edit" asp-page-handler="SaveCaption" asp-route-id="@story.Id" asp-route-blockId="@block.Id" data-warn-unsaved data-send-once>
                             <label for="@captionId" class="form-label">@T["Caption"]</label>
-                            <textarea id="@captionId" name="caption" rows="2" maxlength="@StoryBlock.CaptionMaxLength" lang="@material" class="form-control mb-2">@(typed ?? block.Caption)</textarea>
+                            <textarea id="@captionId" name="caption" rows="2" maxlength="@StoryBlock.CaptionMaxLength" lang="@material" dir="auto" class="form-control mb-2">@(typed ?? block.Caption)</textarea>
                             <span class="text-danger">@Html.ValidationMessage(captionId)</span>
                             <button type="submit" class="btn btn-sm btn-outline-primary">@T["Save caption"]</button>
                         </form>
@@ -162,7 +162,7 @@ else
         <form method="post" asp-page="/Admin/Stories/Edit" asp-page-handler="AddText" asp-route-id="@story.Id" class="col-12" data-warn-unsaved data-send-once>
             <h3 class="h5">@T["Add text"]</h3>
             <label for="newText" class="form-label">@T["Text"]</label>
-            <textarea id="newText" name="text" rows="4" maxlength="@StoryBlock.TextMaxLength" lang="@material" class="form-control mb-2">@Model.TypedNewText</textarea>
+            <textarea id="newText" name="text" rows="4" maxlength="@StoryBlock.TextMaxLength" lang="@material" dir="auto" class="form-control mb-2">@Model.TypedNewText</textarea>
             <span class="text-danger">@Html.ValidationMessage("newText")</span>
             <button type="submit" class="btn btn-outline-primary">@T["Add text"]</button>
         </form>
@@ -173,7 +173,7 @@ else
             <div id="item-help" class="form-text mb-2">@T["The number of the item, or the address of its page, for example /items/12."]</div>
             <span class="text-danger">@Html.ValidationMessage("item")</span>
             <label for="caption" class="form-label">@T["Caption (optional)"]</label>
-            <textarea id="caption" name="caption" rows="2" maxlength="@StoryBlock.CaptionMaxLength" lang="@material" class="form-control mb-2">@Model.TypedItemCaption</textarea>
+            <textarea id="caption" name="caption" rows="2" maxlength="@StoryBlock.CaptionMaxLength" lang="@material" dir="auto" class="form-control mb-2">@Model.TypedItemCaption</textarea>
             <span class="text-danger">@Html.ValidationMessage("caption")</span>
             <button type="submit" class="btn btn-outline-primary">@T["Add item"]</button>
         </form>

@@ -68,7 +68,7 @@ public static class DateCheck
                 return Results.Json(new
                 {
                     understood = false,
-                    message = localizer["This date could not be understood. Please include a year, for example: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955."].Value,
+                    message = localizer["This date could not be understood. Please include a year, for example 1953 or 1950s. If you don't know the year, leave this empty and write what you know in the description."].Value,
                 });
 
             Domain.DateRange.TryParse(text, out var parsed);

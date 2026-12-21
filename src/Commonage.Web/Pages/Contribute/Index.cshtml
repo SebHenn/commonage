@@ -7,7 +7,7 @@
 @if (Model.Closed)
 {
     <div class="col-lg-8">
-        <h1>@ViewData["Title"]</h1>
+        <h1 class="contribute-title">@ViewData["Title"]</h1>
         <p>@T["The curators are not taking in anything through this link at the moment, and nothing you send here would arrive. If you were given the link by someone, ask them whether it will open again."]</p>
         <p><a asp-page="/Index">@T["To the archive"]</a></p>
     </div>
@@ -15,10 +15,10 @@
 }
 
 <div class="col-lg-8">
-    <h1>@Model.Link.Title</h1>
+    <h1 class="contribute-title">@Model.Link.Title</h1>
     @if (Model.Identity.NameIsSet)
     {
-        <p class="text-muted">@T["This form belongs to {0}.", Model.Identity.Name]</p>
+        <p class="text-muted">@T["Archive: {0}", Model.Identity.Name]</p>
     }
     @if (!string.IsNullOrWhiteSpace(Model.Link.Introduction))
     {
@@ -50,7 +50,7 @@
                    data-max-file-bytes="@Model.MaxFileBytes"
                    data-max-request-bytes="@Commonage.Web.Pages.Contribute.IndexModel.MaxRequestBytes" />
             <span asp-validation-for="Files" class="text-danger"></span>
-            <div id="photos-help" class="form-text">@T.Plural("Up to {0, plural, one {# photo} other {# photos}}: JPEG, PNG, TIFF, WebP, AVIF or GIF.", Commonage.Web.Pages.Contribute.IndexModel.MaxFiles)</div>
+            <div id="photos-help" class="form-text">@T.Plural("Up to {0, plural, one {# photo} other {# photos}}, each up to {1} MB. Most photos from a phone, a camera or a scanner work.", Commonage.Web.Pages.Contribute.IndexModel.MaxFiles, Model.MaxFileBytes / (1024 * 1024))</div>
         </div>
         <div class="mb-3">
             <label asp-for="Input.Title" class="form-label"></label>
@@ -72,11 +72,12 @@
             <div id="description-help" class="form-text">@T["Who or what can be seen, where and when, and how it came to you."]</div>
         </div>
 
-        <fieldset class="mb-4" id="Input_Rights" tabindex="-1">
+        <fieldset class="mb-4" id="Input_Rights" tabindex="-1" aria-describedby="rights-help">
             <legend class="h4">@T["Who made it?"]</legend>
+            <p id="rights-help" class="form-text">@T["If you photographed or scanned an old picture, the question is who took the original picture."]</p>
             @foreach (var (value, text) in new[]
             {
-                (RightsStatement.CreatedByContributor, T["I made it myself, for example I took the photos."]),
+                (RightsStatement.CreatedByContributor, T["I made it myself, for example I took the picture when it happened."]),
                 (RightsStatement.PermissionFromRightsHolder, T["Someone else made it, and I have their permission or inherited the rights."]),
                 (RightsStatement.Unknown, T["I don't know who made it."]),
             })
@@ -130,11 +131,11 @@
             <div><span asp-validation-for="Input.Consent" class="text-danger"></span></div>
             @if (Model.Identity.Text(ArchiveTextKind.Contact) is not null)
             {
-                <div class="form-text"><a asp-page="/Info" asp-route-slug="contact">@T["How to reach the archive"]</a></div>
+                <div class="form-text"><a asp-page="/Info" asp-route-slug="contact" target="_blank" rel="noopener">@T["How to reach the archive (opens in a new tab)"]</a></div>
             }
         </div>
 
-        <p class="form-text">@T["A curator looks at everything sent in before it appears in the archive."]</p>
+        <p class="form-text">@T["A curator looks at everything sent in before it appears in the archive."] @T["The archive keeps your original files private. Visitors only see copies without the location or other hidden details."]</p>
         <div class="d-grid d-sm-block">
             <button type="submit" class="btn btn-primary btn-lg">@T["Send"]</button>
         </div>
@@ -146,14 +147,17 @@
          data-remove="@T["Remove"]"
          data-remove-named="@T["Remove {0}"]"
          data-empty="@T["{0} is empty."]"
-         data-too-large="@T["{0} is too large."]"
+         data-too-large="@T["{0} is larger than {1} MB.", "{0}", Model.MaxFileBytes / (1024 * 1024)]"
+         data-unshowable="@T["This photo cannot be shown. The file may be damaged. Please remove it, or choose it again."]"
+         data-sent-count="@T["{0} of {1, plural, one {# photo} other {# photos}} sent"]"
          data-unsupported="@T["{0} is not a supported photo format. Please use JPEG, PNG, TIFF, WebP, AVIF or GIF."]"
-         data-heic="@T["{0} is in the HEIC format, which this archive cannot read yet. Please save it as a JPEG and choose it again."]"
+         data-heic="@T["{0} is in the HEIC format, which this archive cannot read yet. In the camera settings, choose “Most compatible”, or send a screenshot of the photo."]"
          data-too-many="@T.Plural("You can send at most {0, plural, one {# photo} other {# photos}} at once.", Commonage.Web.Pages.Contribute.IndexModel.MaxFiles)"
          data-does-not-fit="@T["{0} was left out, because together the photos would be too large to send at once. You can send it afterwards."]"
          data-sending-label="@T["What you are sending"]"
          data-progress="@T["Sending: {0} of {1}"]"
          data-keep-open="@T["Please keep this page open until it is done."]"
+         data-time-left="@T["About {0, plural, one {# minute} other {# minutes}} left. Please keep this page open and your phone unlocked."]"
          data-saving="@T["Almost done: the archive is saving what you sent."]"
          data-stop="@T["Stop sending"]"
          data-stopped="@T["Sending stopped. Nothing is lost on this page: press Send when you want to try again."]"
@@ -164,6 +168,7 @@
          data-check="@T["Please check the following:"]"
          data-draft-kept="@T["The title, date and description are kept on this device for three days, in case you have to stop. Your name and email address are not."]"
          data-draft-restored="@T["This text was started on this device earlier. If it is not yours, clear it."]"
+         data-draft-restored-photos="@T["Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it."]"
          data-draft-clear="@T["Clear this draft"]"></div>
     }
 </div>

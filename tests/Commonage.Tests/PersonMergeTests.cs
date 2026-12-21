@@ -170,7 +170,7 @@ public class PersonMergeTests(CommonageAppFactory app)
         var page = $"/Admin/People/Merge/{source}?target={target}";
 
         var ask = await curator.GetStringAsync(page);
-        Assert.Contains("Visitors will no longer see the other person", ask);
+        Assert.Contains("name=\"keep\"", ask);
         Assert.Equal(PersonDisclosure.Deceased, (await ReadAsync(target)).Disclosure);
 
         await Browser.PostFormAsync(curator, page, new(), page);
@@ -182,6 +182,29 @@ public class PersonMergeTests(CommonageAppFactory app)
         var calm = await curator.GetStringAsync($"/Admin/People/Merge/{second}?target={third}");
         Assert.DoesNotContain("Visitors will no longer see", calm);
         Assert.DoesNotContain("becomes stricter", calm);
+    }
+
+    [Fact]
+    public async Task A_visible_person_stays_visible_after_taking_in_a_hidden_double_only_when_the_curator_says_so()
+    {
+        var item = await app.CreateContributionAsync(ItemStatus.Published);
+        var source = await NewPersonAsync();
+        var name = TestData.UniqueWord("Staysshown");
+        var target = await NewPersonAsync(name, PersonDisclosure.Deceased);
+        await LinkAsync(source, item.Id);
+        using var curator = await CuratorAsync();
+        var page = $"/Admin/People/Merge/{source}?target={target}";
+
+        await Browser.PostFormAsync(curator, page, new() { ["keep"] = "true" }, page);
+
+        Assert.Equal(PersonDisclosure.Deceased, (await ReadAsync(target)).Disclosure);
+        Assert.Contains(name, await app.CreateClient().GetStringAsync($"/items/{item.Id}"));
+
+        // Between two people that visitors see, the stricter choice wins whatever is sent.
+        var living = await NewPersonAsync(disclosure: PersonDisclosure.MayBeShown);
+        var next = $"/Admin/People/Merge/{living}?target={target}";
+        await Browser.PostFormAsync(curator, next, new() { ["keep"] = "true" }, next);
+        Assert.Equal(PersonDisclosure.MayBeShown, (await ReadAsync(target)).Disclosure);
     }
 
     [Fact]
@@ -224,6 +247,8 @@ public class PersonMergeTests(CommonageAppFactory app)
         Assert.Contains($"target={two}", list);
 
         Assert.Contains("No other person matches.", await curator.GetStringAsync($"{page}?with={TestData.UniqueWord("Nobody")}"));
+        // A name that is nobody's exactly still finds those it begins like.
+        Assert.Contains($"target={one}", await curator.GetStringAsync($"{page}?with={name[..^2]}%20Somebodyelse"));
         // This person itself is not offered.
         Assert.Contains("No other person matches.", await curator.GetStringAsync($"{page}?with={source}"));
     }

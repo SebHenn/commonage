@@ -55,6 +55,19 @@ public class ReadableItemTests(CommonageAppFactory app)
     private static Task<HttpResponseMessage> MoveAsync(HttpClient curator, int itemId, int photo, string direction) =>
         Browser.PostFormAsync(curator, $"/Admin/Items/Edit/{itemId}?handler=MovePhoto&mediaFileId={photo}", new() { ["direction"] = direction }, pageUrl: $"/Admin/Items/Edit/{itemId}");
 
+    [Fact]
+    public async Task A_photo_can_be_moved_straight_to_a_position()
+    {
+        var (curator, item, photos) = await ItemWithPhotosAsync(("1.jpg", TestData.Photo), ("2.jpg", TestData.Photo), ("3.jpg", TestData.Photo));
+        using (curator)
+        {
+            await Browser.PostFormAsync(curator, $"/Admin/Items/Edit/{item.Id}?handler=MovePhoto&mediaFileId={photos[2].Id}",
+                new() { ["position"] = "1", ["direction"] = "position" }, pageUrl: $"/Admin/Items/Edit/{item.Id}");
+
+            Assert.Equal([photos[2].Id, photos[0].Id, photos[1].Id], (await PhotosOfAsync(item.Id)).Select(p => p.Id));
+        }
+    }
+
     private static Task<HttpResponseMessage> TurnAsync(HttpClient curator, int itemId, int photo) =>
         Browser.PostFormAsync(curator, $"/Admin/Items/Edit/{itemId}?handler=TurnPhoto&mediaFileId={photo}", [], pageUrl: $"/Admin/Items/Edit/{itemId}");
 

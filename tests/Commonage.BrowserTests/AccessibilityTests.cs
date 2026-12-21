@@ -97,6 +97,21 @@ public class AccessibilityTests(BrowserFixture app)
         Assert.True(overflow <= 0, $"{path} scrolls sideways by {overflow} px: {string.Join(" | ", tooWide)}");
     }
 
+    [Theory]
+    [InlineData("/Admin", 1366)]
+    [InlineData("/Admin", 390)]
+    [InlineData("/Admin/People", 390)]
+    public async Task A_curator_page_holds_up_with_text_twice_as_large(string path, int width)
+    {
+        var page = await app.LogInAsync(width);
+        await page.GotoAsync(path);
+
+        await page.EvaluateAsync("document.documentElement.style.fontSize = '200%'");
+
+        var overflow = await page.EvaluateAsync<int>("document.documentElement.scrollWidth - document.documentElement.clientWidth");
+        Assert.True(overflow <= 0, $"{path} scrolls sideways by {overflow} px.");
+    }
+
     public static TheoryData<string> MainPages() => new() { "/", "/collections", "/collections/1", "/stories/1", "/items/1", "/search?q=flood", "CONTRIBUTE", "PERSON", "/people", "/privacy" };
 
     /// <summary>For states a page only reaches by using it, as well as for each page as it loads.</summary>

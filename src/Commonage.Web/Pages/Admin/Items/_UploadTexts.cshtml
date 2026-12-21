@@ -1,3 +1,4 @@
+@inject Commonage.Web.Media.MediaUploadService Uploads
 @* What uploads.js says, in the language of the page. *@
 <div id="upload-texts" hidden
      data-waiting="@T["Waiting"]"
@@ -13,7 +14,7 @@
      data-login-link="@T["Log in"]"
      data-full="@T["The disk is nearly full, so no photos can be added at the moment. Tell the person who runs the server."]"
      data-rejected="@T["The archive did not accept this. Reload the page, choose the photos that are missing and try again."]"
-     data-too-large="@T["{0} is too large."]"
+     data-too-large="@T["{0} is larger than {1} MB.", "{0}", Uploads.MaxFileSizeMegabytes]"
      data-queue-label="@T["Photos on their way"]"
      data-photo-number="@T["Photo {0} of {1}"]"
      data-recording-number="@T["Recording {0} of {1}"]"

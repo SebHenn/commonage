@@ -3,6 +3,7 @@ using Commonage.Web.Audit;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Identity;
+using Commonage.Web.Operations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -18,7 +19,8 @@ public class EditModel(
     UserManager<IdentityUser> users,
     CommonageDbContext db,
     AuditLog audit,
-    IStringLocalizer<SharedResource> localizer) : PageModel
+    IStringLocalizer<SharedResource> localizer,
+    ArchiveProfile profile) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -27,6 +29,9 @@ public class EditModel(
     public AccountState State { get; private set; }
     public bool IsOwnAccount { get; private set; }
     public DateTime? LastLoginAt { get; private set; }
+
+    /// <summary>The stored name, for the heading; the form field may hold something that was just refused.</summary>
+    public string? SavedName { get; private set; }
 
     /// <summary>Shown once, right after it was created. It is never stored by the app.</summary>
     public string? SetupLink { get; private set; }
@@ -188,7 +193,9 @@ public class EditModel(
         audit.Record(AuditAction.TwoFactorTurnedOff, account.Email);
         await db.SaveChangesAsync();
 
-        TempData["Message"] = localizer["The authenticator app is turned off for this account. The person logs in with their password now."].Value;
+        TempData["Message"] = (await profile.GetAsync()).RequireTwoFactor
+            ? localizer["The authenticator app is turned off for this account. The person sets it up again the next time they sign in."].Value
+            : localizer["The authenticator app is turned off for this account. The person logs in with their password now."].Value;
         return RedirectToPage(new { id });
     }
 
@@ -225,7 +232,9 @@ public class EditModel(
         if (Account is not null)
         {
             State = AccountStates.Of(Account);
-            LastLoginAt = (await db.StaffProfiles.FindAsync(id))?.LastLoginAt;
+            var staff = await db.StaffProfiles.FindAsync(id);
+            LastLoginAt = staff?.LastLoginAt;
+            SavedName = staff?.DisplayName;
             IsOwnAccount = Account.Id == users.GetUserId(User);
         }
         return Account;

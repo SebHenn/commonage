@@ -73,18 +73,6 @@
     </section>
 }
 
-@if (Model.Tags.Count > 0)
-{
-    <section class="home-section" aria-labelledby="tags-heading">
-        <h2 id="tags-heading">@T["Browse by tag"]</h2>
-        <ul class="list-unstyled d-flex flex-wrap gap-2">
-            @foreach (var tag in Model.Tags)
-            {
-                <li><a asp-page="/Search" asp-route-tag="@tag" class="badge rounded-pill text-bg-light border tag-link">@tag</a></li>
-            }
-        </ul>
-    </section>
-}
 @if (Model.HasPlaces || Model.HasPeople)
 {
     <p class="d-flex flex-wrap gap-3">
@@ -97,4 +85,17 @@
             <a asp-page="/People/Index">@T["All people"]</a>
         }
     </p>
+}
+
+@if (Model.Tags.Count > 0)
+{
+    <section class="home-section" aria-labelledby="tags-heading">
+        <h2 id="tags-heading">@T["Browse by tag"]</h2>
+        <ul class="list-unstyled d-flex flex-wrap gap-2">
+            @foreach (var tag in Model.Tags)
+            {
+                <li><a asp-page="/Search" asp-route-tag="@tag" class="badge rounded-pill text-bg-light border tag-link">@tag</a></li>
+            }
+        </ul>
+    </section>
 }

@@ -18,11 +18,11 @@
                 {
                     <span class="media-thumbnail text-tile" aria-hidden="true"><span>@T["Text"]</span></span>
                 }
-                <span class="collection-card-title" lang="@material">@collection.Title</span>
+                <span class="collection-card-title" lang="@material" dir="auto">@collection.Title</span>
             </a>
             @if (!string.IsNullOrWhiteSpace(collection.Description))
             {
-                <p class="mb-1" lang="@material">@collection.Description</p>
+                <p class="mb-1" lang="@material" dir="auto">@collection.Description</p>
             }
             @if (collection.Years.Describe(T) is { } years)
             {

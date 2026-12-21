@@ -5,6 +5,23 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Fixes after a review of the screens
+
+- **Contribution form.** The thanks page now keeps your reference in its address (`/contribute/<link>/thanks/<reference>`), shows the title and the number of photos that arrived, and never a name, email address or status; it is not indexed or stored, and looking up references is limited per address. The rights question says whose rights it is when you photographed or scanned an old picture. If the page is left after photos were chosen, the draft remembers how many, and the contact link opens in a new tab so the form is not lost. A long upload shows the time left and asks the phone to stay awake where it can. Forgetting the consent moves the focus to the box.
+- **Note form.** "Do you know more about this?" asks for the kind of note before sending, with a message that stays in place.
+- **Curators.** Deleting for good, emptying and the like ask again on a page of their own when JavaScript is off; before, the question appeared only with it. Opening the two-factor page no longer ends your other logins.
+- **Languages and scripts.** Texts of the archive's material are marked `dir="auto"`, and a text in Arabic or Hebrew script in an archive written in another language no longer claims the archive's language.
+- **Sending photos.** The form states the size limit; a file that is too large, damaged or no photo is named with the reason, and a chosen photo the browser cannot show says so. The upload says how many photos are sent. The message for a date that is not understood says what to do. The header on the form's pages no longer offers the way out to collections and search.
+- **Typing a link.** New contribution links have a shorter address of letters and digits in four groups, which can be typed from a poster, with or without hyphens and capitals. Links made before keep working.
+- **Merging people.** The page offers similar names when none matches exactly. When merging would hide a person visitors can see now, it asks whether to keep them visible; hiding stays the first choice.
+- **Review and photos.** After a decision the message names the item and links to the next waiting contribution; links jump to the decision and past the filters to the list. A photo can be moved straight to a position.
+- **Finding the way.** The start page and search link to places and people higher up. With visitor notes off, an item page still says how to reach the archive. The getting-started list asks whether to accept notes from visitors.
+- **Curator pages.** A collection without public items says that visitors do not see it, in place of a link to "not found". The activity log links what is in the bin to the bin. The account pages say when the archive requires an authenticator app.
+- **Display.** Form fields have a stronger border, long words, buttons and the header wrap with large text, and the photo preview keeps its proportions.
+- **Incomplete photos.** A picture file that ends early, as after a broken upload, is marked on the item's page so a curator can ask for it again. Photos processed before this version are not checked again.
+- **Warnings before publishing.** The item page says when the date lies in the future or no photo has a description of what it shows; a person's page when a date lies in the future or the death is before the birth. All of them are hints, nothing is refused.
+- **Smaller fixes for visitors.** "People" is in the header once there is someone to show; a period filtered from and to is one chip; text tiles show the start of the text; the note form shows which item it is about; the contribution form explains HEIC and the size limit in plainer words and says that originals stay private.
+- **Smaller fixes for curators.** Repeated buttons name what they act on for screen readers, "Same file" lists every other item, merging says to copy what you want to keep beforehand, breadcrumbs start at "Manage archive", a new account's setup link has a copy button, Enter in the item list no longer triggers a bulk action, and the German texts say "Eintrag" throughout.
 ### Under the hood
 
 - **Zoom pictures, first part.** The archive can now cut photos into 512 pixel tiles in the background (last of all, one photo at a time), from the preview or large copy and never from the original. Nothing offers them yet and the setting `OfferIiif` is off, so nothing changes for visitors or curators; the System page shows them once on. Backups leave them out.

@@ -29,7 +29,8 @@ public class EditModel(
     AuditLog audit,
     ArchiveHealth health,
     ArchiveProfile profile,
-    IStringLocalizer<SharedResource> localizer) : PageModel
+    IStringLocalizer<SharedResource> localizer,
+    TimeProvider clock) : PageModel
 {
     /// <summary>The limit for what is sent in one request: a new item's photos, and everything without JavaScript.</summary>
     public const long MaxUploadRequestBytes = 1024L * 1024 * 1024;
@@ -47,6 +48,9 @@ public class EditModel(
 
     /// <summary>The period the saved date stands for, shown so curators can check how it was understood.</summary>
     public DateRange? CurrentDateRange { get; private set; }
+
+    /// <summary>A saved date that has not come yet is most likely a typing mistake. A warning only.</summary>
+    public bool DateIsInFuture => CurrentDateRange?.From > DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
     public SelectList CollectionOptions { get; private set; } = null!;
     public IReadOnlyList<MediaFile> MediaFiles { get; private set; } = [];
 
@@ -306,7 +310,7 @@ public class EditModel(
                 if (examined.Error == UploadError.None)
                     newPhotos.Add((file, examined));
                 else
-                    ModelState.AddModelError("files", UploadErrorMessages.Describe(localizer, examined.Error, file.FileName));
+                    ModelState.AddModelError("files", UploadErrorMessages.Describe(localizer, examined.Error, file.FileName, uploads.MaxFileSizeMegabytes));
             }
         }
 
@@ -389,12 +393,14 @@ public class EditModel(
         if (publicFromChanged)
             audit.Record(AuditAction.ItemPublicFromChanged, item.Title, item);
 
+        // After a decision on a waiting contribution the page moves on to another one, so the message names the one that was decided.
+        var named = ArchiveItem.ShownTitle(localizer, item.Title);
         switch (command)
         {
             case "publish":
                 item.Publish(now);
                 audit.Record(AuditAction.ItemPublished, item.Title, item);
-                TempData["Message"] = localizer["The item is published."].Value;
+                TempData["Message"] = wasWaiting ? localizer["“{0}” is published.", named].Value : localizer["The item is published."].Value;
                 break;
             case "unpublish" when item.Status == ItemStatus.Published:
                 item.Unpublish();
@@ -404,14 +410,14 @@ public class EditModel(
             case "accept" when item.Status is ItemStatus.Submitted or ItemStatus.Rejected:
                 item.Accept(now);
                 audit.Record(AuditAction.ContributionAccepted, item.Title, item);
-                TempData["Message"] = localizer["The contribution is accepted as a draft."].Value;
+                TempData["Message"] = wasWaiting ? localizer["“{0}” is accepted as a draft.", named].Value : localizer["The contribution is accepted as a draft."].Value;
                 break;
             case "reject" when item.Status == ItemStatus.Submitted:
                 item.Reject(now);
                 audit.Record(AuditAction.ContributionRejected, item.Title, item);
                 TempData["Message"] = (await profile.GetAsync()).RejectedKeptMonths is { } months
-                    ? localizer.Plural("The contribution is rejected. It stays hidden, and goes to the bin in {0, plural, one {# month} other {# months}}.", months)
-                    : localizer["The contribution is rejected. It stays hidden until you delete it."].Value;
+                    ? localizer.Plural("“{0}” is turned down. It stays hidden, and goes to the bin in {1, plural, one {# month} other {# months}}.", named, months)
+                    : localizer["“{0}” is turned down. It stays hidden until you delete it.", named].Value;
                 break;
             default:
                 TempData["Message"] = localizer["Your changes are saved."].Value;
@@ -446,11 +452,18 @@ public class EditModel(
         // After a decision on a contribution, the next one is what most curators want to see.
         if (wasWaiting && item.Status != ItemStatus.Submitted)
         {
-            var next = await db.ArchiveItems
-                .Where(i => i.Status == ItemStatus.Submitted)
+            // The one after this one in the order of the queue, so the curator keeps their place; after the last, the oldest.
+            var waiting = db.ArchiveItems.Where(i => i.Status == ItemStatus.Submitted);
+            var (created, current) = (item.CreatedAt, item.Id);
+            var next = await waiting
+                .Where(i => i.CreatedAt > created || (i.CreatedAt == created && i.Id > current))
                 .OrderBy(i => i.CreatedAt).ThenBy(i => i.Id)
                 .Select(i => (int?)i.Id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync()
+                ?? await waiting.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id).Select(i => (int?)i.Id).FirstOrDefaultAsync();
+            if (next is not null)
+                // A line of its own, not joined to the sentence before it: not every language joins sentences with a space.
+                TempData["MessageNext"] = localizer["Next waiting contribution:"].Value;
             var queue = $"{AdminItemList.Page}?status={ItemStatus.Submitted}";
             return next is null ? LocalRedirect(queue) : RedirectToPage(new { id = next, back = queue });
         }
@@ -508,7 +521,7 @@ public class EditModel(
                 return BadRequest();
             var examined = await uploads.ExamineAsync(files[0], documents: true, cancellationToken);
             if (examined.Error != UploadError.None)
-                return new JsonResult(UploadReply.Refused(UploadErrorMessages.Describe(localizer, examined.Error, files[0].FileName)));
+                return new JsonResult(UploadReply.Refused(UploadErrorMessages.Describe(localizer, examined.Error, files[0].FileName, uploads.MaxFileSizeMegabytes)));
             if (!addIdentical && await uploads.FindIdenticalAsync(examined, !User.MayManage(), cancellationToken) is { } same)
                 return new JsonResult(UploadReply.Identical(localizer, same, Url.Page("/Admin/Items/Edit", new { id = same.ItemId })!));
 
@@ -525,7 +538,7 @@ public class EditModel(
             var examined = await uploads.ExamineAsync(file, documents: true, cancellationToken);
             if (examined.Error != UploadError.None)
             {
-                errors.Add(UploadErrorMessages.Describe(localizer, examined.Error, file.FileName));
+                errors.Add(UploadErrorMessages.Describe(localizer, examined.Error, file.FileName, uploads.MaxFileSizeMegabytes));
                 continue;
             }
             if (await uploads.FindIdenticalAsync(examined, !User.MayManage(), cancellationToken) is { } same)
@@ -563,8 +576,9 @@ public class EditModel(
     }
 
     /// <summary>Puts a photo elsewhere among the item's photos. The first one is the cover. The item's own version stays as it is, so an open form can still be saved.</summary>
-    /// <param name="direction">"earlier", "later" or "first".</param>
-    public async Task<IActionResult> OnPostMovePhotoAsync(int id, int mediaFileId, string? direction, CancellationToken cancellationToken)
+    /// <param name="direction">"earlier", "later", "first" or "position".</param>
+    /// <param name="position">With "position", where it should be, counted from 1. Beyond either end means that end.</param>
+    public async Task<IActionResult> OnPostMovePhotoAsync(int id, int mediaFileId, string? direction, int? position, CancellationToken cancellationToken)
     {
         var item = await db.ArchiveItems.FindAsync([id], cancellationToken);
         if (item is null || IsOutOfReach(item))
@@ -580,13 +594,14 @@ public class EditModel(
             "earlier" => Math.Max(from - 1, 0),
             "later" => Math.Min(from + 1, photos.Count - 1),
             "first" => 0,
+            "position" when position is { } wanted => Math.Clamp(wanted, 1, photos.Count) - 1,
             _ => from,
         };
         var photo = photos[from];
         photos.RemoveAt(from);
         photos.Insert(to, photo);
-        for (var position = 0; position < photos.Count; position++)
-            photos[position].Position = position;
+        for (var index = 0; index < photos.Count; index++)
+            photos[index].Position = index;
 
         await audit.RecordPhotosArrangedAsync(item, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -804,19 +819,47 @@ public class EditModel(
         }
     }
 
+    /// <summary>
+    /// Names the other entry most worth looking at first: one the same sender sent in, then one that is waiting for review.
+    /// The rest are listed with it. A helper only learns of drafts, and nothing about who sent what.
+    /// </summary>
     private async Task<Dictionary<int, IdenticalFile>> FindIdenticalFilesAsync(IReadOnlyList<MediaFile> photos)
     {
         var fingerprints = photos.Select(f => f.Sha256).Distinct().ToList();
+        var itemIds = photos.Select(f => f.ArchiveItemId).Distinct().ToList();
+        var email = User.MayManage()
+            ? await db.ArchiveItems.Where(i => itemIds.Contains(i.Id)).Select(i => i.Contribution!.ContributorEmail).FirstOrDefaultAsync()
+            : null;
         var candidates = await db.MediaFiles
             .Where(f => fingerprints.Contains(f.Sha256) && (User.MayManage() || f.ArchiveItem.Status == ItemStatus.Draft))
-            .OrderBy(f => f.Id)
-            .Select(f => new { f.Id, f.Sha256, f.ArchiveItemId, f.ArchiveItem.Title })
+            .Select(f => new
+            {
+                f.Id,
+                f.Sha256,
+                f.ArchiveItemId,
+                f.ArchiveItem.Title,
+                SameSender = email != null && f.ArchiveItem.Contribution != null && f.ArchiveItem.Contribution.ContributorEmail == email,
+                Waiting = f.ArchiveItem.Status == ItemStatus.Submitted,
+            })
             .ToListAsync();
         var found = new Dictionary<int, IdenticalFile>();
         foreach (var photo in photos)
         {
-            if (candidates.FirstOrDefault(c => c.Sha256 == photo.Sha256 && c.Id != photo.Id) is { } other)
-                found[photo.Id] = new IdenticalFile(other.ArchiveItemId, other.Title);
+            var others = candidates
+                .Where(c => c.Sha256 == photo.Sha256 && c.Id != photo.Id)
+                .OrderBy(c => c.ArchiveItemId == photo.ArchiveItemId)
+                .ThenByDescending(c => c.SameSender)
+                .ThenByDescending(c => c.Waiting)
+                .ThenBy(c => c.Id)
+                .DistinctBy(c => c.ArchiveItemId)
+                .ToList();
+            if (others.Count == 0)
+                continue;
+            found[photo.Id] = new IdenticalFile(others[0].ArchiveItemId, others[0].Title)
+            {
+                Others = others.Skip(1).Where(c => c.ArchiveItemId != photo.ArchiveItemId)
+                    .Select(c => new IdenticalFile(c.ArchiveItemId, c.Title)).ToList(),
+            };
         }
         return found;
     }

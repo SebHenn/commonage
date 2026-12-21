@@ -363,6 +363,11 @@
             card.querySelector('button[value=earlier]').disabled = index === 0;
             card.querySelector('button[value=later]').disabled = index === cards.length - 1;
             card.querySelector('button[value=first]').hidden = index === 0;
+            const position = card.querySelector('[data-photo-position]');
+            position.hidden = cards.length < 2;
+            const wanted = position.querySelector('input');
+            wanted.max = cards.length;
+            wanted.value = index + 1;
         });
     }
 
@@ -390,13 +395,20 @@
 
         const card = form.closest('[data-photo-card]');
         if (moving)
-            moved(card, button);
+            moved(card, button, Number(body.get('position')));
         else
             turned(card);
     });
 
-    function moved(card, button) {
-        if (button.value === 'earlier')
+    function moved(card, button, position) {
+        if (button.value === 'position') {
+            const others = [...photoCards.querySelectorAll('[data-photo-card]')].filter(other => other !== card);
+            if (position <= others.length)
+                others[Math.max(position, 1) - 1].before(card);
+            else
+                others.at(-1)?.after(card);
+        }
+        else if (button.value === 'earlier')
             card.previousElementSibling?.before(card);
         else if (button.value === 'later')
             card.nextElementSibling?.after(card);

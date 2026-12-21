@@ -26,7 +26,7 @@
     <a asp-page="/Admin/People/Edit" asp-route-id="@Model.PersonId" class="alert-link">@T["Back to editing"]</a>
 </div>
 
-<h1 lang="@material">@view.Name</h1>
+<h1 lang="@material" dir="auto">@view.Name</h1>
 @if (view.OtherNames.Count > 0)
 {
     <p class="text-muted">
@@ -43,18 +43,18 @@
         @if (view.BornText is not null)
         {
             <dt class="col-sm-2">@T["Born"]</dt>
-            <dd class="col-sm-10" lang="@material">@view.BornText</dd>
+            <dd class="col-sm-10" lang="@material" dir="auto">@view.BornText</dd>
         }
         @if (view.DiedText is not null)
         {
             <dt class="col-sm-2">@T["Died"]</dt>
-            <dd class="col-sm-10" lang="@material">@view.DiedText</dd>
+            <dd class="col-sm-10" lang="@material" dir="auto">@view.DiedText</dd>
         }
     </dl>
 }
 @if (view.Biography is not null)
 {
-    <p class="text-preserve-lines col-lg-8" lang="@material">@view.Biography</p>
+    <p class="text-preserve-lines col-lg-8" lang="@material" dir="auto">@view.Biography</p>
 }
 
 <h2 class="h4">@T["Items"]</h2>
@@ -67,10 +67,10 @@ else
     <ul class="list-unstyled">
         @foreach (var item in view.Items.Items)
         {
-            <li class="mb-2"><a asp-page="/Items/Details" asp-route-id="@item.Id" lang="@material">@ArchiveItem.ShownTitle(T, item.Title)</a>
+            <li class="mb-2"><a asp-page="/Items/Details" asp-route-id="@item.Id" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, item.Title)</a>
                 @if (item.DateText is not null)
                 {
-                    <small class="d-block text-muted" lang="@material">@item.DateText</small>
+                    <small class="d-block text-muted" lang="@material" dir="auto">@item.DateText</small>
                 }
             </li>
         }

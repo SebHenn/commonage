@@ -22,10 +22,23 @@
         <div class="col-lg-3">
             @* On small screens the filters fold away so the results come first. *@
             <button class="btn btn-outline-primary w-100 d-lg-none" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#search-filters" aria-expanded="@(Model.HasFilters ? "true" : "false")" aria-controls="search-filters">
+                    data-bs-target="#search-filters" aria-expanded="false" aria-controls="search-filters">
                 @(Model.HasFilters ? T["Filters active: {0}", Model.ActiveFilterCount] : T["Filters"])
             </button>
-            <div id="search-filters" class="collapse d-lg-block mt-3 mt-lg-0 @(Model.HasFilters ? "show" : "")">
+            @if (Model.HasPlaces || Model.HasPeople)
+            {
+                <p class="d-flex flex-wrap gap-3 mt-2 mb-0">
+                    @if (Model.HasPlaces)
+                    {
+                        <a asp-page="/TagIndex">@T["All places"]</a>
+                    }
+                    @if (Model.HasPeople)
+                    {
+                        <a asp-page="/People/Index">@T["All people"]</a>
+                    }
+                </p>
+            }
+            <div id="search-filters" class="collapse d-lg-block mt-3 mt-lg-0">
                 <div class="mb-3">
                     <label for="filter-collection" class="form-label">@T["Collection"]</label>
                     <select id="filter-collection" name="collection" asp-items="Model.CollectionOptions" class="form-select" data-autosubmit>
@@ -89,16 +102,23 @@
             <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                 <p class="mb-0 me-auto" role="status">@T["Items found: {0}", Model.Results.TotalCount]</p>
                 @{
-                    var chips = new List<(string Text, string Key)>();
-                    if (Model.Tag is not null) { chips.Add((T["Tag: {0}", Model.Tag], "tag")); }
-                    if (Model.CollectionTitle is not null) { chips.Add((T["Collection: {0}", Model.CollectionTitle], "collection")); }
-                    if (Model.From is not null) { chips.Add((T["From year: {0}", Model.From], "from")); }
-                    if (Model.To is not null) { chips.Add((T["To year: {0}", Model.To], "to")); }
+                    var chips = new List<(string Text, string Href, string Remove)>();
+                    void Chip(string text, string key) => chips.Add((text, Request.WithQueryValue(key, null), T["Remove this filter"]));
+                    if (Model.Tag is not null) { Chip(T["Tag: {0}", Model.Tag], "tag"); }
+                    if (Model.CollectionTitle is not null) { Chip(T["Collection: {0}", Model.CollectionTitle], "collection"); }
+                    if (Model.From is not null && Model.To is not null)
+                    {
+                        // A period is one filter to the person who chose it, so one chip takes both ends away.
+                        var period = T["{0}–{1}", Model.From, Model.To].Value;
+                        chips.Add((period, Request.WithQueryValues(("from", null), ("to", null)), T["Remove filter {0}", period]));
+                    }
+                    else if (Model.From is not null) { Chip(T["From year: {0}", Model.From], "from"); }
+                    else if (Model.To is not null) { Chip(T["To year: {0}", Model.To], "to"); }
                 }
-                @foreach (var (text, key) in chips)
+                @foreach (var (text, href, remove) in chips)
                 {
-                    <a href="@Request.WithQueryValue(key, null)" class="badge rounded-pill text-bg-secondary tag-link"
-                       title="@T["Remove this filter"]">@text <span aria-hidden="true">×</span><span class="visually-hidden">@T["Remove this filter"]</span></a>
+                    <a href="@href" class="badge rounded-pill text-bg-secondary tag-link"
+                       title="@remove">@text <span aria-hidden="true">×</span><span class="visually-hidden">@remove</span></a>
                 }
             </div>
 

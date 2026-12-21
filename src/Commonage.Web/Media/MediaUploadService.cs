@@ -40,22 +40,29 @@ public enum UploadError
     UnsupportedFormat,
     Heic,
     PdfUnavailable,
+    Unreadable,
 }
 
 /// <summary>What a look at an uploaded file found. Its fingerprint is only there when the file is acceptable.</summary>
 public record ExaminedUpload(UploadError Error, string? ContentType = null, string? Sha256 = null);
 
 /// <summary>An item that already holds a file with the same content.</summary>
-public record IdenticalFile(int ItemId, string ItemTitle);
+public record IdenticalFile(int ItemId, string ItemTitle)
+{
+    /// <summary>Further items with the same content, where a page names more than the first.</summary>
+    public IReadOnlyList<IdenticalFile> Others { get; init; } = [];
+}
 
 public static class UploadErrorMessages
 {
-    public static string Describe(IStringLocalizer localizer, UploadError error, string fileName) => error switch
+    public static string Describe(IStringLocalizer localizer, UploadError error, string fileName, int? maxMegabytes = null) => error switch
     {
         UploadError.Empty => localizer["{0} is empty.", fileName],
+        UploadError.TooLarge when maxMegabytes is { } max => localizer["{0} is larger than {1} MB.", fileName, max],
         UploadError.TooLarge => localizer["{0} is too large.", fileName],
+        UploadError.Unreadable => localizer["{0} could not be read as a photo.", fileName],
         UploadError.PdfUnavailable => localizer["{0} is a PDF, and this archive was set up without the program that reads PDFs.", fileName],
-        UploadError.Heic => localizer["{0} is in the HEIC format, which this archive cannot read yet. Please save it as a JPEG and choose it again.", fileName],
+        UploadError.Heic => localizer["{0} is in the HEIC format, which this archive cannot read yet. In the camera settings, choose “Most compatible”, or send a screenshot of the photo.", fileName],
         _ => localizer["{0} is not a supported photo format. Please use JPEG, PNG, TIFF, WebP, AVIF or GIF.", fileName],
     };
 }
@@ -69,16 +76,27 @@ public class MediaUploadService(
     IOptions<UploadOptions> options,
     ILogger<MediaUploadService> logger)
 {
+    public int MaxFileSizeMegabytes => options.Value.MaxFileSizeMegabytes;
+
     /// <summary>Checks a file without storing it, so a form can reject it before saving anything else.</summary>
     public async Task<UploadError> CheckAsync(IFormFile upload, CancellationToken cancellationToken = default)
     {
         await using var content = upload.OpenReadStream();
-        return (await DetectAsync(upload.Length, content, documents: false, cancellationToken)).Error;
+        var (error, contentType) = await DetectAsync(upload.Length, content, documents: false, cancellationToken);
+        return error != UploadError.None || HasReadableHeader(content, contentType!) ? error : UploadError.Unreadable;
     }
 
-    public async Task<UploadError> AddAsync(ArchiveItem item, IFormFile upload, bool documents, CancellationToken cancellationToken = default)
+    /// <param name="headerChecked">The file went through <see cref="CheckAsync"/> in this request, so its header is not read again.</param>
+    public async Task<UploadError> AddAsync(ArchiveItem item, IFormFile upload, bool documents, CancellationToken cancellationToken = default, bool headerChecked = false)
     {
-        var examined = await ExamineAsync(upload, documents, cancellationToken);
+        ExaminedUpload examined;
+        if (headerChecked)
+        {
+            await using var content = upload.OpenReadStream();
+            examined = await ExamineAsync(content, upload.Length, documents, cancellationToken);
+        }
+        else
+            examined = await ExamineAsync(upload, documents, cancellationToken);
         if (examined.Error == UploadError.None)
             await StoreAsync(item, upload, examined, cancellationToken);
         return examined.Error;
@@ -88,7 +106,8 @@ public class MediaUploadService(
     public async Task<ExaminedUpload> ExamineAsync(IFormFile upload, bool documents, CancellationToken cancellationToken = default)
     {
         await using var content = upload.OpenReadStream();
-        return await ExamineAsync(content, upload.Length, documents, cancellationToken);
+        var examined = await ExamineAsync(content, upload.Length, documents, cancellationToken);
+        return examined.Error != UploadError.None || HasReadableHeader(content, examined.ContentType!) ? examined : new ExaminedUpload(UploadError.Unreadable);
     }
 
     /// <summary>The same for a file that is not an upload, such as one from an import. The stream must be seekable.</summary>
@@ -208,6 +227,28 @@ public class MediaUploadService(
         if (documents && AudioTools.DetectContentType(header.AsSpan(0, headerLength)) is { } audio)
             return (UploadError.None, audio);
         return (ImageFormats.IsHeic(header.AsSpan(0, headerLength)) ? UploadError.Heic : UploadError.UnsupportedFormat, null);
+    }
+
+    /// <summary>
+    /// Whether the image library can read what the file says about itself: its size, not its picture, so a huge image costs
+    /// no more than a small one. A file that only starts like a photo is refused while the sender can still choose another.
+    /// Imports are not held to this, so that restoring an archive never leaves out a file it holds.
+    /// </summary>
+    private bool HasReadableHeader(Stream content, string contentType)
+    {
+        if (!contentType.StartsWith("image/", StringComparison.Ordinal))
+            return true;
+        content.Position = 0;
+        try
+        {
+            using var image = NetVips.Image.NewFromStream(content, access: NetVips.Enums.Access.Sequential);
+            return image.Width > 0 && image.Height > 0;
+        }
+        catch (NetVips.VipsException exception)
+        {
+            logger.LogInformation(exception, "An upload starts like a photo but cannot be read as one");
+            return false;
+        }
     }
 
     private static string CleanFileName(string fileName)

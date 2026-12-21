@@ -62,7 +62,9 @@ Kuratoren“ gilt sofort, die beiden anderen fragen vorher nach und ändern nur 
 
 **„Das ist dieselbe Person wie ...“** führt zwei Personen zusammen. Die andere Person behält ihre Daten und bekommt die Einträge und
 die Namen, als andere Namen, die Besucher nicht sehen, bis Sie sie anhaken. War eine der beiden nur für Kuratoren sichtbar, ist es
-auch das Ergebnis, und die Seite sagt das, bevor etwas geschieht. Die zusammengeführte Person kommt in den Papierkorb.
+auch das Ergebnis, und die Seite sagt das, bevor etwas geschieht. Eine Ausnahme können Sie wählen: Ist die Person, die bleibt, nur
+für Kuratoren sichtbar und die andere jetzt öffentlich, fragt die Seite, und „Sichtbar lassen“ zeigt das Ergebnis den
+Besuchern, auch bei den Einträgen der bisher verborgenen Person. Die zusammengeführte Person kommt in den Papierkorb.
 
 **Einträge verschieben.** Wurden zwei Personen versehentlich zusammengeführt, oder stand ein Schlagwort für zwei Personen: Haken Sie
 auf der Seite der Person die Einträge an, die woandershin gehören, und wählen Sie „Die angehakten Einträge zu einer anderen Person
@@ -92,37 +94,39 @@ einen Platz; eine neue Sammlung kommt ans Ende. Öffnen Sie eine, um:
   in sie kommt.
 
 Besucher sehen auf der Seite und der Karte einer Sammlung, aus welchen Jahren ihre veröffentlichten Einträge stammen, etwa
-„1930–1965“. Dafür muss nichts eingetragen werden.
+„1930–1965“. Dafür muss nichts eingetragen werden. Eine Sammlung ohne öffentlichen Eintrag sehen Besucher gar nicht; ihre
+Seite hier sagt das.
 
 ## Geschichten
 
-Eine Geschichte ordnet Texte und Objekte in einer Reihenfolge Ihrer Wahl, etwa eine Straße, eine Familie oder ein
+Eine Geschichte ordnet Texte und Einträge in einer Reihenfolge Ihrer Wahl, etwa eine Straße, eine Familie oder ein
 Hochwasser. Unter **Geschichten** im Verwaltungsbereich stehen sie; „Neue Geschichte“ fragt nur nach dem Titel.
 
-- **Schreiben.** Eine Geschichte hat einen Titel, eine kurze Zusammenfassung und Teile: einen Text oder ein Objekt des
-  Archivs mit einer Bildunterschrift. Ein Objekt fügen Sie mit seiner Nummer oder mit seiner Adresse auf dieser Seite hinzu.
+- **Schreiben.** Eine Geschichte hat einen Titel, eine kurze Zusammenfassung und Teile: einen Text oder einen Eintrag des
+  Archivs mit einer Bildunterschrift. Einen Eintrag fügen Sie mit seiner Nummer oder mit seiner Adresse auf dieser Seite hinzu.
   Teile und Geschichten verschieben Sie mit den Schaltflächen nach oben oder unten.
-- **Vorschau.** Sie zeigt die Geschichte, wie Besucher sie sehen. Ein Teil mit einem nicht öffentlichen Objekt fehlt dort;
+- **Vorschau.** Sie zeigt die Geschichte, wie Besucher sie sehen. Ein Teil mit einem nicht öffentlichen Eintrag fehlt dort;
   die Seite weist nur Sie darauf hin.
-- **Veröffentlichen**, wenn sie fertig ist. Eine veröffentlichte Geschichte ist öffentlich, sobald sie einen Text oder ein
-  Objekt hat, das Besucher sehen dürfen. Ein verborgenes, noch nicht veröffentlichtes oder gelöschtes Objekt hinterlässt für
+- **Veröffentlichen**, wenn sie fertig ist. Eine veröffentlichte Geschichte ist öffentlich, sobald sie einen Text oder einen
+  Eintrag hat, den Besucher sehen dürfen. Ein verborgener, noch nicht veröffentlichter oder gelöschter Eintrag hinterlässt für
   Besucher keine Spur; eine Geschichte ohne etwas Sichtbares verschwindet für sie.
 - **Was Sie schreiben, wird nicht geprüft.** Titel, Zusammenfassung, Texte und Bildunterschriften erscheinen, wie Sie sie
-  schreiben. Nennen Sie dort kein verborgenes Objekt und keine Person, die nicht genannt werden soll.
+  schreiben. Nennen Sie dort keinen verborgenen Eintrag und keine Person, die nicht genannt werden soll.
 - **Entfernen gilt sofort.** Ein entfernter Teil oder Text ist sofort weg; der Text einer Geschichte hat keinen Verlauf.
   Kopieren Sie, was Sie noch brauchen könnten.
 - **Der Papierkorb.** „In den Papierkorb“ nimmt die Geschichte sofort von der Website. Im **Papierkorb** können Sie sie mit
   ihren Teilen 30 Tage lang wiederherstellen oder endgültig löschen. Nach 30 Tagen wird sie von selbst endgültig gelöscht.
-  Ihre Objekte bleiben.
-- **Auf der Seite eines Objekts** steht „In N Geschichten verwendet“ mit Links, damit Sie wissen, wo es vorkommt, bevor Sie
-  es zurückziehen.
+  Ihre Einträge bleiben.
+- **Auf der Seite eines Eintrags** steht „In N Geschichten verwendet“ mit Links, damit Sie wissen, wo er vorkommt, bevor Sie
+  ihn zurückziehen.
 
 Helfer sehen keine Geschichten.
 
 ## Mehrere Fotos und Briefe
 
 - **Reihenfolge:** „Nach vorne“ und „Nach hinten“ verschieben ein Foto, und zwar sofort auch für Besucher. Das erste Foto ist das
-  Titelbild, das man in Listen sieht. „Als Titelbild“ setzt ein Foto an den Anfang.
+  Titelbild, das man in Listen sieht. „Als Titelbild“ setzt ein Foto an den Anfang. Bei vielen Seiten bringt „An Stelle
+  verschieben“ ein Foto direkt an seinen Platz.
 - **Nach rechts drehen:** jeweils um eine Vierteldrehung, so oft wie nötig. Das dauert einen Moment. Gedreht wird nur, was Besucher
   sehen. Das Original bleibt, wie es kam.
 - **Bildunterschrift:** was alle unter dem Foto lesen, zum Beispiel „Seite 2“. „Was zeigt es?“ ist für Menschen, die es nicht sehen
@@ -245,7 +249,7 @@ nicht alle seine Fotos bekommen hat, steht eine Zeile im Aktivitätsprotokoll.
 
 Bei einem sehr großen Import kann der Browser oder der Server davor länger warten, als er will, und die Seite zeigt dann einen Fehler
 oder nichts, während der Import weiterläuft. Starten Sie ihn nicht noch einmal: Warten Sie und sehen Sie ins Aktivitätsprotokoll, wo
-die Zeile des Laufs ("Objekte aus einem Commonage-Export eingelesen") mit der Zahl der Einträge und Fotos erscheint, wenn er fertig
+die Zeile des Laufs ("Einträge aus einem Commonage-Export eingelesen") mit der Zahl der Einträge und Fotos erscheint, wenn er fertig
 ist. Fällt der Datenträger oder die Datenbank immer wieder aus oder wird der Server heruntergefahren, endet der Import vorzeitig nach
 den Einträgen, die er geschafft hat, und die Seite nennt, wie viele er nicht versucht hat; wählen Sie dieselbe Datei erneut für den Rest.
 
@@ -295,6 +299,9 @@ Beitrag:
   zurückgezogene Beiträge auch für eine festgelegte Zeit aufbewahren, unter „Einstellungen“; dann steht beim Eintrag, wann er in
   den Papierkorb kommt.
 
+„Zur Entscheidung“ springt vom Anfang des Eintrags zu diesen Schaltflächen, und nach einer Entscheidung bietet die Meldung
+den nächsten wartenden Beitrag an.
+
 Ein gelber Hinweis „Das Archiv hat diese Datei schon“ bedeutet, dass eine Datei darin mit einer vorhandenen identisch ist, mit einem
 Link zu diesem Eintrag. Es kann eine zweite Kopie sein oder die Kopie einer anderen Person vom selben Foto. Einsendende erfahren
 davon nichts.
@@ -304,7 +311,11 @@ zu sehen sind, die vielleicht nicht gezeigt werden möchten, überlegen Sie, ob 
 Zweifel nach, oder lassen Sie es als Entwurf.
 
 Wenn jemand sagt, ein Handyfoto sei wegen seines Formats abgelehnt worden, ist es wahrscheinlich HEIC, das das Archiv noch nicht
-lesen kann. Es muss zuerst als JPEG gespeichert werden. Das Formular sagt das auch.
+lesen kann. Man kann in den Kameraeinstellungen „Maximale Kompatibilität“ wählen und neu aufnehmen, oder ein Bildschirmfoto
+des Fotos senden. Das Formular sagt das auch.
+
+Steht bei einem Foto, es scheine unvollständig zu sein, dann endet die Datei vor dem Bild, meist nach einem abgebrochenen
+Hochladen. Der fehlende Teil ist grau. Bitten Sie vor dem Veröffentlichen um eine neue Datei.
 
 ## Einen Link zum Einsenden weitergeben
 
@@ -312,7 +323,8 @@ lesen kann. Es muss zuerst als JPEG gespeichert werden. Das Formular sagt das au
 einen Rundbrief oder eine Nachricht. **Plakat zum Drucken** öffnet ein Blatt mit Überschrift und Einleitung des Links, einem
 QR-Code, der das Formular öffnet, und der Adresse in Worten für alle, die nicht scannen können; drucken Sie es von der Seite
 oder mit dem Druckbefehl des Browsers. Ein Plakat für einen geschlossenen Link würde die Leute auf eine Seite schicken, die
-sagt, dass er geschlossen ist; öffnen Sie den Link also zuerst.
+sagt, dass er geschlossen ist; öffnen Sie den Link also zuerst. Wer die Adresse abtippt, kann die Bindestriche weglassen
+oder Großbuchstaben verwenden.
 
 Nur die Menschen, denen Sie einen Link geben, wissen, dass es ihn gibt. Wenn jeder etwas einsenden darf, setzen Sie beim Link
 das Häkchen „Besucher auf der Seite der Sammlung einladen“: Solange er offen ist, zeigt die öffentliche Seite der Sammlung dann

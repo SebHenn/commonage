@@ -75,12 +75,13 @@ public class ArchiveIdentityTests(BrowserFixture app)
         var page = await app.NewPageAsync(390, 844);
         await page.GotoAsync(app.ContributionPath);
 
-        Assert.Contains("This form belongs to Lindenau History Group", await page.InnerTextAsync("main"));
-        Assert.True(await page.Locator("main a:text-is('How to reach the archive')").IsVisibleAsync());
+        Assert.Contains("Archive: Lindenau History Group", await page.InnerTextAsync("main"));
+        var contact = page.Locator("main a:text-is('How to reach the archive (opens in a new tab)')");
+        Assert.Equal("_blank", await contact.GetAttributeAsync("target"));
         Assert.True(await page.Locator("footer a:text-is('Privacy')").IsVisibleAsync());
         Assert.Equal(0, await page.Locator("footer a:text-is('Imprint')").CountAsync());
 
-        await page.ClickAsync("main a:text-is('How to reach the archive')");
+        await page.GotoAsync((await contact.GetAttributeAsync("href"))!);
         Assert.Contains("archive@example.org", await page.InnerTextAsync("main"));
         Assert.Equal("mailto:archive@example.org", await page.Locator("main a[href^='mailto:']").GetAttributeAsync("href"));
     }

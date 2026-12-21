@@ -70,11 +70,26 @@ public class ActivityModel(CommonageDbContext db) : PageModel
 
         // The log keeps a person's id and never their name; the line shows the name as it is now, also for a person in the bin.
         var personIds = Entries.Items.Where(e => e.PersonId != null).Select(e => e.PersonId!.Value).Distinct().ToList();
-        PersonNames = personIds.Count == 0
+        var people = personIds.Count == 0
             ? []
             : await db.People.IgnoreQueryFilters().AsNoTracking().Where(p => personIds.Contains(p.Id))
-                .ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
+                .Select(p => new { p.Id, p.Name, Binned = p.DeletedAt != null })
+                .ToListAsync(cancellationToken);
+        PersonNames = people.ToDictionary(p => p.Id, p => p.Name);
+        BinnedPeople = people.Where(p => p.Binned).Select(p => p.Id).ToHashSet();
+
+        // What is in the bin has no page of its own until it is restored, so its lines lead to the bin.
+        var itemIds = Entries.Items.Where(e => e.ArchiveItemId != null).Select(e => e.ArchiveItemId!.Value).Distinct().ToList();
+        BinnedItems = (await db.ArchiveItems.IgnoreQueryFilters().Where(i => itemIds.Contains(i.Id) && i.DeletedAt != null)
+            .Select(i => i.Id).ToListAsync(cancellationToken)).ToHashSet();
+        var storyIds = Entries.Items.Where(e => e.StoryId != null).Select(e => e.StoryId!.Value).Distinct().ToList();
+        BinnedStories = (await db.Stories.IgnoreQueryFilters().Where(s => storyIds.Contains(s.Id) && s.DeletedAt != null)
+            .Select(s => s.Id).ToListAsync(cancellationToken)).ToHashSet();
     }
+
+    public IReadOnlySet<int> BinnedPeople { get; private set; } = new HashSet<int>();
+    public IReadOnlySet<int> BinnedItems { get; private set; } = new HashSet<int>();
+    public IReadOnlySet<int> BinnedStories { get; private set; } = new HashSet<int>();
 
     /// <summary>The current names of the people the shown lines are about.</summary>
     public IReadOnlyDictionary<int, string> PersonNames { get; private set; } = new Dictionary<int, string>();

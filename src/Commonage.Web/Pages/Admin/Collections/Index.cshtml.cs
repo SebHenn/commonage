@@ -10,15 +10,18 @@ namespace Commonage.Web.Pages.Admin.Collections;
 /// <summary>Every collection, in the order visitors find them, which curators change here one step at a time.</summary>
 public class IndexModel(CommonageDbContext db, AuditLog audit) : PageModel
 {
-    public record CollectionRow(int Id, string Title, int ItemCount);
+    public record CollectionRow(int Id, string Title, int ItemCount, bool Public);
 
     public IReadOnlyList<CollectionRow> Collections { get; private set; } = [];
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Collections = await InOrder()
-            .Select(c => new CollectionRow(c.Id, c.Title, c.Items.Count))
+        // Visitors only see a collection that has something to show them.
+        var shown = await db.VisibleItems.Select(i => i.CollectionId).Distinct().ToListAsync(cancellationToken);
+        var rows = await InOrder()
+            .Select(c => new { c.Id, c.Title, Count = c.Items.Count })
             .ToListAsync(cancellationToken);
+        Collections = [.. rows.Select(c => new CollectionRow(c.Id, c.Title, c.Count, shown.Contains(c.Id)))];
     }
 
     public Task<IActionResult> OnPostMoveEarlierAsync(int id, CancellationToken cancellationToken) => MoveAsync(id, -1, cancellationToken);

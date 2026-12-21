@@ -18,6 +18,16 @@ public class EditModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<S
 {
     public Person Person { get; private set; } = null!;
 
+    /// <summary>A saved date that has not come yet is most likely a typing mistake. A warning only.</summary>
+    public bool HasFutureDate
+    {
+        get
+        {
+            var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+            return Person.BornFrom > today || Person.DiedFrom > today;
+        }
+    }
+
     public InputModel Input { get; private set; } = new();
 
     /// <summary>The person as another curator saved them, when the form was sent from an older version.</summary>

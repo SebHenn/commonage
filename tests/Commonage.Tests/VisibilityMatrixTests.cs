@@ -146,6 +146,10 @@ public class VisibilityMatrixTests(CommonageAppFactory app)
 
         // What the pages of the PDFs say is not found by a visitor, but a curator finds it.
         Assert.DoesNotContain($"Title {record.Word}", await TextAsync(visitor, $"/search?q=Pages+{record.Word}"));
+
+        // The note form names the item, and shows no picture of it either.
+        await WithVisitorNotesOnAsync(async () =>
+            Assert.DoesNotContain("/media/", await visitor.GetStringAsync($"/items/{record.ItemId}/tell")));
     }
 
     [Fact]

@@ -54,9 +54,13 @@ public class SearchModel(CommonageDbContext db) : PageModel
     public bool HasFilters => ActiveFilterCount > 0;
 
     public int ActiveFilterCount =>
-        (Tag is null ? 0 : 1) + (Collection is null ? 0 : 1) + (From is null ? 0 : 1) + (To is null ? 0 : 1);
+        (Tag is null ? 0 : 1) + (Collection is null ? 0 : 1) + (From is null && To is null ? 0 : 1);
 
     public string? CollectionTitle { get; private set; }
+
+    /// <summary>Whether the pages of all places and all people have anything on them, for the links to them.</summary>
+    public bool HasPlaces { get; private set; }
+    public bool HasPeople { get; private set; }
 
     /// <summary>When nothing was found: tags that do lead somewhere.</summary>
     public IReadOnlyList<string> PopularTags { get; private set; } = [];
@@ -72,6 +76,9 @@ public class SearchModel(CommonageDbContext db) : PageModel
             (From, To) = (To, From);
         if (string.IsNullOrWhiteSpace(Tag))
             Tag = null;
+
+        HasPlaces = await db.VisibleItems.SelectMany(i => i.Tags).AnyAsync(t => t.Kind == Domain.TagKind.Place, cancellationToken);
+        HasPeople = await VisiblePeople.AnyAsync(db, cancellationToken);
 
         var search = await db.ToSearchAsync(Text, cancellationToken);
         (Query, Dates) = (search.Query, search.Dates);

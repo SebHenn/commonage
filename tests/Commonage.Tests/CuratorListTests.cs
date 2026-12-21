@@ -144,9 +144,11 @@ public class CuratorListTests(CommonageAppFactory app)
     }
 
     [Fact]
-    public async Task After_a_decision_on_a_contribution_the_next_waiting_one_opens()
+    public async Task After_a_decision_the_message_names_the_item_and_the_next_one_in_the_queue_opens()
     {
+        await app.CreateContributionAsync(ItemStatus.Submitted);
         var decided = await app.CreateContributionAsync(ItemStatus.Submitted);
+        var following = await app.CreateContributionAsync(ItemStatus.Submitted);
         using var curator = await CuratorAsync();
 
         var response = await Browser.PostFormAsync(curator, $"/Admin/Items/Edit/{decided.Id}", new()
@@ -156,14 +158,36 @@ public class CuratorListTests(CommonageAppFactory app)
             ["command"] = "accept",
         });
 
-        var nextWaiting = await app.WithDbAsync(db => db.ArchiveItems
-            .Where(i => i.Status == ItemStatus.Submitted)
-            .OrderBy(i => i.CreatedAt).ThenBy(i => i.Id)
-            .Select(i => (int?)i.Id)
-            .FirstOrDefaultAsync());
-        var expected = nextWaiting is { } id ? $"/Admin/Items/Edit/{id}" : "/Admin";
-        Assert.Equal(expected, response.RequestMessage!.RequestUri!.AbsolutePath);
-        Assert.Contains("accepted as a draft", await response.Content.ReadAsStringAsync());
+        // Not the oldest one: the curator keeps their place in the queue.
+        Assert.Equal($"/Admin/Items/Edit/{following.Id}", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Contains($"“{decided.Title}” is accepted as a draft.", System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+    }
+
+    [Fact]
+    public async Task Curators_are_not_led_to_a_page_that_is_not_there()
+    {
+        var item = await app.CreateContributionAsync(ItemStatus.Submitted);
+        using var curator = await CuratorAsync();
+        var publicLink = $"href=\"/collections/{item.CollectionId}\"";
+        Assert.DoesNotContain(publicLink, await curator.GetStringAsync($"/Admin/Collections/Edit/{item.CollectionId}"), StringComparison.OrdinalIgnoreCase);
+
+        await Browser.PostFormAsync(curator, $"/Admin/Items/Edit/{item.Id}", new()
+        {
+            ["Input.Title"] = item.Title,
+            ["Input.CollectionId"] = item.CollectionId.ToString(),
+            ["command"] = "publish",
+        });
+        Assert.Contains(publicLink, await curator.GetStringAsync($"/Admin/Collections/Edit/{item.CollectionId}"), StringComparison.OrdinalIgnoreCase);
+
+        await app.WithDbAsync(async db =>
+        {
+            (await db.ArchiveItems.SingleAsync(i => i.Id == item.Id)).MoveToBin(DateTime.UtcNow);
+            return await db.SaveChangesAsync();
+        });
+        var log = await curator.GetStringAsync($"/Admin/Activity?q={Uri.EscapeDataString(item.Title)}");
+
+        Assert.Contains("href=\"/Admin/Bin\">" + item.Title, log);
+        Assert.DoesNotContain($"/Admin/Items/Edit/{item.Id}\"", log);
     }
 
     [Fact]

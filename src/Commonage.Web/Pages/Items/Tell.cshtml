@@ -8,7 +8,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-page="/Items/Details" asp-route-id="@Model.Item.Id" lang="@material">@Model.Item.Title</a></li>
+        <li class="breadcrumb-item"><a asp-page="/Items/Details" asp-route-id="@Model.Item.Id" lang="@material" dir="auto">@Model.Item.Title</a></li>
     </ol>
 </nav>
 
@@ -25,9 +25,13 @@
     else
     {
         <h1>@ViewData["Title"]</h1>
+        @if (Model.ThumbnailMediaFileId is { } mediaFileId)
+        {
+            <img src="/media/@mediaFileId/thumbnail" alt="" class="tell-picture mb-3" />
+        }
         <p>@T["Who is in the picture, where was it, is something wrong? Tell the curators."] @T["Only they read what you send here."]</p>
 
-        <form method="post" data-warn-unsaved="@(ModelState.IsValid ? "" : "dirty")" data-send-once>
+        <form method="post" class="reserve-messages" data-warn-unsaved="@(ModelState.IsValid ? "" : "dirty")" data-send-once>
             <partial name="_ErrorSummary" />
             <input type="hidden" asp-for="FormStarted" />
             <div class="contact-field" aria-hidden="true">
@@ -45,7 +49,7 @@
                 })
                 {
                     <div class="form-check">
-                        <input type="radio" id="kind-@kind" name="Input.Kind" value="@kind" class="form-check-input" checked="@(Model.Input.Kind == kind)" />
+                        <input type="radio" id="kind-@kind" name="Input.Kind" value="@kind" class="form-check-input" checked="@(Model.Input.Kind == kind)" data-val="true" data-val-required="@T["Please choose what you would like to tell us."]" />
                         <label for="kind-@kind" class="form-check-label">@label</label>
                     </div>
                 }

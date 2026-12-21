@@ -12,7 +12,9 @@ namespace Commonage.Web.Pages.Admin.People;
 /// "This is the same person as ...": the person of the address goes into another one. The other (the target) keeps its data and gets
 /// the items and the names. Three steps, all plain pages: find the target by number or name, read what will happen, confirm. The
 /// stricter of the two choices of who may see a person wins, so a merge never shows more than either person showed, and the page
-/// says so before anything happens. The merged person goes to the bin and keeps its links, which the bin's filter hides from every page.
+/// says so before anything happens. One exception, and only when the curator chooses it on that page: a hidden duplicate merged
+/// into a person visitors see may leave that person's own choice as it is. The merged person goes to the bin and keeps its links,
+/// which the bin's filter hides from every page.
 /// </summary>
 public class MergeModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<SharedResource> localizer, TimeProvider clock) : PageModel
 {
@@ -25,6 +27,8 @@ public class MergeModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<
 
     public IReadOnlyList<PersonMatch> Matches { get; private set; } = [];
     public bool NothingFound { get; private set; }
+    /// <summary>Nobody has exactly the name that was typed; <see cref="Matches"/> are those whose name begins like one of its words.</summary>
+    public bool Similar { get; private set; }
 
     public int SourceItems { get; private set; }
     public int NewItems { get; private set; }
@@ -35,6 +39,12 @@ public class MergeModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<
 
     public bool ResultStricterThanTarget => Result != Target!.Disclosure;
     public bool TargetHidden => Target!.Disclosure == PersonDisclosure.Hidden;
+
+    /// <summary>
+    /// Visitors see the other person now and would no longer after this merge, only because this one is hidden: often a double
+    /// that was made by typing a name, which nobody ever chose anything for. Then the curator is asked.
+    /// </summary>
+    public bool MayKeepVisible => !TargetInBin && !TargetHidden && Source.Disclosure == PersonDisclosure.Hidden;
 
     /// <summary>The stricter of two choices: only curators, then may be living, then has died.</summary>
     public static PersonDisclosure Stricter(PersonDisclosure a, PersonDisclosure b) => Rank(a) <= Rank(b) ? a : b;
@@ -82,11 +92,27 @@ public class MergeModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<
         if (matches.Count == 1)
             return RedirectToPage(new { id, target = matches[0].Id });
         Matches = matches;
-        NothingFound = matches.Count == 0;
+        if (matches.Count == 0)
+        {
+            Matches = await SimilarAsync(With, id, cancellationToken);
+            Similar = Matches.Count > 0;
+            NothingFound = !Similar;
+        }
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int id, int target, CancellationToken cancellationToken)
+    private async Task<List<PersonMatch>> SimilarAsync(string text, int except, CancellationToken cancellationToken)
+    {
+        // The whole text first, wherever it stands in a name: not every language puts spaces between words. Where the text does
+        // have several words, each of them (but not a lone letter) finds people, too.
+        var found = await db.NamesContainingAsync(text, 21, cancellationToken);
+        foreach (var word in text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length > 1).Take(5))
+            found.AddRange(await db.NamesContainingAsync(word, 21, cancellationToken));
+        return found.Where(m => m.Id != except).DistinctBy(m => m.Id).Take(20).ToList();
+    }
+
+    /// <param name="keep">The curator chose that the other person stays visible, see <see cref="MayKeepVisible"/>. Without it, the stricter choice wins.</param>
+    public async Task<IActionResult> OnPostAsync(int id, int target, bool keep, CancellationToken cancellationToken)
     {
         if (!await LoadSourceAsync(id, cancellationToken))
             return NotFound();
@@ -117,7 +143,7 @@ public class MergeModel(CommonageDbContext db, AuditLog audit, IStringLocalizer<
                 targetPerson.Names.Add(new PersonName { Name = text, Kind = kind, Language = language, ShownToVisitors = false });
         }
 
-        var result = Stricter(targetPerson.Disclosure, Source.Disclosure);
+        var result = keep && MayKeepVisible ? targetPerson.Disclosure : Stricter(targetPerson.Disclosure, Source.Disclosure);
         if (result != targetPerson.Disclosure)
             targetPerson.SetDisclosure(result, now);
         targetPerson.Touch(now);

@@ -1,4 +1,5 @@
 using Commonage.Web.Domain;
+using Commonage.Web.Identity;
 using Microsoft.Extensions.Localization;
 
 namespace Commonage.Web.Audit;
@@ -20,6 +21,29 @@ public enum AuditKind
 /// <summary>How the activity log describes each action, in the reader's language.</summary>
 public static class AuditText
 {
+    /// <summary>
+    /// What an entry is about, as the reader sees it. An account entry keeps the role as its key, "inge@example.org (Curator)";
+    /// the role is named in the reader's language here. Any other subject comes back as it is.
+    /// </summary>
+    public static string Subject(IStringLocalizer localizer, AuditAction action, string subject)
+    {
+        if (action is not (AuditAction.AccountCreated or AuditAction.AccountRoleChanged) || !subject.EndsWith(')'))
+            return subject;
+
+        var open = subject.LastIndexOf(" (", StringComparison.Ordinal);
+        if (open < 0)
+            return subject;
+
+        var role = subject[(open + 2)..^1] switch
+        {
+            Roles.Admin => localizer["Admin"],
+            Roles.Curator => localizer["Curator"],
+            Roles.Helper => localizer["Helper"],
+            _ => null,
+        };
+        return role is null ? subject : localizer["{0} ({1})", subject[..open], role.Value];
+    }
+
     public static string Describe(IStringLocalizer localizer, AuditAction action) => action switch
     {
         AuditAction.ItemCreated => localizer["Created the item"],

@@ -137,6 +137,8 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizePage("/Admin/System", Policies.Administer);
         options.Conventions.AuthorizePage("/Account/Password");
         options.Conventions.AuthorizePage("/Account/TwoFactor");
+        // Without JavaScript, a form with data-confirm is confirmed on a page of its own before anything is done.
+        options.Conventions.ConfigureFilter(new ConfirmationFilter());
     })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization(options =>

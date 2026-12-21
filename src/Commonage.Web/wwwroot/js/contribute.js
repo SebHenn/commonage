@@ -6,6 +6,20 @@
     const texts = document.getElementById('contribute-texts')?.dataset ?? {};
     const say = (text, ...values) => values.reduce((result, value, index) => result.replace(`{${index}}`, value), text ?? '');
 
+    // A text with one count in ICU MessageFormat, as the page holds it: {0, plural, one {# minute} other {# minutes}}.
+    // The count may be any of the text's arguments; the others stay as they are, for say().
+    function plural(text, count) {
+        const language = document.documentElement.lang || undefined;
+        const rules = new Intl.PluralRules(language);
+        return (text ?? '').replace(/\{\d+, plural,((?:\s*[=\w]+\s*\{[^{}]*\})+)\s*\}/g, (_, branches) => {
+            const found = {};
+            for (const branch of branches.matchAll(/([=\w]+)\s*\{([^{}]*)\}/g))
+                found[branch[1]] = branch[2];
+            const chosen = found[`=${count}`] ?? found[rules.select(count)] ?? found.other ?? '';
+            return chosen.replaceAll('#', count.toLocaleString(language));
+        });
+    }
+
     function element(name, className, text) {
         const made = document.createElement(name);
         if (className)
@@ -17,7 +31,7 @@
 
     if (form) {
         const photos = choosePhotos();
-        const draft = keepDraft();
+        const draft = keepDraft(photos);
         showRightsHolderWhenItApplies();
         sendWithProgress(photos, draft);
     }
@@ -57,7 +71,7 @@
                 return;
             const problem = await problemWith(file);
             if (!problem)
-                add(file, key);
+                add(file, key, await formatOf(file));
             else if (![...problems.children].some(shown => shown.textContent === problem))
                 problems.append(element('p', 'mb-1', problem));
         }
@@ -83,7 +97,7 @@
             return chosen.reduce((sum, photo) => sum + photo.file.size, 0);
         }
 
-        function add(file, key) {
+        function add(file, key, format) {
             const row = element('li');
             const url = URL.createObjectURL(file);
             const picture = new Image();
@@ -91,8 +105,14 @@
             picture.alt = '';
             picture.decoding = 'async';
             picture.src = url;
-            // A TIFF, for example: browsers can send it, but most cannot show it. The name says which photo it is.
-            picture.addEventListener('error', () => picture.replaceWith(element('span', 'chosen-photo-picture')));
+            const name = element('span', 'upload-name small', file.name);
+            picture.addEventListener('error', () => {
+                picture.replaceWith(element('span', 'chosen-photo-picture'));
+                // Most browsers cannot show a TIFF, or an older one an AVIF, though nothing is wrong with it. The name says
+                // which photo it is. A JPEG that cannot be shown is probably damaged.
+                if (format === 'photo')
+                    name.append(element('span', 'd-block text-danger', texts.unshowable));
+            });
             const remove = element('button', 'btn btn-sm btn-outline-secondary', texts.remove);
             remove.type = 'button';
             remove.setAttribute('aria-label', say(texts.removeNamed, file.name));
@@ -107,12 +127,13 @@
                 if (chosen.length === 0)
                     chooser?.focus();
             });
-            row.append(picture, element('span', 'upload-name small', file.name), remove);
+            row.append(picture, name, remove);
             list.append(row);
             chosen.push({ file, key, remove });
         }
 
         function update() {
+            api.changed?.();
             list.hidden = chosen.length === 0;
             if (label)
                 label.textContent = chosen.length === 0 ? input.dataset.noneText : say(input.dataset.countText, chosen.length);
@@ -120,10 +141,13 @@
                 chooser.textContent = chosen.length === 0 ? input.dataset.chooseText : texts.addMore;
         }
 
-        return {
+        const api = {
             ready: () => looking,
             files: () => chosen.map(photo => photo.file),
+            count: () => chosen.length,
+            changed: null,
         };
+        return api;
     }
 
     // The same check as the server's ImageFormats: the first bytes say what a file is, not its name.
@@ -139,12 +163,12 @@
         const starts = (...values) => values.every((value, index) => bytes[index] === value);
         if (starts(0xFF, 0xD8, 0xFF)
             || starts(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-            || starts(0x49, 0x49, 0x2A, 0x00)
-            || starts(0x4D, 0x4D, 0x00, 0x2A)
             || (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP')
-            || text(0, 6) === 'GIF87a' || text(0, 6) === 'GIF89a'
-            || (text(4, 8) === 'ftyp' && ['avif', 'avis'].includes(text(8, 12))))
+            || text(0, 6) === 'GIF87a' || text(0, 6) === 'GIF89a')
             return 'photo';
+        // Photos too, but ones a browser may not be able to show.
+        if (starts(0x49, 0x49, 0x2A, 0x00) || starts(0x4D, 0x4D, 0x00, 0x2A) || (text(4, 8) === 'ftyp' && ['avif', 'avis'].includes(text(8, 12))))
+            return 'unshowable';
         if (text(4, 8) === 'ftyp' && ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].includes(text(8, 12)))
             return 'heic';
         return 'other';
@@ -152,7 +176,8 @@
 
     // Title, date and description stay on this device for a while, so that a call or an empty battery costs nothing. Never
     // name, email address or the photographer's name: at an event, the next person may be using the same device.
-    function keepDraft() {
+    // Chosen files cannot be kept, but how many there were can, so that the form can say they have to be chosen again.
+    function keepDraft(photos) {
         const prefix = 'commonage-contribution-draft:';
         const key = prefix + location.pathname;
         const maxAge = 3 * 24 * 60 * 60 * 1000;
@@ -219,7 +244,7 @@
 
         if (restored) {
             title.closest('.mb-3').before(note);
-            noteText.textContent = texts.draftRestored;
+            noteText.textContent = earlier.photos > 0 ? plural(texts.draftRestoredPhotos, earlier.photos) : texts.draftRestored;
             note.hidden = false;
         } else {
             description.closest('.mb-4').append(note);
@@ -234,16 +259,20 @@
                 note.hidden = true;
                 return;
             }
-            storage.write(key, { title: title.value, date: date.value, description: description.value, savedAt: Date.now() });
+            storage.write(key, { title: title.value, date: date.value, description: description.value, photos: photos.count(), savedAt: Date.now() });
             note.hidden = false;
         }
 
-        for (const field of fields) {
-            field.addEventListener('input', () => {
-                clearTimeout(timer);
-                timer = setTimeout(save, 400);
-            });
-        }
+        const saveSoon = () => {
+            clearTimeout(timer);
+            timer = setTimeout(save, 400);
+        };
+        for (const field of fields)
+            field.addEventListener('input', saveSoon);
+        photos.changed = () => {
+            if (hasText())
+                saveSoon();
+        };
         window.addEventListener('pagehide', () => {
             if (timer !== undefined)
                 save();
@@ -300,13 +329,14 @@
         bar.value = 0;
         bar.setAttribute('aria-label', texts.sendingLabel);
         const progress = element('p', 'mb-1');
+        const sentCount = element('p', 'mb-1');
         const keepOpen = element('p', 'small text-muted mb-2', texts.keepOpen);
         // Read out now and then, not with every step.
         const spoken = element('p', 'visually-hidden');
         spoken.setAttribute('role', 'status');
         const stop = element('button', 'btn btn-outline-secondary', texts.stop);
         stop.type = 'button';
-        area.append(bar, progress, keepOpen, spoken, stop);
+        area.append(bar, progress, sentCount, keepOpen, spoken, stop);
         const failure = element('p', 'alert alert-warning mt-3 mb-0');
         failure.setAttribute('role', 'alert');
         failure.hidden = true;
@@ -318,10 +348,51 @@
             maximumFractionDigits: 1,
         });
         const inMegabytes = bytes => megabytes.format(bytes / (1024 * 1024));
+        const percent = new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'percent' });
+
+        // The photos go one after the other, so what has arrived of the whole says how many of them are through.
+        function showSentCount(share) {
+            const sizes = photos.files().map(file => file.size);
+            const through = share * sizes.reduce((sum, size) => sum + size, 0);
+            let end = 0;
+            const sent = sizes.filter(size => (end += size) <= through).length;
+            sentCount.hidden = sizes.length === 0;
+            sentCount.textContent = say(plural(texts.sentCount, sizes.length), sent.toLocaleString(document.documentElement.lang || undefined));
+        }
 
         window.addEventListener('beforeunload', event => {
             if (request)
                 event.preventDefault();
+        });
+
+        // A phone that locks its screen may stop the upload. Where the browser allows it, the screen stays on while sending.
+        let screenLock = null;
+        async function holdScreen() {
+            try {
+                const lock = (await navigator.wakeLock?.request('screen')) ?? null;
+                if (!request) {
+                    // Done while it was being asked for.
+                    lock?.release().catch(() => { });
+                    return;
+                }
+                lock?.addEventListener('release', () => {
+                    if (screenLock === lock)
+                        screenLock = null;
+                });
+                screenLock = lock;
+            } catch {
+                // Only a convenience: low battery or a refused request.
+                screenLock = null;
+            }
+        }
+        function releaseScreen() {
+            screenLock?.release().catch(() => { });
+            screenLock = null;
+        }
+        // The lock ends by itself when the page is hidden, and has to be asked for again when it is back.
+        document.addEventListener('visibilitychange', () => {
+            if (request && !screenLock && document.visibilityState === 'visible')
+                holdScreen();
         });
 
         form.addEventListener('submit', async event => {
@@ -368,6 +439,8 @@
                 body.append('Files', file, file.name);
 
             const current = request = new XMLHttpRequest();
+            const startedAt = Date.now();
+            keepOpen.textContent = texts.keepOpen;
             let endedBy = null;
             let lastSpoken = 0;
             let watchdog;
@@ -389,21 +462,29 @@
                 const share = event.loaded / event.total;
                 bar.value = share;
                 progress.textContent = say(texts.progress, inMegabytes(event.loaded), inMegabytes(event.total));
+                showSentCount(share);
+                // Once there is something to go by.
+                const seconds = (Date.now() - startedAt) / 1000;
+                if (seconds >= 3 && share > 0 && share < 1)
+                    keepOpen.textContent = plural(texts.timeLeft, Math.max(1, Math.ceil(seconds * (1 - share) / share / 60)));
                 if (share - lastSpoken >= 0.25) {
                     lastSpoken = share;
-                    spoken.textContent = `${Math.round(share * 100)} %`;
+                    spoken.textContent = percent.format(share);
                 }
             });
             current.upload.addEventListener('load', () => {
                 clearTimeout(watchdog);
                 bar.value = 1;
                 progress.textContent = texts.saving;
+                showSentCount(1);
+                keepOpen.textContent = texts.keepOpen;
                 spoken.textContent = texts.saving;
                 // Everything is on its way to being saved, so stopping now would only be a false promise.
                 stop.hidden = true;
             });
             const finish = message => {
                 clearTimeout(watchdog);
+                releaseScreen();
                 request = null;
                 delete form.dataset.sending;
                 form.inert = false;
@@ -428,6 +509,7 @@
             // Already there, so that everything that belongs together is scrolled into view below.
             const total = photos.files().reduce((sum, file) => sum + file.size, 0);
             progress.textContent = say(texts.progress, inMegabytes(0), inMegabytes(total));
+            showSentCount(0);
             stop.hidden = false;
             area.hidden = false;
             button.disabled = true;
@@ -436,6 +518,7 @@
             area.focus();
             area.scrollIntoView({ block: 'nearest' });
             watch();
+            holdScreen();
             current.send(body);
         }
 
@@ -450,6 +533,7 @@
             if (current.status === 200 && reply?.thanksUrl) {
                 draft.forget();
                 request = null;
+                releaseScreen();
                 // There is nothing left to warn about, whatever was typed on the way.
                 form.removeAttribute('data-warn-unsaved');
                 // Not in the browser's history, so going back does not lead to the sent form.

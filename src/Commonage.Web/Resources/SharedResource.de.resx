@@ -209,7 +209,6 @@
   <data name="The collection is empty, so it can be deleted." xml:space="preserve"><value>Die Sammlung ist leer und kann daher gelöscht werden.</value></data>
   <data name="The collection “{0}” is deleted." xml:space="preserve"><value>Die Sammlung „{0}“ ist gelöscht.</value></data>
   <data name="The collection's public page" xml:space="preserve"><value>Öffentliche Seite der Sammlung</value></data>
-  <data name="The contribution is rejected. It stays hidden, and goes to the bin in {0, plural, one {# month} other {# months}}." xml:space="preserve"><value>Der Beitrag ist abgelehnt. Er bleibt verborgen und kommt in {0, plural, one {einem Monat} other {# Monaten}} in den Papierkorb.</value></data>
   <data name="The date can be at most {0, plural, one {# character} other {# characters}} long." xml:space="preserve"><value>Das Datum darf höchstens {0, plural, one {# Zeichen} other {# Zeichen}} lang sein.</value></data>
   <data name="The disk is filling up, or uploads have already stopped." xml:space="preserve"><value>Der Speicher wird knapp, oder Uploads sind schon gestoppt.</value></data>
   <data name="The first photo" xml:space="preserve"><value>Das erste Foto</value></data>
@@ -260,7 +259,6 @@
   <data name="Type the six digits the app shows now:" xml:space="preserve"><value>Tippen Sie die sechs Ziffern ein, die die App jetzt zeigt:</value></data>
   <data name="Until a curator deletes them" xml:space="preserve"><value>Bis Kuratoren sie löschen</value></data>
   <data name="Unused only" xml:space="preserve"><value>Nur unbenutzte</value></data>
-  <data name="Up to {0, plural, one {# photo} other {# photos}}: JPEG, PNG, TIFF, WebP, AVIF or GIF." xml:space="preserve"><value>Bis zu {0, plural, one {# Foto} other {# Fotos}}: JPEG, PNG, TIFF, WebP, AVIF oder GIF.</value></data>
   <data name="Uploaded" xml:space="preserve"><value>Hochgeladen</value></data>
   <data name="Version" xml:space="preserve"><value>Version</value></data>
   <data name="Visitor" xml:space="preserve"><value>Besuchende Person</value></data>
@@ -456,7 +454,15 @@
   <data name="I also allow anyone to reuse it for any purpose, with credit (CC BY 4.0)." xml:space="preserve"><value>Außerdem erlaube ich allen, es mit Namensnennung für jeden Zweck weiterzuverwenden (CC BY 4.0).</value></data>
   <data name="I also allow anyone to reuse it for non-commercial purposes, with credit (CC BY-NC 4.0)." xml:space="preserve"><value>Außerdem erlaube ich allen, es mit Namensnennung für nicht kommerzielle Zwecke weiterzuverwenden (CC BY-NC 4.0).</value></data>
   <data name="I don't know who made it." xml:space="preserve"><value>Ich weiß nicht, wer es gemacht hat.</value></data>
-  <data name="I made it myself, for example I took the photos." xml:space="preserve"><value>Ich habe es selbst gemacht, zum Beispiel die Fotos selbst aufgenommen.</value></data>
+  <data name="About {0, plural, one {# minute} other {# minutes}} left. Please keep this page open and your phone unlocked." xml:space="preserve"><value>Noch etwa {0, plural, one {# Minute} other {# Minuten}}. Bitte lassen Sie diese Seite geöffnet und das Handy entsperrt.</value></data>
+  <data name="How to reach the archive (opens in a new tab)" xml:space="preserve"><value>So erreichen Sie das Archiv (öffnet sich in einem neuen Tab)</value></data>
+  <data name="I made it myself, for example I took the picture when it happened." xml:space="preserve"><value>Ich habe es selbst gemacht, zum Beispiel das Bild damals selbst aufgenommen.</value></data>
+  <data name="If you photographed or scanned an old picture, the question is who took the original picture." xml:space="preserve"><value>Wenn Sie ein altes Bild abfotografiert oder eingescannt haben, geht es darum, wer das ursprüngliche Bild aufgenommen hat.</value></data>
+  <data name="Keep this page or take a screenshot: its address holds your reference." xml:space="preserve"><value>Behalten Sie diese Seite oder machen Sie einen Screenshot: Ihre Referenz steht in der Adresse.</value></data>
+  <data name="Please confirm" xml:space="preserve"><value>Bitte bestätigen</value></data>
+  <data name="Yes, go ahead" xml:space="preserve"><value>Ja, fortfahren</value></data>
+  <data name="Your contribution “{0}” with {1, plural, =0 {no photos} one {# photo} other {# photos}} has arrived." xml:space="preserve"><value>Ihr Beitrag „{0}“ mit {1, plural, =0 {keinen Fotos} one {# Foto} other {# Fotos}} ist angekommen.</value></data>
+  <data name="Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it." xml:space="preserve"><value>Ihr Text von vorhin ist wieder da. Fotos können nicht behalten werden: Bitte wählen Sie {0, plural, one {Ihr Foto} other {Ihre # Fotos}} noch einmal aus. Nicht Ihr Text? Löschen Sie ihn.</value></data>
   <data name="If the contributor asks" xml:space="preserve"><value>Wenn die einsendende Person darum bittet</value></data>
   <data name="If you do not know yet, choosing that it is not checked is honest. A free licence is only yours to give for what you hold the rights to." xml:space="preserve"><value>Wenn Sie es noch nicht wissen, ist es ehrlich, „noch nicht geprüft“ zu wählen. Eine freie Lizenz können Sie nur für das vergeben, woran Sie die Rechte haben.</value></data>
   <data name="Imprint" xml:space="preserve"><value>Impressum</value></data>
@@ -722,7 +728,6 @@
   <data name="The connection to the archive was lost. The photos that arrived are safe. Continue when the connection is back." xml:space="preserve"><value>Die Verbindung zum Archiv ist abgebrochen. Die angekommenen Fotos sind sicher. Machen Sie weiter, sobald die Verbindung wieder steht.</value></data>
   <data name="The contribution is accepted as a draft." xml:space="preserve"><value>Der Beitrag ist als Entwurf übernommen.</value></data>
   <data name="The contribution is marked as withdrawn. It is hidden and cannot be published again." xml:space="preserve"><value>Der Beitrag ist als zurückgezogen markiert. Er ist verborgen und kann nicht wieder veröffentlicht werden.</value></data>
-  <data name="The contribution is rejected. It stays hidden until you delete it." xml:space="preserve"><value>Der Beitrag ist abgelehnt. Er bleibt verborgen, bis Sie ihn löschen.</value></data>
   <data name="The contributor" xml:space="preserve"><value>Die einsendende Person</value></data>
   <data name="The contributor named as photographer or author: {0}" xml:space="preserve"><value>Von der einsendenden Person genannt als Fotograf oder Autor: {0}</value></data>
   <data name="The contributor withdrew their consent. The item stays hidden and cannot be published again. Delete it once it is no longer needed." xml:space="preserve"><value>Die einsendende Person hat ihre Einwilligung zurückgezogen. Der Eintrag bleibt verborgen und kann nicht wieder veröffentlicht werden. Löschen Sie ihn, sobald er nicht mehr gebraucht wird.</value></data>
@@ -772,7 +777,6 @@
   <data name="This date could not be understood. Please include a year, for example: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955." xml:space="preserve"><value>Diese Datierung wurde nicht verstanden. Bitte geben Sie ein Jahr an, zum Beispiel: 1953, 12.03.1953, ca. 1950, 1950er, 1950–1955.</value></data>
   <data name="This describes what Commonage itself stores. It is a template and not legal advice: adapt it to what your group does." xml:space="preserve"><value>Das beschreibt, was Commonage selbst speichert. Es ist eine Vorlage und keine Rechtsberatung: Passen Sie es an das an, was Ihre Gruppe tut.</value></data>
   <data name="This draft has no title yet, and cannot be published without one. Give it a title that says what the photo shows." xml:space="preserve"><value>Dieser Entwurf hat noch keinen Titel und kann ohne Titel nicht veröffentlicht werden. Geben Sie ihm einen Titel, der sagt, was das Foto zeigt.</value></data>
-  <data name="This form belongs to {0}." xml:space="preserve"><value>Dieses Formular gehört zu {0}.</value></data>
   <data name="This is a demo archive. Everything in it, people and pictures included, is made up." xml:space="preserve"><value>Das ist ein Demo-Archiv. Alles darin, auch die Personen und Bilder, ist erfunden.</value></data>
   <data name="This is your own account. Another admin can change its role, disable or delete it." xml:space="preserve"><value>Das ist Ihr eigenes Konto. Ein anderer Admin kann seine Rolle ändern, es deaktivieren oder löschen.</value></data>
   <data name="This item is in the bin." xml:space="preserve"><value>Dieser Eintrag liegt im Papierkorb.</value></data>
@@ -872,7 +876,6 @@
   <data name="{0} MB" xml:space="preserve"><value>{0} MB</value></data>
   <data name="{0} in {1, plural, one {# file} other {# files}}" xml:space="preserve"><value>{0} in {1, plural, one {# Datei} other {# Dateien}}</value></data>
   <data name="{0} is empty." xml:space="preserve"><value>{0} ist leer.</value></data>
-  <data name="{0} is in the HEIC format, which this archive cannot read yet. Please save it as a JPEG and choose it again." xml:space="preserve"><value>{0} ist im HEIC-Format, das dieses Archiv noch nicht lesen kann. Bitte speichern Sie es als JPEG und wählen Sie es erneut aus.</value></data>
   <data name="{0} is a PDF, and this archive was set up without the program that reads PDFs." xml:space="preserve"><value>{0} ist ein PDF, und dieses Archiv wurde ohne das Programm eingerichtet, das PDFs liest.</value></data>
   <data name="{0} is not a supported photo format. Please use JPEG, PNG, TIFF, WebP, AVIF or GIF." xml:space="preserve"><value>{0} ist kein unterstütztes Fotoformat. Bitte verwenden Sie JPEG, PNG, TIFF, WebP, AVIF oder GIF.</value></data>
   <data name="{0} is too large." xml:space="preserve"><value>{0} ist zu groß.</value></data>
@@ -914,7 +917,7 @@
   <data name="This link is closed" xml:space="preserve"><value>Dieser Link ist geschlossen</value></data>
   <data name="This link is closed. The poster would send people to a page that says so. Open the link first." xml:space="preserve"><value>Dieser Link ist geschlossen. Das Plakat würde die Leute auf eine Seite schicken, die das sagt. Öffnen Sie zuerst den Link.</value></data>
   <data name="To the archive" xml:space="preserve"><value>Zum Archiv</value></data>
-  <data name="An item with this title and date is already in this collection. It is not changed, and photos it lacks are not added." xml:space="preserve"><value>Ein Objekt mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden. Es wird nicht geändert, und fehlende Fotos werden nicht ergänzt.</value></data>
+  <data name="An item with this title and date is already in this collection. It is not changed, and photos it lacks are not added." xml:space="preserve"><value>Ein Eintrag mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden. Er wird nicht geändert, und fehlende Fotos werden nicht ergänzt.</value></data>
   <data name="Another import is running. Please wait until it has finished." xml:space="preserve"><value>Es läuft gerade ein anderer Import. Bitte warten Sie, bis er fertig ist.</value></data>
   <data name="As elsewhere: 1953, 12.03.1953, circa 1950, 1950s, 1950–1955." xml:space="preserve"><value>Wie sonst auch: 1953, 12.03.1953, um 1950, 1950er, 1950–1955.</value></data>
   <data name="Check the spreadsheet" xml:space="preserve"><value>Tabelle prüfen</value></data>
@@ -931,7 +934,7 @@
   <data name="For more scans than a web page can send. Whoever runs the server puts a folder into the &quot;import&quot; folder of the media volume." xml:space="preserve"><value>Für mehr Scans, als eine Webseite senden kann. Wer den Server betreibt, legt einen Ordner in den Ordner "import" des Medienlaufwerks.</value></data>
   <data name="Import a spreadsheet" xml:space="preserve"><value>Tabelle importieren</value></data>
   <data name="Import from a spreadsheet" xml:space="preserve"><value>Aus einer Tabelle importieren</value></data>
-  <data name="Imported items from a spreadsheet" xml:space="preserve"><value>Objekte aus einer Tabelle importiert</value></data>
+  <data name="Imported items from a spreadsheet" xml:space="preserve"><value>Einträge aus einer Tabelle importiert</value></data>
   <data name="Imported rows become drafts, whatever the spreadsheet says. A large import takes a while: keep this page open. If it breaks off, run it again: what is already there is left out." xml:space="preserve"><value>Importierte Zeilen werden Entwürfe, egal was in der Tabelle steht. Ein großer Import dauert eine Weile: Lassen Sie diese Seite geöffnet. Bricht er ab, starten Sie ihn erneut: Was schon da ist, wird ausgelassen.</value></data>
   <data name="Left out, because they would be there twice" xml:space="preserve"><value>Ausgelassen, weil sie doppelt da wären</value></data>
   <data name="May be empty: the draft then waits for a title." xml:space="preserve"><value>Darf leer sein: Der Entwurf wartet dann auf einen Titel.</value></data>
@@ -942,7 +945,7 @@
   <data name="None" xml:space="preserve"><value>Keine</value></data>
   <data name="Nothing has been imported yet. This is what would happen." xml:space="preserve"><value>Es wurde noch nichts importiert. So würde es ablaufen.</value></data>
   <data name="Or a folder on the server" xml:space="preserve"><value>Oder ein Ordner auf dem Server</value></data>
-  <data name="Photos that could not be added: {0}. Their items stay drafts with the photos that did arrive. Add the missing photos by hand, or put the draft in the bin and run the import again." xml:space="preserve"><value>Fotos, die nicht hinzugefügt werden konnten: {0}. Ihre Objekte bleiben Entwürfe mit den Fotos, die angekommen sind. Fügen Sie die fehlenden Fotos von Hand hinzu, oder legen Sie den Entwurf in den Papierkorb und starten Sie den Import erneut.</value></data>
+  <data name="Photos that could not be added: {0}. Their items stay drafts with the photos that did arrive. Add the missing photos by hand, or put the draft in the bin and run the import again." xml:space="preserve"><value>Fotos, die nicht hinzugefügt werden konnten: {0}. Ihre Einträge bleiben Entwürfe mit den Fotos, die angekommen sind. Fügen Sie die fehlenden Fotos von Hand hinzu, oder legen Sie den Entwurf in den Papierkorb und starten Sie den Import erneut.</value></data>
   <data name="Photos that would be added: {0}" xml:space="preserve"><value>Fotos, die hinzugefügt würden: {0}</value></data>
   <data name="Please choose either a ZIP file or a folder, not both." xml:space="preserve"><value>Bitte wählen Sie entweder eine ZIP-Datei oder einen Ordner, nicht beides.</value></data>
   <data name="Please choose the spreadsheet, saved as CSV." xml:space="preserve"><value>Bitte wählen Sie die Tabelle, als CSV gespeichert.</value></data>
@@ -1029,24 +1032,24 @@
   <data name="Shown as a record only" xml:space="preserve"><value>Nur als Datensatz gezeigt</value></data>
   <data name="Under embargo" xml:space="preserve"><value>Unter Sperrfrist</value></data>
   <data name="Visitors do not see this photo yet or at all" xml:space="preserve"><value>Besucher sehen dieses Foto noch nicht oder gar nicht</value></data>
-  <data name="An item with this title and date is already in this collection, with a different description. It is not changed, and photos it lacks are not added." xml:space="preserve"><value>Ein Objekt mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden, mit anderer Beschreibung. Es wird nicht geändert, und fehlende Fotos werden nicht ergänzt.</value></data>
+  <data name="An item with this title and date is already in this collection, with a different description. It is not changed, and photos it lacks are not added." xml:space="preserve"><value>Ein Eintrag mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden, mit anderer Beschreibung. Er wird nicht geändert, und fehlende Fotos werden nicht ergänzt.</value></data>
   <data name="Check the export" xml:space="preserve"><value>Export prüfen</value></data>
   <data name="Collections that would be created: {0}" xml:space="preserve"><value>Sammlungen, die angelegt würden: {0}</value></data>
   <data name="Created the collection while importing" xml:space="preserve"><value>Sammlung beim Import angelegt</value></data>
-  <data name="Could not add every photo of this item while importing" xml:space="preserve"><value>Beim Import konnten nicht alle Fotos dieses Objekts hinzugefügt werden</value></data>
-  <data name="{0, plural, one {# item} other {# items}} could not be created." xml:space="preserve"><value>{0, plural, one {# Objekt konnte} other {# Objekte konnten}} nicht angelegt werden.</value></data>
-  <data name="The import stopped early, because the disk or the database kept failing, or the server was shutting down. {0, plural, one {# item was} other {# items were}} not tried. What came in stays as drafts. Choose the same file again for the rest." xml:space="preserve"><value>Der Import wurde vorzeitig beendet, weil der Datenträger oder die Datenbank immer wieder ausfiel oder der Server heruntergefahren wurde. {0, plural, one {# Objekt wurde} other {# Objekte wurden}} nicht versucht. Was angekommen ist, bleibt als Entwurf. Wählen Sie dieselbe Datei erneut für den Rest.</value></data>
-  <data name="Every photo of this item is already in the archive." xml:space="preserve"><value>Jedes Foto dieses Objekts ist schon im Archiv.</value></data>
+  <data name="Could not add every photo of this item while importing" xml:space="preserve"><value>Beim Import konnten nicht alle Fotos dieses Eintrags hinzugefügt werden</value></data>
+  <data name="{0, plural, one {# item} other {# items}} could not be created." xml:space="preserve"><value>{0, plural, one {# Eintrag konnte} other {# Einträge konnten}} nicht angelegt werden.</value></data>
+  <data name="The import stopped early, because the disk or the database kept failing, or the server was shutting down. {0, plural, one {# item was} other {# items were}} not tried. What came in stays as drafts. Choose the same file again for the rest." xml:space="preserve"><value>Der Import wurde vorzeitig beendet, weil der Datenträger oder die Datenbank immer wieder ausfiel oder der Server heruntergefahren wurde. {0, plural, one {# Eintrag wurde} other {# Einträge wurden}} nicht versucht. Was angekommen ist, bleibt als Entwurf. Wählen Sie dieselbe Datei erneut für den Rest.</value></data>
+  <data name="Every photo of this item is already in the archive." xml:space="preserve"><value>Jedes Foto dieses Eintrags ist schon im Archiv.</value></data>
   <data name="Field" xml:space="preserve"><value>Feld</value></data>
   <data name="Good to know" xml:space="preserve"><value>Gut zu wissen</value></data>
   <data name="Import an export" xml:space="preserve"><value>Export einlesen</value></data>
   <data name="Import from a spreadsheet instead" xml:space="preserve"><value>Stattdessen aus einer Tabelle importieren</value></data>
-  <data name="Imported items become drafts, whatever they were in the other archive. A large import takes a while: keep this page open. If it breaks off, run it again: what is already there is left out." xml:space="preserve"><value>Eingelesene Objekte werden Entwürfe, was auch immer sie im anderen Archiv waren. Ein großer Import dauert eine Weile: Lassen Sie diese Seite offen. Bricht er ab, starten Sie ihn erneut: Was schon da ist, wird ausgelassen.</value></data>
-  <data name="Imported items from a Commonage export" xml:space="preserve"><value>Objekte aus einem Commonage-Export eingelesen</value></data>
-  <data name="Items left out on purpose: {0}" xml:space="preserve"><value>Absichtlich ausgelassene Objekte: {0}</value></data>
-  <data name="Items read: {0}" xml:space="preserve"><value>Gelesene Objekte: {0}</value></data>
-  <data name="Items that can be imported: {0}" xml:space="preserve"><value>Objekte, die importiert werden können: {0}</value></data>
-  <data name="Items with problems, which are left out: {0}" xml:space="preserve"><value>Objekte mit Problemen, die ausgelassen werden: {0}</value></data>
+  <data name="Imported items become drafts, whatever they were in the other archive. A large import takes a while: keep this page open. If it breaks off, run it again: what is already there is left out." xml:space="preserve"><value>Eingelesene Einträge werden Entwürfe, was auch immer sie im anderen Archiv waren. Ein großer Import dauert eine Weile: Lassen Sie diese Seite offen. Bricht er ab, starten Sie ihn erneut: Was schon da ist, wird ausgelassen.</value></data>
+  <data name="Imported items from a Commonage export" xml:space="preserve"><value>Einträge aus einem Commonage-Export eingelesen</value></data>
+  <data name="Items left out on purpose: {0}" xml:space="preserve"><value>Absichtlich ausgelassene Einträge: {0}</value></data>
+  <data name="Items read: {0}" xml:space="preserve"><value>Gelesene Einträge: {0}</value></data>
+  <data name="Items that can be imported: {0}" xml:space="preserve"><value>Einträge, die importiert werden können: {0}</value></data>
+  <data name="Items with problems, which are left out: {0}" xml:space="preserve"><value>Einträge mit Problemen, die ausgelassen werden: {0}</value></data>
   <data name="Left out" xml:space="preserve"><value>Ausgelassen</value></data>
   <data name="Left out: it was rejected in the other archive." xml:space="preserve"><value>Ausgelassen: Es wurde im anderen Archiv abgelehnt.</value></data>
   <data name="Left out: its contributor did not agree to it being shared further." xml:space="preserve"><value>Ausgelassen: Die Person, die es beigetragen hat, hat der Weitergabe nicht zugestimmt.</value></data>
@@ -1055,41 +1058,41 @@
   <data name="One import creates at most {0, plural, one {# collection} other {# collections}}. Import again for the rest." xml:space="preserve"><value>Ein Import legt höchstens {0, plural, one {# Sammlung} other {# Sammlungen}} an. Importieren Sie erneut für den Rest.</value></data>
   <data name="Please choose the ZIP file of an export." xml:space="preserve"><value>Bitte wählen Sie die ZIP-Datei eines Exports.</value></data>
   <data name="Read an export into this archive" xml:space="preserve"><value>Einen Export in dieses Archiv einlesen</value></data>
-  <data name="Reads the ZIP file that the export of a Commonage archive makes, to merge two archives or to start a new one from another. Every item becomes a draft, and nothing is imported before you have seen a dry run." xml:space="preserve"><value>Liest die ZIP-Datei, die der Export eines Commonage-Archivs erzeugt, um zwei Archive zusammenzuführen oder ein neues aus einem anderen zu beginnen. Jedes Objekt wird ein Entwurf, und nichts wird importiert, bevor Sie einen Probelauf gesehen haben.</value></data>
-  <data name="Some items keep what the other archive chose for what visitors get of them, or the day from which they are public. They arrive as drafts either way." xml:space="preserve"><value>Manche Objekte behalten, was das andere Archiv dafür festgelegt hat, was Besucher davon bekommen, oder den Tag, ab dem sie öffentlich sind. Sie kommen in jedem Fall als Entwürfe an.</value></data>
-  <data name="The collection of this item is not in the export." xml:space="preserve"><value>Die Sammlung dieses Objekts ist nicht im Export.</value></data>
+  <data name="Reads the ZIP file that the export of a Commonage archive makes, to merge two archives or to start a new one from another. Every item becomes a draft, and nothing is imported before you have seen a dry run." xml:space="preserve"><value>Liest die ZIP-Datei, die der Export eines Commonage-Archivs erzeugt, um zwei Archive zusammenzuführen oder ein neues aus einem anderen zu beginnen. Jeder Eintrag wird ein Entwurf, und nichts wird importiert, bevor Sie einen Probelauf gesehen haben.</value></data>
+  <data name="Some items keep what the other archive chose for what visitors get of them, or the day from which they are public. They arrive as drafts either way." xml:space="preserve"><value>Manche Einträge behalten, was das andere Archiv dafür festgelegt hat, was Besucher davon bekommen, oder den Tag, ab dem sie öffentlich sind. Sie kommen in jedem Fall als Entwürfe an.</value></data>
+  <data name="The collection of this item is not in the export." xml:space="preserve"><value>Die Sammlung dieses Eintrags ist nicht im Export.</value></data>
   <data name="The days in the export differ from what this text means here. The days of the export are used." xml:space="preserve"><value>Die Tage im Export weichen von dem ab, was dieser Text hier bedeutet. Die Tage des Exports werden verwendet.</value></data>
   <data name="The file archive.json in this export could not be read." xml:space="preserve"><value>Die Datei archive.json in diesem Export konnte nicht gelesen werden.</value></data>
   <data name="The file archive.json in this export is too large to read." xml:space="preserve"><value>Die Datei archive.json in diesem Export ist zu groß zum Lesen.</value></data>
   <data name="The other archive could not export this file, so it is left out." xml:space="preserve"><value>Das andere Archiv konnte diese Datei nicht exportieren, daher wird sie ausgelassen.</value></data>
   <data name="The place of this file in the ZIP file is not the one an export writes." xml:space="preserve"><value>Der Ort dieser Datei in der ZIP-Datei ist nicht der, den ein Export schreibt.</value></data>
-  <data name="The same file as in item {0}." xml:space="preserve"><value>Dieselbe Datei wie in Objekt {0}.</value></data>
-  <data name="The same title and date as item {0}, in the same collection." xml:space="preserve"><value>Derselbe Titel und dasselbe Datum wie Objekt {0}, in derselben Sammlung.</value></data>
+  <data name="The same file as in item {0}." xml:space="preserve"><value>Dieselbe Datei wie in Eintrag {0}.</value></data>
+  <data name="The same title and date as item {0}, in the same collection." xml:space="preserve"><value>Derselbe Titel und dasselbe Datum wie Eintrag {0}, in derselben Sammlung.</value></data>
   <data name="This ZIP file is not a Commonage export: it has no archive.json." xml:space="preserve"><value>Diese ZIP-Datei ist kein Commonage-Export: Sie enthält keine archive.json.</value></data>
   <data name="This export has the format version {0}. This archive reads the versions {1} to {2}." xml:space="preserve"><value>Dieser Export hat die Formatversion {0}. Dieses Archiv liest die Versionen {1} bis {2}.</value></data>
   <data name="This export holds more data than one import can read." xml:space="preserve"><value>Dieser Export enthält mehr Daten, als ein Import lesen kann.</value></data>
-  <data name="This export holds more items, files, tags, people or collections than one import can read." xml:space="preserve"><value>Dieser Export enthält mehr Objekte, Dateien, Schlagwörter, Personen oder Sammlungen, als ein Import lesen kann.</value></data>
+  <data name="This export holds more items, files, tags, people or collections than one import can read." xml:space="preserve"><value>Dieser Export enthält mehr Einträge, Dateien, Schlagwörter, Personen oder Sammlungen, als ein Import lesen kann.</value></data>
   <data name="This file does not match its checksum, so it is left out." xml:space="preserve"><value>Diese Datei passt nicht zu ihrer Prüfsumme, daher wird sie ausgelassen.</value></data>
   <data name="This file is not in the ZIP file." xml:space="preserve"><value>Diese Datei ist nicht in der ZIP-Datei.</value></data>
   <data name="This is not a Commonage export." xml:space="preserve"><value>Das ist kein Commonage-Export.</value></data>
   <data name="This value is not one this archive knows." xml:space="preserve"><value>Diesen Wert kennt dieses Archiv nicht.</value></data>
   <data name="This value is not valid." xml:space="preserve"><value>Dieser Wert ist ungültig.</value></data>
   <data name="What happens" xml:space="preserve"><value>Was geschieht</value></data>
-  <data name="What is left out: the names, email addresses and consent texts of contributors, notes from visitors, internal notes, who gave an item, users, settings, and the activity log. Items that were rejected or withdrawn, or whose contributor did not agree to sharing, are not imported. An item that is already here is never changed." xml:space="preserve"><value>Was ausgelassen wird: Namen, E-Mail-Adressen und Einwilligungstexte der Beitragenden, Hinweise von Besuchern, interne Notizen, wer ein Objekt gegeben hat, Konten, Einstellungen und das Aktivitätsprotokoll. Abgelehnte oder zurückgezogene Objekte und solche, bei denen die Person der Weitergabe nicht zugestimmt hat, werden nicht importiert. Ein Objekt, das schon hier ist, wird nie geändert.</value></data>
+  <data name="What is left out: the names, email addresses and consent texts of contributors, notes from visitors, internal notes, who gave an item, users, settings, and the activity log. Items that were rejected or withdrawn, or whose contributor did not agree to sharing, are not imported. An item that is already here is never changed." xml:space="preserve"><value>Was ausgelassen wird: Namen, E-Mail-Adressen und Einwilligungstexte der Beitragenden, Hinweise von Besuchern, interne Notizen, wer einen Eintrag gegeben hat, Konten, Einstellungen und das Aktivitätsprotokoll. Abgelehnte oder zurückgezogene Einträge und solche, bei denen die Person der Weitergabe nicht zugestimmt hat, werden nicht importiert. Ein Eintrag, der schon hier ist, wird nie geändert.</value></data>
   <data name="What the export says" xml:space="preserve"><value>Was der Export sagt</value></data>
   <data name="ZIP file of an export" xml:space="preserve"><value>ZIP-Datei eines Exports</value></data>
-  <data name="{0, plural, one {Import the one item that is in order} other {Import the # items that are in order}}" xml:space="preserve"><value>{0, plural, one {Das eine Objekt importieren, das in Ordnung ist} other {Die # Objekte importieren, die in Ordnung sind}}</value></data>
+  <data name="{0, plural, one {Import the one item that is in order} other {Import the # items that are in order}}" xml:space="preserve"><value>{0, plural, one {Den einen Eintrag importieren, der in Ordnung ist} other {Die # Einträge importieren, die in Ordnung sind}}</value></data>
   <data name="This text can be at most {0, plural, one {# character} other {# characters}} long." xml:space="preserve"><value>Dieser Text darf höchstens {0, plural, one {# Zeichen} other {# Zeichen}} lang sein.</value></data>
   <data name="{0, plural, one {And # more thing found, which is not listed.} other {And # more things found, which are not listed.}}" xml:space="preserve"><value>{0, plural, one {Und # weiterer Fund, der nicht aufgelistet ist.} other {Und # weitere Funde, die nicht aufgelistet sind.}}</value></data>
-  <data name="An item with this title and date is already in this collection." xml:space="preserve"><value>Ein Objekt mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden.</value></data>
+  <data name="An item with this title and date is already in this collection." xml:space="preserve"><value>Ein Eintrag mit diesem Titel und Datum ist in dieser Sammlung schon vorhanden.</value></data>
   <data name="Photos that could not be added, because the files had changed: {0}" xml:space="preserve"><value>Fotos, die nicht hinzugefügt werden konnten, weil sich die Dateien geändert hatten: {0}</value></data>
-  <data name="&quot;stories&quot; in archive.json lists the stories: each has its parts in order, and a part is either a text or the number of an item under &quot;items&quot; with a caption." xml:space="preserve"><value>„stories“ in archive.json listet die Geschichten auf: Jede hat ihre Teile in der Reihenfolge, und ein Teil ist entweder ein Text oder die Nummer eines Objekts unter „items“ mit einer Bildunterschrift.</value></data>
+  <data name="&quot;stories&quot; in archive.json lists the stories: each has its parts in order, and a part is either a text or the number of an item under &quot;items&quot; with a caption." xml:space="preserve"><value>„stories“ in archive.json listet die Geschichten auf: Jede hat ihre Teile in der Reihenfolge, und ein Teil ist entweder ein Text oder die Nummer eines Eintrags unter „items“ mit einer Bildunterschrift.</value></data>
   <data name="A few words that open the story and describe it in a list." xml:space="preserve"><value>Ein paar Worte, die die Geschichte eröffnen und sie in einer Liste beschreiben.</value></data>
   <data name="A story can have at most {0, plural, one {# part} other {# parts}}." xml:space="preserve"><value>Eine Geschichte kann höchstens {0, plural, one {# Teil} other {# Teile}} haben.</value></data>
-  <data name="A story puts text and items in an order of your choice. Visitors read the published ones under Stories." xml:space="preserve"><value>Eine Geschichte bringt Texte und Objekte in eine Reihenfolge Ihrer Wahl. Besucher lesen die veröffentlichten unter „Geschichten“.</value></data>
-  <data name="Add an item" xml:space="preserve"><value>Objekt hinzufügen</value></data>
+  <data name="A story puts text and items in an order of your choice. Visitors read the published ones under Stories." xml:space="preserve"><value>Eine Geschichte bringt Texte und Einträge in eine Reihenfolge Ihrer Wahl. Besucher lesen die veröffentlichten unter „Geschichten“.</value></data>
+  <data name="Add an item" xml:space="preserve"><value>Eintrag hinzufügen</value></data>
   <data name="Add text" xml:space="preserve"><value>Text hinzufügen</value></data>
-  <data name="Added an item to the story" xml:space="preserve"><value>Hat der Geschichte ein Objekt hinzugefügt</value></data>
+  <data name="Added an item to the story" xml:space="preserve"><value>Hat der Geschichte einen Eintrag hinzugefügt</value></data>
   <data name="Caption (optional)" xml:space="preserve"><value>Bildunterschrift (optional)</value></data>
   <data name="Changed the order of the parts of the story" xml:space="preserve"><value>Hat die Reihenfolge der Teile der Geschichte geändert</value></data>
   <data name="Changed the order of the stories" xml:space="preserve"><value>Hat die Reihenfolge der Geschichten geändert</value></data>
@@ -1098,22 +1101,22 @@
   <data name="Deleted the story after its time in the bin" xml:space="preserve"><value>Hat die Geschichte nach ihrer Zeit im Papierkorb gelöscht</value></data>
   <data name="Deleted the story for good" xml:space="preserve"><value>Hat die Geschichte endgültig gelöscht</value></data>
   <data name="Edit story" xml:space="preserve"><value>Geschichte bearbeiten</value></data>
-  <data name="Item number {0}" xml:space="preserve"><value>Objekt Nummer {0}</value></data>
-  <data name="Item {0} of {1}" xml:space="preserve"><value>Objekt {0} von {1}</value></data>
+  <data name="Item number {0}" xml:space="preserve"><value>Eintrag Nummer {0}</value></data>
+  <data name="Item {0} of {1}" xml:space="preserve"><value>Eintrag {0} von {1}</value></data>
   <data name="Moved the story to the bin" xml:space="preserve"><value>Hat die Geschichte in den Papierkorb gelegt</value></data>
   <data name="New story" xml:space="preserve"><value>Neue Geschichte</value></data>
-  <data name="Number or address of the item" xml:space="preserve"><value>Nummer oder Adresse des Objekts</value></data>
+  <data name="Number or address of the item" xml:space="preserve"><value>Nummer oder Adresse des Eintrags</value></data>
   <data name="Parts of the story" xml:space="preserve"><value>Teile der Geschichte</value></data>
-  <data name="Please enter the number of an item, or the address of its page." xml:space="preserve"><value>Bitte geben Sie die Nummer eines Objekts oder die Adresse seiner Seite ein.</value></data>
+  <data name="Please enter the number of an item, or the address of its page." xml:space="preserve"><value>Bitte geben Sie die Nummer eines Eintrags oder die Adresse seiner Seite ein.</value></data>
   <data name="Please write some text." xml:space="preserve"><value>Bitte schreiben Sie etwas Text.</value></data>
-  <data name="Preview. This is what visitors will see, without the items they may not see." xml:space="preserve"><value>Vorschau. So sehen Besucher die Geschichte, ohne die Objekte, die sie nicht sehen dürfen.</value></data>
+  <data name="Preview. This is what visitors will see, without the items they may not see." xml:space="preserve"><value>Vorschau. So sehen Besucher die Geschichte, ohne die Einträge, die sie nicht sehen dürfen.</value></data>
   <data name="Preview. This story is a draft: visitors cannot see it." xml:space="preserve"><value>Vorschau. Diese Geschichte ist ein Entwurf: Besucher können sie nicht sehen.</value></data>
   <data name="Preview. Visitors see no part of this story, so they cannot find it." xml:space="preserve"><value>Vorschau. Besucher sehen keinen Teil dieser Geschichte und können sie deshalb nicht finden.</value></data>
   <data name="Published the story" xml:space="preserve"><value>Hat die Geschichte veröffentlicht</value></data>
-  <data name="Remove this item from the story? The item itself stays in the archive." xml:space="preserve"><value>Dieses Objekt aus der Geschichte entfernen? Das Objekt selbst bleibt im Archiv.</value></data>
+  <data name="Remove this item from the story? The item itself stays in the archive." xml:space="preserve"><value>Diesen Eintrag aus der Geschichte entfernen? Der Eintrag selbst bleibt im Archiv.</value></data>
   <data name="Remove this text from the story? It cannot be brought back." xml:space="preserve"><value>Diesen Text aus der Geschichte entfernen? Er lässt sich nicht zurückholen.</value></data>
   <data name="Remove: {0}" xml:space="preserve"><value>Entfernen: {0}</value></data>
-  <data name="Removed an item from the story" xml:space="preserve"><value>Hat ein Objekt aus der Geschichte entfernt</value></data>
+  <data name="Removed an item from the story" xml:space="preserve"><value>Hat einen Eintrag aus der Geschichte entfernt</value></data>
   <data name="Save caption" xml:space="preserve"><value>Bildunterschrift speichern</value></data>
   <data name="Save text" xml:space="preserve"><value>Text speichern</value></data>
   <data name="Someone else changed this story while you were working on it" xml:space="preserve"><value>Jemand anderes hat diese Geschichte geändert, während Sie daran gearbeitet haben</value></data>
@@ -1122,28 +1125,28 @@
   <data name="Text {0} of {1}" xml:space="preserve"><value>Text {0} von {1}</value></data>
   <data name="The caption can be at most {0} characters long." xml:space="preserve"><value>Die Bildunterschrift kann höchstens {0} Zeichen lang sein.</value></data>
   <data name="The export holds {0, plural, one {# story} other {# stories}}. Stories are not imported." xml:space="preserve"><value>Der Export enthält {0, plural, one {# Geschichte} other {# Geschichten}}. Geschichten werden nicht importiert.</value></data>
-  <data name="The item is added. Visitors will not see it until it is public." xml:space="preserve"><value>Das Objekt ist hinzugefügt. Besucher sehen es erst, wenn es öffentlich ist.</value></data>
-  <data name="The number of the item, or the address of its page, for example /items/12." xml:space="preserve"><value>Die Nummer des Objekts oder die Adresse seiner Seite, zum Beispiel /items/12.</value></data>
+  <data name="The item is added. Visitors will not see it until it is public." xml:space="preserve"><value>Der Eintrag ist hinzugefügt. Besucher sehen ihn erst, wenn er öffentlich ist.</value></data>
+  <data name="The number of the item, or the address of its page, for example /items/12." xml:space="preserve"><value>Die Nummer des Eintrags oder die Adresse seiner Seite, zum Beispiel /items/12.</value></data>
   <data name="The story is a draft again." xml:space="preserve"><value>Die Geschichte ist wieder ein Entwurf.</value></data>
   <data name="The story is published." xml:space="preserve"><value>Die Geschichte ist veröffentlicht.</value></data>
   <data name="The summary can be at most {1} characters long." xml:space="preserve"><value>Die Zusammenfassung kann höchstens {1} Zeichen lang sein.</value></data>
   <data name="The text can be at most {0} characters long." xml:space="preserve"><value>Der Text kann höchstens {0} Zeichen lang sein.</value></data>
   <data name="There are no stories yet." xml:space="preserve"><value>Es gibt noch keine Geschichten.</value></data>
-  <data name="There is no item with this number." xml:space="preserve"><value>Es gibt kein Objekt mit dieser Nummer.</value></data>
-  <data name="This item is in the bin. Take it out of the bin first." xml:space="preserve"><value>Dieses Objekt ist im Papierkorb. Holen Sie es zuerst aus dem Papierkorb.</value></data>
-  <data name="This item no longer exists." xml:space="preserve"><value>Dieses Objekt gibt es nicht mehr.</value></data>
-  <data name="This item was turned down or withdrawn, and cannot be part of a story." xml:space="preserve"><value>Dieses Objekt wurde abgelehnt oder zurückgezogen und kann nicht Teil einer Geschichte sein.</value></data>
-  <data name="This story has no parts yet. Add text or an item below." xml:space="preserve"><value>Diese Geschichte hat noch keine Teile. Fügen Sie unten Text oder ein Objekt hinzu.</value></data>
+  <data name="There is no item with this number." xml:space="preserve"><value>Es gibt keinen Eintrag mit dieser Nummer.</value></data>
+  <data name="This item is in the bin. Take it out of the bin first." xml:space="preserve"><value>Dieser Eintrag ist im Papierkorb. Holen Sie ihn zuerst aus dem Papierkorb.</value></data>
+  <data name="This item no longer exists." xml:space="preserve"><value>Diesen Eintrag gibt es nicht mehr.</value></data>
+  <data name="This item was turned down or withdrawn, and cannot be part of a story." xml:space="preserve"><value>Dieser Eintrag wurde abgelehnt oder zurückgezogen und kann nicht Teil einer Geschichte sein.</value></data>
+  <data name="This story has no parts yet. Add text or an item below." xml:space="preserve"><value>Diese Geschichte hat noch keine Teile. Fügen Sie unten Text oder einen Eintrag hinzu.</value></data>
   <data name="Title of the new story" xml:space="preserve"><value>Titel der neuen Geschichte</value></data>
   <data name="Took the story out of the bin" xml:space="preserve"><value>Hat die Geschichte aus dem Papierkorb geholt</value></data>
   <data name="Unpublished the story" xml:space="preserve"><value>Hat die Veröffentlichung der Geschichte zurückgenommen</value></data>
-  <data name="A published story is public as soon as it has a text, or an item that visitors may see." xml:space="preserve"><value>Eine veröffentlichte Geschichte ist öffentlich, sobald sie einen Text oder ein Objekt hat, das Besucher sehen dürfen.</value></data>
-  <data name="Visitors do not see this item until {0}." xml:space="preserve"><value>Besucher sehen dieses Objekt erst ab {0}.</value></data>
-  <data name="Visitors do not see this item: it is in the bin." xml:space="preserve"><value>Besucher sehen dieses Objekt nicht: Es ist im Papierkorb.</value></data>
-  <data name="Visitors do not see this item: it is not published." xml:space="preserve"><value>Besucher sehen dieses Objekt nicht: Es ist nicht veröffentlicht.</value></data>
-  <data name="Visitors do not see this item: it was turned down or withdrawn." xml:space="preserve"><value>Besucher sehen dieses Objekt nicht: Es wurde abgelehnt oder zurückgezogen.</value></data>
-  <data name="Visitors see this item without its photos." xml:space="preserve"><value>Besucher sehen dieses Objekt ohne seine Fotos.</value></data>
-  <data name="{0, plural, one {# item not shown to visitors} other {# items not shown to visitors}}" xml:space="preserve"><value>{0, plural, one {# Objekt, das Besuchern nicht gezeigt wird} other {# Objekte, die Besuchern nicht gezeigt werden}}</value></data>
+  <data name="A published story is public as soon as it has a text, or an item that visitors may see." xml:space="preserve"><value>Eine veröffentlichte Geschichte ist öffentlich, sobald sie einen Text oder einen Eintrag hat, den Besucher sehen dürfen.</value></data>
+  <data name="Visitors do not see this item until {0}." xml:space="preserve"><value>Besucher sehen diesen Eintrag erst ab {0}.</value></data>
+  <data name="Visitors do not see this item: it is in the bin." xml:space="preserve"><value>Besucher sehen diesen Eintrag nicht: Er ist im Papierkorb.</value></data>
+  <data name="Visitors do not see this item: it is not published." xml:space="preserve"><value>Besucher sehen diesen Eintrag nicht: Er ist nicht veröffentlicht.</value></data>
+  <data name="Visitors do not see this item: it was turned down or withdrawn." xml:space="preserve"><value>Besucher sehen diesen Eintrag nicht: Er wurde abgelehnt oder zurückgezogen.</value></data>
+  <data name="Visitors see this item without its photos." xml:space="preserve"><value>Besucher sehen diesen Eintrag ohne seine Fotos.</value></data>
+  <data name="{0, plural, one {# item not shown to visitors} other {# items not shown to visitors}}" xml:space="preserve"><value>{0, plural, one {# Eintrag, der Besuchern nicht gezeigt wird} other {# Einträge, die Besuchern nicht gezeigt werden}}</value></data>
   <data name="{0, plural, one {# part} other {# parts}}" xml:space="preserve"><value>{0, plural, one {# Teil} other {# Teile}}</value></data>
   <data name="No stories yet." xml:space="preserve"><value>Noch keine Geschichten.</value></data>
   <data name="All stories" xml:space="preserve"><value>Alle Geschichten</value></data>
@@ -1152,14 +1155,14 @@
   <data name="The story is restored and public again." xml:space="preserve"><value>Die Geschichte ist wiederhergestellt und wieder öffentlich.</value></data>
   <data name="The story is restored." xml:space="preserve"><value>Die Geschichte ist wiederhergestellt.</value></data>
   <data name="The story is deleted for good." xml:space="preserve"><value>Die Geschichte ist endgültig gelöscht.</value></data>
-  <data name="Delete this story for good, with all its parts? This cannot be undone. The items in it stay in the archive." xml:space="preserve"><value>Diese Geschichte mit allen ihren Teilen endgültig löschen? Das lässt sich nicht rückgängig machen. Die Objekte darin bleiben im Archiv.</value></data>
+  <data name="Delete this story for good, with all its parts? This cannot be undone. The items in it stay in the archive." xml:space="preserve"><value>Diese Geschichte mit allen ihren Teilen endgültig löschen? Das lässt sich nicht rückgängig machen. Die Einträge darin bleiben im Archiv.</value></data>
   <data name="{0, plural, one {Used in # story} other {Used in # stories}}" xml:space="preserve"><value>{0, plural, one {Kommt in # Geschichte vor} other {Kommt in # Geschichten vor}}</value></data>
   <data name="Showing the first {0}." xml:space="preserve"><value>Die ersten {0} werden gezeigt.</value></data>
-  <data name="Visitors see this item in a story only while it is public. If you unpublish it or move it to the bin, it leaves the published stories, and a story with nothing left to show disappears for visitors." xml:space="preserve"><value>Besucher sehen dieses Objekt in einer Geschichte nur, solange es öffentlich ist. Wenn Sie die Veröffentlichung zurücknehmen oder es in den Papierkorb legen, verschwindet es aus den veröffentlichten Geschichten, und eine Geschichte, in der nichts mehr zu zeigen ist, verschwindet für Besucher ganz.</value></data>
-  <data name="This item is not public, so visitors do not see it in these stories yet." xml:space="preserve"><value>Dieses Objekt ist nicht öffentlich, deshalb sehen Besucher es in diesen Geschichten noch nicht.</value></data>
-  <data name="&quot;people&quot; in archive.json lists the people with their names, other names, dates as written and biography. Each item lists the people it names by the number of the person. A copy of what is public holds only the people that visitors may see, and a copy without personal data holds no person who is only for curators. Where a person may be living, their dates and their other names that visitors do not see are left out." xml:space="preserve"><value>"people" in archive.json listet die Personen mit ihren Namen, weiteren Namen, Daten wie geschrieben und ihrer Biografie. Jedes Objekt nennt die Personen, die es betrifft, mit der Nummer der Person. Eine Kopie des Öffentlichen enthält nur die Personen, die Besucher sehen dürfen, und eine Kopie ohne persönliche Daten enthält keine Person, die nur für Kuratoren sichtbar ist. Wo eine Person noch leben könnte, fehlen ihre Daten und ihre weiteren Namen, die Besucher nicht sehen.</value></data>
+  <data name="Visitors see this item in a story only while it is public. If you unpublish it or move it to the bin, it leaves the published stories, and a story with nothing left to show disappears for visitors." xml:space="preserve"><value>Besucher sehen diesen Eintrag in einer Geschichte nur, solange er öffentlich ist. Wenn Sie die Veröffentlichung zurücknehmen oder ihn in den Papierkorb legen, verschwindet er aus den veröffentlichten Geschichten, und eine Geschichte, in der nichts mehr zu zeigen ist, verschwindet für Besucher ganz.</value></data>
+  <data name="This item is not public, so visitors do not see it in these stories yet." xml:space="preserve"><value>Dieser Eintrag ist nicht öffentlich, deshalb sehen Besucher ihn in diesen Geschichten noch nicht.</value></data>
+  <data name="&quot;people&quot; in archive.json lists the people with their names, other names, dates as written and biography. Each item lists the people it names by the number of the person. A copy of what is public holds only the people that visitors may see, and a copy without personal data holds no person who is only for curators. Where a person may be living, their dates and their other names that visitors do not see are left out." xml:space="preserve"><value>"people" in archive.json listet die Personen mit ihren Namen, weiteren Namen, Daten wie geschrieben und ihrer Biografie. Jeder Eintrag nennt die Personen, die er betrifft, mit der Nummer der Person. Eine Kopie des Öffentlichen enthält nur die Personen, die Besucher sehen dürfen, und eine Kopie ohne persönliche Daten enthält keine Person, die nur für Kuratoren sichtbar ist. Wo eine Person noch leben könnte, fehlen ihre Daten und ihre weiteren Namen, die Besucher nicht sehen.</value></data>
   <data name="A person can have at most {0, plural, one {# other name} other {# other names}}." xml:space="preserve"><value>Eine Person kann höchstens {0, plural, one {# weiteren Namen} other {# weitere Namen}} haben.</value></data>
-  <data name="A person is only public while at least one item they are linked to is public, too." xml:space="preserve"><value>Eine Person ist nur öffentlich, solange mindestens ein Objekt, mit dem sie verknüpft ist, ebenfalls öffentlich ist.</value></data>
+  <data name="A person is only public while at least one item they are linked to is public, too." xml:space="preserve"><value>Eine Person ist nur öffentlich, solange mindestens ein Eintrag, mit dem sie verknüpft ist, ebenfalls öffentlich ist.</value></data>
   <data name="A person since deleted" xml:space="preserve"><value>Eine inzwischen gelöschte Person</value></data>
   <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Add a person" xml:space="preserve"><value>Person hinzufügen</value></data>
@@ -1169,7 +1172,7 @@
   <data name="Add “{0}” as a new person?" xml:space="preserve"><value>„{0}“ als neue Person hinzufügen?</value></data>
   <data name="Added another name to the person" xml:space="preserve"><value>Der Person einen weiteren Namen hinzugefügt</value></data>
   <data name="Also known as" xml:space="preserve"><value>Auch bekannt als</value></data>
-  <data name="An item can have at most {0, plural, one {# person} other {# people}}." xml:space="preserve"><value>Ein Objekt kann höchstens {0, plural, one {# Person} other {# Personen}} haben.</value></data>
+  <data name="An item can have at most {0, plural, one {# person} other {# people}}." xml:space="preserve"><value>Ein Eintrag kann höchstens {0, plural, one {# Person} other {# Personen}} haben.</value></data>
   <data name="Biography" xml:space="preserve"><value>Biografie</value></data>
   <data name="Birth name" xml:space="preserve"><value>Geburtsname</value></data>
   <data name="Born" xml:space="preserve"><value>Geboren</value></data>
@@ -1180,12 +1183,11 @@
   <data name="Deleted the person after their time in the bin" xml:space="preserve"><value>Die Person nach der Zeit im Papierkorb gelöscht</value></data>
   <data name="Deleted the person for good" xml:space="preserve"><value>Die Person endgültig gelöscht</value></data>
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
-  <data name="Edit person" xml:space="preserve"><value>Person bearbeiten</value></data>
   <data name="Has died: visitors may see them" xml:space="preserve"><value>Verstorben: Besucher dürfen sie sehen</value></data>
   <data name="In another script" xml:space="preserve"><value>In einer anderen Schrift</value></data>
   <data name="In the name, another name or the note for curators of these people. Correct or remove the text on the person." xml:space="preserve"><value>Im Namen, in einem weiteren Namen oder in der Notiz für Kuratoren dieser Personen. Korrigieren oder entfernen Sie den Text bei der Person.</value></data>
   <data name="Language (optional)" xml:space="preserve"><value>Sprache (optional)</value></data>
-  <data name="Linked the person to an item" xml:space="preserve"><value>Die Person mit einem Objekt verknüpft</value></data>
+  <data name="Linked the person to an item" xml:space="preserve"><value>Die Person mit einem Eintrag verknüpft</value></data>
   <data name="Made people from tags" xml:space="preserve"><value>Personen aus Schlagwörtern angelegt</value></data>
   <data name="Created people while importing" xml:space="preserve"><value>Personen beim Import angelegt</value></data>
   <data name="Born: {0}" xml:space="preserve"><value>Geboren: {0}</value></data>
@@ -1194,7 +1196,7 @@
   <data name="May be living, and may be shown" xml:space="preserve"><value>Könnte noch leben und darf gezeigt werden</value></data>
   <data name="Merged two people" xml:space="preserve"><value>Zwei Personen zusammengeführt</value></data>
   <data name="More than one person has this name. Which one is meant?" xml:space="preserve"><value>Mehrere Personen haben diesen Namen. Welche ist gemeint?</value></data>
-  <data name="Moved items from one person to another" xml:space="preserve"><value>Objekte von einer Person zu einer anderen verschoben</value></data>
+  <data name="Moved items from one person to another" xml:space="preserve"><value>Einträge von einer Person zu einer anderen verschoben</value></data>
   <data name="Moved the person to the bin" xml:space="preserve"><value>Die Person in den Papierkorb gelegt</value></data>
   <data name="Name of the new person" xml:space="preserve"><value>Name der neuen Person</value></data>
   <data name="Name of the person" xml:space="preserve"><value>Name der Person</value></data>
@@ -1204,7 +1206,7 @@
   <data name="No dates" xml:space="preserve"><value>Keine Daten</value></data>
   <data name="No dates: for a person who may be living, dates are never shown" xml:space="preserve"><value>Keine Daten: Bei einer Person, die noch leben könnte, werden Daten nie gezeigt</value></data>
   <data name="No other names yet." xml:space="preserve"><value>Noch keine weiteren Namen.</value></data>
-  <data name="No people are linked to this item." xml:space="preserve"><value>Mit diesem Objekt sind keine Personen verknüpft.</value></data>
+  <data name="No people are linked to this item." xml:space="preserve"><value>Mit diesem Eintrag sind keine Personen verknüpft.</value></data>
   <data name="No person matches." xml:space="preserve"><value>Keine Person passt.</value></data>
   <data name="None of them: add a new person" xml:space="preserve"><value>Keine von ihnen: neue Person hinzufügen</value></data>
   <data name="Note for curators" xml:space="preserve"><value>Notiz für Kuratoren</value></data>
@@ -1216,7 +1218,7 @@
   <data name="Other names" xml:space="preserve"><value>Weitere Namen</value></data>
   <data name="Other spelling" xml:space="preserve"><value>Andere Schreibweise</value></data>
   <data name="People who appear in the archive. A new person is seen by curators only. You choose for each person whether visitors may see their name." xml:space="preserve"><value>Personen, die im Archiv vorkommen. Eine neue Person sehen nur Kuratoren. Sie entscheiden für jede Person, ob Besucher ihren Namen sehen dürfen.</value></data>
-  <data name="Preview. None of this person's items is public yet, so visitors cannot find them." xml:space="preserve"><value>Vorschau. Noch kein Objekt dieser Person ist öffentlich, deshalb können Besucher sie nicht finden.</value></data>
+  <data name="Preview. None of this person's items is public yet, so visitors cannot find them." xml:space="preserve"><value>Vorschau. Noch kein Eintrag dieser Person ist öffentlich, deshalb können Besucher sie nicht finden.</value></data>
   <data name="Preview. Only curators see this person: visitors cannot see this page." xml:space="preserve"><value>Vorschau. Nur Kuratoren sehen diese Person: Besucher können diese Seite nicht sehen.</value></data>
   <data name="Remove this name?" xml:space="preserve"><value>Diesen Namen entfernen?</value></data>
   <data name="Removed another name from the person" xml:space="preserve"><value>Einen weiteren Namen der Person entfernt</value></data>
@@ -1235,22 +1237,22 @@
   <data name="The text can be at most {1} characters long." xml:space="preserve"><value>Der Text darf höchstens {1} Zeichen lang sein.</value></data>
   <data name="There are no people yet." xml:space="preserve"><value>Es gibt noch keine Personen.</value></data>
   <data name="This is not a language code. Examples: de, en, ar, zh-Hans." xml:space="preserve"><value>Das ist kein Sprachcode. Beispiele: de, en, ar, zh-Hans.</value></data>
-  <data name="This person is not linked to any item. Link people on the edit page of an item." xml:space="preserve"><value>Diese Person ist mit keinem Objekt verknüpft. Verknüpfen Sie Personen auf der Bearbeitungsseite eines Objekts.</value></data>
-  <data name="Took the person off an item" xml:space="preserve"><value>Die Person von einem Objekt entfernt</value></data>
+  <data name="This person is not linked to any item. Link people on the edit page of an item." xml:space="preserve"><value>Diese Person ist mit keinem Eintrag verknüpft. Verknüpfen Sie Personen auf der Bearbeitungsseite eines Eintrags.</value></data>
+  <data name="Took the person off an item" xml:space="preserve"><value>Die Person von einem Eintrag entfernt</value></data>
   <data name="Took the person out of the bin" xml:space="preserve"><value>Die Person aus dem Papierkorb geholt</value></data>
   <data name="Unlink" xml:space="preserve"><value>Verknüpfung lösen</value></data>
-  <data name="Visitors see no item of this person." xml:space="preserve"><value>Besucher sehen kein Objekt dieser Person.</value></data>
+  <data name="Visitors see no item of this person." xml:space="preserve"><value>Besucher sehen keinen Eintrag dieser Person.</value></data>
   <data name="Visitors see this name" xml:space="preserve"><value>Besucher sehen diesen Namen</value></data>
-  <data name="Visitors will see this person on the pages of the items below that visitors may see. They will see:" xml:space="preserve"><value>Besucher sehen diese Person auf den Seiten der folgenden Objekte, die sie sehen dürfen. Sie sehen:</value></data>
+  <data name="Visitors will see this person on the pages of the items below that visitors may see. They will see:" xml:space="preserve"><value>Besucher sehen diese Person auf den Seiten der folgenden Einträge, die sie sehen dürfen. Sie sehen:</value></data>
   <data name="What kind of name" xml:space="preserve"><value>Welche Art von Name</value></data>
   <data name="Who may see them" xml:space="preserve"><value>Wer sie sehen darf</value></data>
   <data name="Who may see this person" xml:space="preserve"><value>Wer diese Person sehen darf</value></data>
   <data name="Write dates as precisely as they are known, for example: 1953, 12.03.1953, circa 1950. Visitors see them only for a person marked as having died." xml:space="preserve"><value>Schreiben Sie Daten so genau, wie sie bekannt sind, zum Beispiel: 1953, 12.03.1953, um 1950. Besucher sehen sie nur bei einer Person, die als verstorben markiert ist.</value></data>
   <data name="Yes, add the person" xml:space="preserve"><value>Ja, Person hinzufügen</value></data>
   <data name="Yes, show this person" xml:space="preserve"><value>Ja, diese Person zeigen</value></data>
-  <data name="{0, plural, =0 {No items yet} one {# item that visitors may see} other {# items that visitors may see}}" xml:space="preserve"><value>{0, plural, =0 {Noch keine Objekte} one {# Objekt, das Besucher sehen dürfen} other {# Objekte, die Besucher sehen dürfen}}</value></data>
+  <data name="{0, plural, =0 {No items yet} one {# item that visitors may see} other {# items that visitors may see}}" xml:space="preserve"><value>{0, plural, =0 {Noch keine Einträge} one {# Eintrag, den Besucher sehen dürfen} other {# Einträge, die Besucher sehen dürfen}}</value></data>
   <data name="{0, plural, =0 {No other names} one {# other name that is marked for visitors} other {# other names that are marked for visitors}}" xml:space="preserve"><value>{0, plural, =0 {Keine weiteren Namen} one {# weiterer Name, der für Besucher markiert ist} other {# weitere Namen, die für Besucher markiert sind}}</value></data>
-  <data name="{0, plural, one {# item visitors may see} other {# items visitors may see}}" xml:space="preserve"><value>{0, plural, one {# Objekt, das Besucher sehen dürfen} other {# Objekte, die Besucher sehen dürfen}}</value></data>
+  <data name="{0, plural, one {# item visitors may see} other {# items visitors may see}}" xml:space="preserve"><value>{0, plural, one {# Eintrag, den Besucher sehen dürfen} other {# Einträge, die Besucher sehen dürfen}}</value></data>
   <data name="{0, plural, one {# person was created, who only curators see.} other {# people were created, who only curators see.}}" xml:space="preserve"><value>{0, plural, one {# Person wurde angelegt, die nur Kuratoren sehen.} other {# Personen wurden angelegt, die nur Kuratoren sehen.}}</value></data>
   <data name="{0, plural, one {# person would be created, who only curators see.} other {# people would be created, who only curators see.}}" xml:space="preserve"><value>{0, plural, one {# Person würde angelegt, die nur Kuratoren sieht.} other {# Personen würden angelegt, die nur Kuratoren sehen.}}</value></data>
   <data name="Find" xml:space="preserve"><value>Suchen</value></data>
@@ -1260,28 +1262,27 @@
   <data name="Nobody is waiting for a review." xml:space="preserve"><value>Niemand wartet auf eine Prüfung.</value></data>
   <data name="Number {0}" xml:space="preserve"><value>Nummer {0}</value></data>
   <data name="People from former tags" xml:space="preserve"><value>Personen aus früheren Schlagwörtern</value></data>
-  <data name="Say who this person is also known as: the name of the other person, or their number. The other person keeps their data and gets this person&#x27;s items and names." xml:space="preserve"><value>Sagen Sie, wer diese Person auch ist: der Name der anderen Person oder ihre Nummer. Die andere Person behält ihre Angaben und bekommt die Objekte und Namen dieser Person.</value></data>
+  <data name="Say who this person is also known as: the name of the other person, or their number. The other person keeps their data and gets this person&#x27;s items and names." xml:space="preserve"><value>Sagen Sie, wer diese Person auch ist: der Name der anderen Person oder ihre Nummer. Die andere Person behält ihre Angaben und bekommt die Einträge und Namen dieser Person.</value></data>
   <data name="Several people match. Which one is meant?" xml:space="preserve"><value>Mehrere Personen passen. Welche ist gemeint?</value></data>
   <data name="Show all people" xml:space="preserve"><value>Alle Personen zeigen</value></data>
   <data name="The added names are not shown to visitors until you choose so." xml:space="preserve"><value>Die hinzugefügten Namen werden Besuchern erst gezeigt, wenn Sie das wählen.</value></data>
   <data name="The choice of who may see the other person becomes stricter: visitors will see less than before." xml:space="preserve"><value>Die Wahl, wer die andere Person sehen darf, wird strenger: Besucher sehen weniger als vorher.</value></data>
   <data name="The other person" xml:space="preserve"><value>Die andere Person</value></data>
-  <data name="The other person is in the bin. The result stays in the bin, with all the items." xml:space="preserve"><value>Die andere Person liegt im Papierkorb. Das Ergebnis bleibt im Papierkorb, mit allen Objekten.</value></data>
-  <data name="The other person is only seen by curators. The items of this person are no longer shown with a person to visitors." xml:space="preserve"><value>Die andere Person sehen nur Kuratoren. Die Objekte dieser Person werden Besuchern nicht mehr mit einer Person gezeigt.</value></data>
-  <data name="The other person keeps their own biography and note. Copy what you want to keep by hand after the merge." xml:space="preserve"><value>Die andere Person behält ihre eigene Biografie und Notiz. Kopieren Sie nach dem Zusammenführen von Hand, was Sie behalten möchten.</value></data>
+  <data name="The other person is in the bin. The result stays in the bin, with all the items." xml:space="preserve"><value>Die andere Person liegt im Papierkorb. Das Ergebnis bleibt im Papierkorb, mit allen Einträgen.</value></data>
+  <data name="The other person is only seen by curators. The items of this person are no longer shown with a person to visitors." xml:space="preserve"><value>Die andere Person sehen nur Kuratoren. Die Einträge dieser Person werden Besuchern nicht mehr mit einer Person gezeigt.</value></data>
   <data name="The two people are merged." xml:space="preserve"><value>Die beiden Personen sind zusammengeführt.</value></data>
   <data name="These people were tags before. Nobody has chosen yet who may see them. Tick people and choose, or open a person to decide on their own." xml:space="preserve"><value>Diese Personen waren früher Schlagwörter. Noch hat niemand gewählt, wer sie sehen darf. Haken Sie Personen an und wählen Sie, oder öffnen Sie eine Person und entscheiden Sie einzeln.</value></data>
   <data name="This is the same person as ..." xml:space="preserve"><value>Das ist dieselbe Person wie ...</value></data>
   <data name="This person" xml:space="preserve"><value>Diese Person</value></data>
-  <data name="This person goes to the bin and keeps its items there. Nothing is deleted at once." xml:space="preserve"><value>Diese Person kommt in den Papierkorb und behält ihre Objekte dort. Nichts wird sofort gelöscht.</value></data>
+  <data name="This person goes to the bin and keeps its items there. Nothing is deleted at once." xml:space="preserve"><value>Diese Person kommt in den Papierkorb und behält ihre Einträge dort. Nichts wird sofort gelöscht.</value></data>
   <data name="Tick the people first." xml:space="preserve"><value>Haken Sie zuerst die Personen an.</value></data>
   <data name="Tick {0}" xml:space="preserve"><value>{0} anhaken</value></data>
   <data name="Visitors will no longer see the other person: this person is only seen by curators, and the stricter choice is kept." xml:space="preserve"><value>Besucher sehen die andere Person nicht mehr: Diese Person sehen nur Kuratoren, und die strengere Wahl bleibt.</value></data>
-  <data name="Visitors will see their names, dates and biographies on the pages of the items that visitors may see." xml:space="preserve"><value>Besucher sehen ihre Namen, Daten und Biografien auf den Seiten der Objekte, die Besucher sehen dürfen.</value></data>
+  <data name="Visitors will see their names, dates and biographies on the pages of the items that visitors may see." xml:space="preserve"><value>Besucher sehen ihre Namen, Daten und Biografien auf den Seiten der Einträge, die Besucher sehen dürfen.</value></data>
   <data name="What will happen" xml:space="preserve"><value>Was geschehen wird</value></data>
   <data name="Yes, merge them" xml:space="preserve"><value>Ja, zusammenführen</value></data>
   <data name="Yes, show them" xml:space="preserve"><value>Ja, zeigen</value></data>
-  <data name="{0, plural, =0 {No item moves.} one {# item is linked to the other person.} other {# items are linked to the other person.}}" xml:space="preserve"><value>{0, plural, =0 {Kein Objekt wechselt.} one {# Objekt wird mit der anderen Person verknüpft.} other {# Objekte werden mit der anderen Person verknüpft.}}</value></data>
+  <data name="{0, plural, =0 {No item moves.} one {# item is linked to the other person.} other {# items are linked to the other person.}}" xml:space="preserve"><value>{0, plural, =0 {Kein Eintrag wechselt.} one {# Eintrag wird mit der anderen Person verknüpft.} other {# Einträge werden mit der anderen Person verknüpft.}}</value></data>
   <data name="{0, plural, =0 {No name is added.} one {# name is added as another name of the other person.} other {# names are added as other names of the other person.}}" xml:space="preserve"><value>{0, plural, =0 {Kein Name wird hinzugefügt.} one {# Name wird als weiterer Name der anderen Person hinzugefügt.} other {# Namen werden als weitere Namen der anderen Person hinzugefügt.}}</value></data>
   <data name="{0, plural, one {# kept hidden} other {# kept hidden}}" xml:space="preserve"><value>{0, plural, one {# nur für Kuratoren belassen} other {# nur für Kuratoren belassen}}</value></data>
   <data name="{0, plural, one {# person is reviewed.} other {# people are reviewed.}}" xml:space="preserve"><value>{0, plural, one {# Person ist geprüft.} other {# Personen sind geprüft.}}</value></data>
@@ -1330,4 +1331,49 @@
   <data name="The disk refused the last zoom picture. The archive tries again in a minute." xml:space="preserve"><value>Der Datenträger hat das letzte Zoom-Bild abgelehnt. Das Archiv versucht es in einer Minute erneut.</value></data>
   <data name="{0, plural, one {For one photo, no zoom pictures could be made.} other {For # photos, no zoom pictures could be made.}} The photos themselves are not affected." xml:space="preserve"><value>{0, plural, one {Für ein Foto konnten keine Zoom-Bilder erstellt werden.} other {Für # Fotos konnten keine Zoom-Bilder erstellt werden.}} Die Fotos selbst sind davon nicht betroffen.</value></data>
   <data name="Try the failed ones again" xml:space="preserve"><value>Fehlgeschlagene noch einmal versuchen</value></data>
+  <data name="Decide whether visitors can tell you what they know about an item" xml:space="preserve"><value>Entscheiden Sie, ob Besucher Ihnen schreiben können, was sie über einen Eintrag wissen</value></data>
+  <data name="Go to the decision" xml:space="preserve"><value>Zur Entscheidung</value></data>
+  <data name="Hide from visitors" xml:space="preserve"><value>Vor Besuchern verbergen</value></data>
+  <data name="If you keep {0} visible, visitors will also see {0} on the items of {1}." xml:space="preserve"><value>Wenn Sie {0} sichtbar lassen, sehen Besucher {0} auch bei den Einträgen von {1}.</value></data>
+  <data name="Keep visible" xml:space="preserve"><value>Sichtbar lassen</value></data>
+  <data name="Move" xml:space="preserve"><value>Verschieben</value></data>
+  <data name="Move to position" xml:space="preserve"><value>An Stelle verschieben</value></data>
+  <data name="Move to position: {0}" xml:space="preserve"><value>An Stelle verschieben: {0}</value></data>
+  <data name="Next waiting contribution:" xml:space="preserve"><value>Nächster wartender Beitrag:</value></data>
+  <data name="No person has exactly this name. Is it one of these?" xml:space="preserve"><value>Keine Person heißt genau so. Ist es eine von diesen?</value></data>
+  <data name="Skip to the list" xml:space="preserve"><value>Zur Liste springen</value></data>
+  <data name="The authenticator app is turned off for this account. The person sets it up again the next time they sign in." xml:space="preserve"><value>Die Authenticator-App ist für dieses Konto ausgeschaltet. Die Person richtet sie bei der nächsten Anmeldung neu ein.</value></data>
+  <data name="This archive requires an authenticator app." xml:space="preserve"><value>Dieses Archiv verlangt eine Authenticator-App.</value></data>
+  <data name="This archive requires an authenticator app. This person will set it up the next time they sign in." xml:space="preserve"><value>Dieses Archiv verlangt eine Authenticator-App. Diese Person richtet sie bei der nächsten Anmeldung ein.</value></data>
+  <data name="This date could not be understood. Please include a year, for example 1953 or 1950s. If you don't know the year, leave this empty and write what you know in the description." xml:space="preserve"><value>Diese Datierung wurde nicht verstanden. Bitte geben Sie ein Jahr an, zum Beispiel 1953 oder 1950er. Wenn Sie das Jahr nicht wissen, lassen Sie das Feld leer und schreiben Sie, was Sie wissen, in die Beschreibung.</value></data>
+  <data name="This photo cannot be shown. The file may be damaged. Please remove it, or choose it again." xml:space="preserve"><value>Dieses Foto lässt sich nicht anzeigen. Vielleicht ist die Datei beschädigt. Bitte entfernen Sie es oder wählen Sie es noch einmal aus.</value></data>
+  <data name="Turn off the authenticator app of {0}? Only do this when you are sure it is them asking, for example because they lost their phone. They set up an app again the next time they sign in." xml:space="preserve"><value>Authenticator-App von {0} ausschalten? Tun Sie das nur, wenn Sie sicher sind, dass die Person selbst darum bittet, zum Beispiel weil sie ihr Handy verloren hat. Bei der nächsten Anmeldung richtet sie wieder eine App ein.</value></data>
+  <data name="Two-factor sign-in is set for the whole archive in Settings." xml:space="preserve"><value>Die Anmeldung mit zwei Faktoren wird für das ganze Archiv in den Einstellungen festgelegt.</value></data>
+  <data name="Up to {0, plural, one {# photo} other {# photos}}, each up to {1} MB. Most photos from a phone, a camera or a scanner work." xml:space="preserve"><value>Bis zu {0, plural, one {ein Foto} other {# Fotos}}, jedes bis {1} MB. Die meisten Fotos vom Handy, von der Kamera oder vom Scanner gehen.</value></data>
+  <data name="Visitors can see {0} now. After merging they will not, because {1} is set to curators only. Keep {0} visible?" xml:space="preserve"><value>Besucher sehen {0} jetzt. Nach dem Zusammenführen nicht mehr, weil {1} nur für Kuratoren sichtbar ist. {0} sichtbar lassen?</value></data>
+  <data name="Visitors don't see this collection yet: it has no public items." xml:space="preserve"><value>Besucher sehen diese Sammlung noch nicht: Sie hat keine öffentlichen Einträge.</value></data>
+  <data name="{0} could not be read as a photo." xml:space="preserve"><value>{0} ließ sich nicht als Foto lesen.</value></data>
+  <data name="{0} of {1, plural, one {# photo} other {# photos}} sent" xml:space="preserve"><value>{0} von {1, plural, one {# Foto} other {# Fotos}} gesendet</value></data>
+  <data name="“{0}” is accepted as a draft." xml:space="preserve"><value>„{0}“ ist als Entwurf übernommen.</value></data>
+  <data name="“{0}” is published." xml:space="preserve"><value>„{0}“ ist veröffentlicht.</value></data>
+  <data name="“{0}” is turned down. It stays hidden until you delete it." xml:space="preserve"><value>„{0}“ ist abgelehnt. Der Beitrag bleibt verborgen, bis Sie ihn löschen.</value></data>
+  <data name="“{0}” is turned down. It stays hidden, and goes to the bin in {1, plural, one {# month} other {# months}}." xml:space="preserve"><value>„{0}“ ist abgelehnt. Der Beitrag bleibt verborgen und kommt in {1, plural, one {# Monat} other {# Monaten}} in den Papierkorb.</value></data>
+  <data name="Archive: {0}" xml:space="preserve"><value>Archiv: {0}</value></data>
+  <data name="The archive keeps your original files private. Visitors only see copies without the location or other hidden details." xml:space="preserve"><value>Das Archiv gibt Ihre Originaldateien nicht heraus. Besucher sehen nur Kopien ohne Ortsangaben und andere versteckte Angaben.</value></data>
+  <data name="{0} is larger than {1} MB." xml:space="preserve"><value>{0} ist größer als {1} MB.</value></data>
+  <data name="{0} is in the HEIC format, which this archive cannot read yet. In the camera settings, choose “Most compatible”, or send a screenshot of the photo." xml:space="preserve"><value>{0} ist im HEIC-Format, das dieses Archiv noch nicht lesen kann. Wählen Sie in den Kameraeinstellungen „Maximale Kompatibilität“, oder senden Sie ein Bildschirmfoto des Fotos.</value></data>
+  <data name="Copy link" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="This archive requires an authenticator app. The new account sets one up right after choosing a password." xml:space="preserve"><value>Dieses Archiv verlangt eine Authenticator-App. Das neue Konto richtet sie gleich nach dem Passwort ein.</value></data>
+  <data name="{0} ({1})" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="The other person keeps their own biography and note. Copy what you want to keep before you merge. Afterwards this person is in the bin." xml:space="preserve"><value>Die andere Person behält ihre eigene Biografie und Notiz. Kopieren Sie vorher, was Sie behalten möchten. Danach liegt diese Person im Papierkorb.</value></data>
+  <data name="Also in {0, plural, one {# other item} other {# other items}}" xml:space="preserve"><value>Auch in {0, plural, one {einem anderen Eintrag} other {# anderen Einträgen}}</value></data>
+  <data name="This date is in the future. Please check it." xml:space="preserve"><value>Dieses Datum liegt in der Zukunft. Bitte prüfen Sie es.</value></data>
+  <data name="Died before born? Please check the dates." xml:space="preserve"><value>Gestorben vor der Geburt? Bitte prüfen Sie die Daten.</value></data>
+  <data name="No photo has a description of what it shows yet. People who cannot see the photos rely on it." xml:space="preserve"><value>Noch kein Foto hat eine Beschreibung dessen, was es zeigt. Wer die Fotos nicht sehen kann, ist darauf angewiesen.</value></data>
+  <data name="No. {0}" xml:space="preserve"><value>Nr. {0}</value></data>
+  <data name="This photo looks incomplete. Ask for it again before publishing." xml:space="preserve"><value>Dieses Foto scheint unvollständig zu sein. Bitten Sie vor dem Veröffentlichen um eine neue Datei.</value></data>
+  <data name="Move to bin: {0}" xml:space="preserve"><value>In den Papierkorb: {0}</value></data>
+  <data name="Restore {0}" xml:space="preserve"><value>{0} wiederherstellen</value></data>
+  <data name="Delete for good: {0}" xml:space="preserve"><value>Endgültig löschen: {0}</value></data>
+  <data name="Remove filter {0}" xml:space="preserve"><value>Filter {0} entfernen</value></data>
 </root>

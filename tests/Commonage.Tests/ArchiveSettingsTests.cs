@@ -357,8 +357,43 @@ public class ArchiveSettingsTests(CommonageAppFactory app)
         Assert.Contains("No email will follow", page);
         Assert.Contains(title, await curator.GetStringAsync($"/Admin/Contributors?q={reference}"));
 
-        // A reloaded page shows nobody's reference.
+        // The address holds the reference, so a reload or a bookmark shows it again with the title: and nothing about the person.
+        var reloaded = await visitor.GetStringAsync(thanks.RequestMessage!.RequestUri);
+        Assert.Contains(reference!, reloaded);
+        Assert.Contains(title, reloaded);
+        Assert.DoesNotContain("Ada Contributor", reloaded);
+        // Without it, or through another link, or made up, the page names nothing of what anyone sent.
         Assert.DoesNotContain(reference!, await visitor.GetStringAsync($"/contribute/{token}/thanks"));
+        var otherToken = await app.WithDbAsync(async db =>
+        {
+            var other = new ContributionLink
+            {
+                Title = TestData.Unique("Other share"),
+                Token = Guid.NewGuid().ToString("N"),
+                CreatedAt = DateTime.UtcNow,
+                Collection = new Collection { Title = TestData.Unique("Other contributions"), CreatedAt = DateTime.UtcNow },
+            };
+            db.ContributionLinks.Add(other);
+            await db.SaveChangesAsync();
+            return other.Token;
+        });
+        Assert.DoesNotContain(title, await visitor.GetStringAsync($"/contribute/{otherToken}/thanks/{reference}"));
+        Assert.DoesNotContain(title, await visitor.GetStringAsync($"/contribute/{token}/thanks/AAAA-AAAA"));
+        // Only the address counts: the same name in the query string shows nothing.
+        Assert.DoesNotContain(title, await visitor.GetStringAsync($"/contribute/{token}/thanks?reference={reference}"));
+
+        // After the first hour, or once a curator has decided, the page is like one for an unknown reference.
+        var address = $"/contribute/{token}/thanks/{reference}";
+        await app.WithDbAsync(async db =>
+        {
+            var contribution = await db.Contributions.SingleAsync(c => c.ReferenceCode == reference);
+            contribution.SubmittedAt = DateTime.UtcNow.AddHours(-2);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+        var late = await visitor.GetStringAsync(address);
+        Assert.DoesNotContain(title, late);
+        Assert.Contains(reference!, late);
     }
 
     [Fact]
@@ -425,9 +460,9 @@ public class ArchiveSettingsTests(CommonageAppFactory app)
         var page = await visitor.GetStringAsync(itemUrl);
 
         Assert.Contains("<html lang=\"en\"", page);
-        Assert.Matches(@"<h1 lang=""de"">", page);
-        Assert.Contains("class=\"text-preserve-lines\" lang=\"de\"", page);
-        Assert.Contains("class=\"item-card-title\" lang=\"de\"", home);
+        Assert.Matches(@"<h1 lang=""de"" dir=""auto"">", page);
+        Assert.Contains("class=\"text-preserve-lines\" lang=\"de\" dir=\"auto\"", page);
+        Assert.Contains("class=\"item-card-title\" lang=\"de\" dir=\"auto\"", home);
         Assert.Contains("<h2 id=\"reuse-heading\" class=\"h6 mb-1\">May I reuse this?</h2>", page);
         Assert.Contains("xml:lang=\"de\"", await visitor.GetStringAsync("/feed.xml"));
 
@@ -435,7 +470,7 @@ public class ArchiveSettingsTests(CommonageAppFactory app)
         using var admin = await AdminAsync(demo);
         await SaveAsync(admin, new() { ["Input.DefaultLanguage"] = "de", ["Input.ContentLanguage"] = DateLanguages.Several });
         var mixed = await visitor.GetStringAsync(itemUrl);
-        Assert.Contains("<h1>", mixed);
+        Assert.Contains("<h1 dir=\"auto\">", mixed);
         Assert.DoesNotContain("class=\"text-preserve-lines\" lang=", mixed);
     }
 

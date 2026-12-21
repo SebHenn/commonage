@@ -15,6 +15,7 @@ namespace Commonage.Web.Pages.Account;
 /// <summary>Setting up an authenticator app, new recovery codes, and turning it off.</summary>
 public class TwoFactorModel(
     UserManager<IdentityUser> users,
+    IUserStore<IdentityUser> userStore,
     SignInManager<IdentityUser> signIn,
     ArchiveProfile profile,
     AuditLog audit,
@@ -136,9 +137,11 @@ public class TwoFactorModel(
             var key = await users.GetAuthenticatorKeyAsync(user);
             if (string.IsNullOrEmpty(key))
             {
-                await users.ResetAuthenticatorKeyAsync(user);
+                // Not ResetAuthenticatorKeyAsync: it renews the security stamp, which would sign the person out of their other
+                // devices for only having looked at this page. Turning two-factor on does that, and it is right there.
+                await ((IUserAuthenticatorKeyStore<IdentityUser>)userStore).SetAuthenticatorKeyAsync(user, users.GenerateNewAuthenticatorKey(), CancellationToken.None);
+                await users.UpdateAsync(user);
                 key = await users.GetAuthenticatorKeyAsync(user);
-                await signIn.RefreshSignInAsync(user);
             }
             Key = TwoFactor.Readable(key!);
             QrCode = Identity.QrCode.Svg(TwoFactor.AuthenticatorUri(identity.Name, user.Email ?? user.UserName ?? "", key!));
