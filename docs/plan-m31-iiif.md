@@ -551,9 +551,9 @@ Taken by the planner, to whom the maintainer (Seb H.) delegated them; confirmed 
 
 - The rule is a query, `IiifTiles.Served(db, identity)`, not `IiifTiles.IsCurrent(file, identity)`: it is `VisibleMedia` plus `TileQueries.HaveCurrentTiles`, so the freshness rule stays written once and the routes cannot use it without the visibility check. Part 3 uses the same query for the item page.
 - The `303` of the bare service has the path `/iiif/3/images/{id}-{gen}/info.json` (with the path base), not the relative `info.json`: resolved against `.../{id}-{gen}` that would lose the last segment. It carries the CORS header of an eligible item, or a viewer elsewhere could not follow it.
-- The ETag is a truncated SHA-256 of id, generation, source kind, tile-source version, `TilesCutAt` and the part: the privacy review of part 2 found that the raw time of the cut would date an item approved during an embargo.
+- The column is `TilesStamp` (a random Guid, new with every cut; migration `AddTilesStamp`), not `TilesCutAt`: a time in the entity tag, even hashed, could be found again and would date an item approved during an embargo. Read `TilesStamp` where this plan says `TilesCutAt`. The ETag is `"t{id}-{gen}-{source}-{tileSourceVersion}-{stamp}-{part}"`.
 - `IiifManifest.From` also takes the item's own `RightsUri` (the record's may be the archive's default), and the interface languages with one localizer whose culture is set per language.
 - There is no "untitled" label: a published item always has a title (N4).
 - An `OPTIONS` request is answered by the app's error page (status 200, as for every address that only takes `GET`); it carries no `Access-Control-*` header, so a preflight still fails.
 - Not done: opening a manifest in Mirador and the Universal Viewer by hand.
-- Known limit, not in the plan: an item that arrived by importing an export has no contribution, so it counts as curator-created (security.md).
+- Not in the plan: reading an export now gives a contributor's item a contribution without personal details, so that it is not offered as the curators' own. The manifest's label for the archive's name without a credit is "Source", not "From".

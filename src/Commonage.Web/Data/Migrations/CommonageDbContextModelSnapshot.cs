@@ -639,11 +639,11 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<int?>("TileWidth")
                         .HasColumnType("integer");
 
-                    b.Property<long>("TilesCutAt")
-                        .HasColumnType("bigint");
-
                     b.Property<bool>("TilesPresent")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid>("TilesStamp")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("timestamp with time zone");

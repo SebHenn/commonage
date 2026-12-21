@@ -1,28 +1,29 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace Commonage.Web.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddTilesCutAt : Migration
+    public partial class AddTilesStamp : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<long>(
-                name: "TilesCutAt",
+            migrationBuilder.AddColumn<Guid>(
+                name: "TilesStamp",
                 table: "MediaFiles",
-                type: "bigint",
+                type: "uuid",
                 nullable: false,
-                defaultValue: 0L);
+                defaultValue: new Guid("00000000-0000-0000-0000-000000000000"));
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "TilesCutAt",
+                name: "TilesStamp",
                 table: "MediaFiles");
         }
     }

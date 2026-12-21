@@ -146,7 +146,7 @@ public static class IiifManifest
             manifest["rights"] = ownRights.Replace("https://creativecommons.org/", "http://creativecommons.org/", StringComparison.Ordinal);
         manifest["requiredStatement"] = record.Credit is not null
             ? new JsonObject { ["label"] = InEveryLanguage(() => localizer["Credit"]), ["value"] = Material(record.Credit) }
-            : new JsonObject { ["label"] = InEveryLanguage(() => localizer["From"]), ["value"] = ArchiveName() };
+            : new JsonObject { ["label"] = InEveryLanguage(() => localizer["Source"]), ["value"] = ArchiveName() };
         manifest["provider"] = new JsonArray(new JsonObject
         {
             ["id"] = home,

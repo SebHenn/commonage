@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
@@ -53,15 +51,9 @@ public static class MediaEndpoints
 
     private sealed record ZoomPhoto(MediaFile File, bool Curated, TileLayout Layout)
     {
-        /// <summary>
-        /// Changes with every cut and with what the tiles were cut from, so one address never stands for two bodies. A hash, because
-        /// the time of the cut could be one during an embargo: tiles are cut before their day.
-        /// </summary>
-        public EntityTagHeaderValue Tag(string part)
-        {
-            var made = $"{File.Id}-{File.TileGeneration}-{(int)File.TileSource}-{File.TileSourceVersion}-{File.TilesCutAt}-{part}";
-            return new($"\"{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(made)), 0, 16)}\"");
-        }
+        /// <summary>Changes with every cut and with what the tiles were cut from, so one address never stands for two bodies.</summary>
+        public EntityTagHeaderValue Tag(string part) => new(
+            $"\"t{File.Id}-{File.TileGeneration}-{(int)File.TileSource}-{File.TileSourceVersion}-{File.TilesStamp:N}-{part}\"");
     }
 
     private static async Task<ZoomPhoto?> FindZoomPhotoAsync(int id, int generation, CommonageDbContext db, ArchiveProfile profile, CancellationToken cancellationToken)

@@ -1377,5 +1377,5 @@
   <data name="Restore {0}" xml:space="preserve"><value>{0} wiederherstellen</value></data>
   <data name="Delete for good: {0}" xml:space="preserve"><value>Endgültig löschen: {0}</value></data>
   <data name="Remove filter {0}" xml:space="preserve"><value>Filter {0} entfernen</value></data>
-  <data name="From" xml:space="preserve"><value>Von</value></data>
+  <data name="Source" xml:space="preserve"><value>Quelle</value></data>
 </root>

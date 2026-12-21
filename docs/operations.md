@@ -268,7 +268,7 @@ changed or removed, so a run that breaks off can be run again. A file that canno
 counted and shown, never explained with the system's own error text; its item stays a draft with the photos that did arrive and the
 activity log has the line for those. The import never adds to an item that is already there, so such an item is not completed by
 running again: add the photos by hand, or put the draft in the bin and run the import again. Items from the export carry the
-credit and rights holder a curator typed in. The run does not stop when the browser tab is closed. The ZIP file waits in a folder
+credit and rights holder a curator typed in. An item a contributor sent to the other archive stays a contributor's item: it keeps what was agreed to (rights statement, named photographer or author, reuse offer, consent text, date), without the contributor's name, email address or reference code. The run does not stop when the browser tab is closed. The ZIP file waits in a folder
 only the account running the app can read (on Linux and macOS).
 
 How a run fails: only a failed file or save (`IOException`, the ZIP reader's errors, `DbUpdateException`, `NpgsqlException`) is

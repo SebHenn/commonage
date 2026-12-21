@@ -78,8 +78,11 @@ public static class ExportImportTable
         Add("ExportDate", ExportFieldDecision.Read, "The text is kept as written; the earliest and latest day are used when they are sane.", "Text", "From", "To");
 
         Add("ExportContribution", ExportFieldDecision.ReadForDecision, "Decides whether the item is imported at all.", "ConsentCoversSharing");
+        Add("ExportContribution", ExportFieldDecision.Read,
+            "What was agreed to and who made it, without saying who sent it: the item stays a contributor's here, so it is not offered to others as the curators' own.",
+            "Rights", "RightsHolder", "ConsentText", "Reuse", "SubmittedAt");
         Add("ExportContribution", ExportFieldDecision.Dropped, Personal,
-            "ContributorName", "ContributorEmail", "ShowName", "Rights", "RightsHolder", "ConsentText", "Reuse", "ReferenceCode", "SubmittedAt",
+            "ContributorName", "ContributorEmail", "ShowName", "ReferenceCode",
             "ReviewedAt", "PersonalDetailsRemovedAt", "ContributionLink");
 
         Add("ExportNote", ExportFieldDecision.Dropped, "Notes from visitors are for the curators of the archive they were sent to.",
@@ -206,10 +209,15 @@ public sealed class ImportedDate
     public string? To { get; set; }
 }
 
-/// <summary>The one thing read of a contribution. Its names, email address, consent text and the rest are never read.</summary>
+/// <summary>What is read of a contribution: never the contributor's name, email address or reference code.</summary>
 public sealed class ImportedContribution
 {
     public bool? ConsentCoversSharing { get; set; }
+    public string? Rights { get; set; }
+    public string? RightsHolder { get; set; }
+    public string? ConsentText { get; set; }
+    public string? Reuse { get; set; }
+    public string? SubmittedAt { get; set; }
 }
 
 public sealed class ImportedFile

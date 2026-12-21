@@ -13,8 +13,8 @@ using NpgsqlTypes;
 namespace Commonage.Web.Data.Migrations
 {
     [DbContext(typeof(CommonageDbContext))]
-    [Migration("20261221204855_AddTilesCutAt")]
-    partial class AddTilesCutAt
+    [Migration("20261221212125_AddTilesStamp")]
+    partial class AddTilesStamp
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -642,11 +642,11 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<int?>("TileWidth")
                         .HasColumnType("integer");
 
-                    b.Property<long>("TilesCutAt")
-                        .HasColumnType("bigint");
-
                     b.Property<bool>("TilesPresent")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid>("TilesStamp")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("timestamp with time zone");

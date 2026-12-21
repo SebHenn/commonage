@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -116,8 +117,8 @@ public class IiifTests(CommonageAppFactory app) : IDisposable
         {
             await using var source = storage.OpenRead(large ? file.LargeKey : file.PreviewKey);
             var layout = await TileCutter.CutAsync(source, storage, file.TileFolder(1), large ? (1600, 1200) : null, default);
-            (file.TileGeneration, file.TilesPresent, file.TileSource, file.TileWidth, file.TileHeight, file.TileSourceVersion, file.TilesCutAt) =
-                (1, true, large ? TileSource.Large : TileSource.Preview, layout.Width, layout.Height, MediaFile.CurrentTileSourceVersion, Now.UtcTicks);
+            (file.TileGeneration, file.TilesPresent, file.TileSource, file.TileWidth, file.TileHeight, file.TileSourceVersion, file.TilesStamp) =
+                (1, true, large ? TileSource.Large : TileSource.Preview, layout.Width, layout.Height, MediaFile.CurrentTileSourceVersion, Guid.NewGuid());
         }
         change?.Invoke(file);
         await archive.WithDbAsync(async db =>
@@ -273,14 +274,11 @@ public class IiifTests(CommonageAppFactory app) : IDisposable
             Assert.Equal("*", Cors(unchanged));
         }
 
-        // Tiles are cut before an embargo ends, so the tag must not tell when. It still changes with a new cut: after a database
-        // restore the same generation can come round again with another picture.
+        // The tag changes with a new cut: after a database restore the same generation can come round again with another picture.
         var info = $"{Service(curated)}/info.json";
         var tag = (await visitor.GetAsync(info)).Headers.ETag!;
-        Assert.DoesNotContain(Now.UtcTicks.ToString("x"), tag.Tag);
-        Assert.DoesNotContain(Now.UtcTicks.ToString(), tag.Tag);
         await archive.WithDbAsync(db => db.MediaFiles.Where(f => f.Id == curated.Id)
-            .ExecuteUpdateAsync(set => set.SetProperty(f => f.TilesCutAt, Now.UtcTicks + 1)));
+            .ExecuteUpdateAsync(set => set.SetProperty(f => f.TilesStamp, Guid.NewGuid())));
         Assert.NotEqual(tag, (await visitor.GetAsync(info)).Headers.ETag);
 
         // No preflight is granted: whatever answers it says nothing about CORS, so a browser does not send the request.
@@ -301,6 +299,46 @@ public class IiifTests(CommonageAppFactory app) : IDisposable
             Assert.Equal($"{Service(curated)}/info.json", new Uri(new Uri(still.BaseAddress!, address), redirect.Headers.Location!).AbsolutePath);
             Assert.False(redirect.Headers.Location!.IsAbsoluteUri);
         }
+    }
+
+    [Fact]
+    public async Task A_contributors_photo_stays_one_after_moving_to_another_archive()
+    {
+        await using var from = await app.NewArchiveAsync();
+        using var source = await ExportImportTests.CuratorAsync(from);
+        var sent = await from.CreateContributionAsync(ItemStatus.Published);
+        await Browser.UploadAsync(source, $"/Admin/Items/Edit/{sent.Id}", "Upload", "mill.jpg", Jpeg(1600, 1200));
+        await from.WithDbAsync(db => db.Contributions.ExecuteUpdateAsync(set => set.SetProperty(c => c.ConsentCoversSharing, true)));
+        var export = await ExportAsync(source);
+
+        await using var into = await ArchiveAsync(processor: true);
+        using var curator = await ExportImportTests.CuratorAsync(into);
+        await ExportImportTests.ImportAsync(curator, await ExportImportTests.DryRunAsync(curator, export));
+        var file = await into.WithDbAsync(async db =>
+        {
+            var item = await db.ArchiveItems.Include(i => i.Contribution).SingleAsync();
+            item.Publish(Now.UtcDateTime);
+            await db.SaveChangesAsync();
+            return await db.MediaFiles.SingleAsync();
+        });
+        into.Services.GetRequiredService<MediaProcessingQueue>().LookThroughOlderFilesAgain();
+        await UntilAsync(into, file, f => f.Status == ProcessingStatus.Ready && f.TilesPresent);
+
+        var notFound = await NotFoundAsync(into);
+        await AssertNotFoundAsync(into, notFound, "an imported contribution's manifest", $"/iiif/3/items/{file.ArchiveItemId}/manifest");
+        using var visitor = into.CreateClient();
+        var tile = await visitor.GetAsync($"{Service(file)}/0,0,512,512/512,512/0/default.jpg");
+        Assert.Equal(HttpStatusCode.OK, tile.StatusCode);
+        Assert.Null(Cors(tile));
+
+        // And it says so again when it moves on.
+        using var again = new ZipArchive(new MemoryStream(await ExportAsync(curator)), ZipArchiveMode.Read);
+        using var json = await JsonDocument.ParseAsync(again.GetEntry("archive.json")!.Open());
+        var contribution = json.RootElement.GetProperty("items")[0].GetProperty("contribution");
+        Assert.True(contribution.GetProperty("consentCoversSharing").GetBoolean());
+
+        static async Task<byte[]> ExportAsync(HttpClient client) =>
+            await (await Browser.PostFormAsync(client, "/Admin/Export", new() { ["IncludePersonalData"] = "true" })).Content.ReadAsByteArrayAsync();
     }
 
     [Fact]
@@ -491,7 +529,7 @@ public class IiifTests(CommonageAppFactory app) : IDisposable
         // The archive's default is what applies, but not something claimed for this item in a form machines act on.
         using var other = JsonDocument.Parse(await visitor.GetStringAsync(Manifest(plain)));
         Assert.False(other.RootElement.TryGetProperty("rights", out _));
-        Assert.Equal("From", One(other.RootElement.GetProperty("requiredStatement").GetProperty("label"), "en"));
+        Assert.Equal("Source", One(other.RootElement.GetProperty("requiredStatement").GetProperty("label"), "en"));
         Assert.Equal("Dorfarchiv", One(other.RootElement.GetProperty("requiredStatement").GetProperty("value"), "de"));
     }
 }

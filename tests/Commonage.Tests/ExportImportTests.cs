@@ -30,7 +30,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
 
     private static string Sha(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
-    private static async Task<HttpClient> CuratorAsync(WebApplicationFactory<Program> archive)
+    internal static async Task<HttpClient> CuratorAsync(WebApplicationFactory<Program> archive)
     {
         var client = archive.CreateClient();
         await Browser.LogInAsCuratorAsync(client);
@@ -88,7 +88,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
         files = files ?? [],
     };
 
-    private static async Task<string> DryRunAsync(HttpClient client, byte[] zip)
+    internal static async Task<string> DryRunAsync(HttpClient client, byte[] zip)
     {
         var page = await client.GetStringAsync(Page);
         using var form = new MultipartFormDataContent
@@ -102,7 +102,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
         return await response.Content.ReadAsStringAsync();
     }
 
-    private static async Task ImportAsync(HttpClient client, string dryRunHtml)
+    internal static async Task ImportAsync(HttpClient client, string dryRunHtml)
     {
         var id = StagingIdPattern().Match(dryRunHtml).Groups[1].Value;
         Assert.NotEmpty(id);
@@ -151,7 +151,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
             item.ReceivedFrom = "Aunt Frieda Hohenzollern";
             item.InternalNotes = "Do not tell anyone about the cellar";
             item.Contribution!.ConsentCoversSharing = true;
-            item.Contribution.ConsentText = "I, Erika Zeppelin, agree to everything.";
+            item.Contribution.ConsentText = "I agree to everything.";
             db.VisitorNotes.Add(new VisitorNote
             {
                 ArchiveItemId = item.Id, Message = "A note from Gustav Visitor", Name = "Gustav Visitor", Email = "gustav@example.org", ReceivedAt = DateTime.UtcNow,
@@ -168,7 +168,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
         var html = await DryRunAsync(target, export);
         await ImportAsync(target, html);
 
-        var items = await into.WithDbAsync(db => db.ArchiveItems.IgnoreQueryFilters().Include(i => i.MediaFiles).ToListAsync());
+        var items = await into.WithDbAsync(db => db.ArchiveItems.IgnoreQueryFilters().Include(i => i.MediaFiles).Include(i => i.Contribution).ToListAsync());
         var imported = Assert.Single(items);
         Assert.Equal($"{word} Mill", imported.Title);
         Assert.Equal("The old mill in spring", imported.Description);
@@ -182,7 +182,11 @@ public partial class ExportImportTests(CommonageAppFactory app)
         Assert.Equal(originalSha, Assert.Single(imported.MediaFiles).Sha256);
         Assert.Null(imported.ReceivedFrom);
         Assert.Null(imported.InternalNotes);
-        Assert.Null(imported.Contribution);
+        // It stays a contributor's item, with what was agreed to and nothing that says who it was.
+        var kept = Assert.IsType<Contribution>(imported.Contribution);
+        Assert.Equal((null, null, null, false), (kept.ContributorName, kept.ContributorEmail, kept.ReferenceCode, kept.ShowName));
+        Assert.Equal(("I agree to everything.", true), (kept.ConsentText, kept.ConsentCoversSharing));
+        Assert.NotNull(kept.PersonalDetailsRemovedAt);
 
         var everything = await into.WithDbAsync(async db =>
             string.Join('\n', await db.Contributions.Select(c => c.ContributorName + c.ContributorEmail + c.ConsentText).ToListAsync())
@@ -190,7 +194,7 @@ public partial class ExportImportTests(CommonageAppFactory app)
             + string.Join('\n', await db.AuditEntries.Select(a => a.UserName + a.Subject + a.Action).ToListAsync())
             + string.Join('\n', await db.ArchiveItems.IgnoreQueryFilters().Select(i => i.ReceivedFrom + i.InternalNotes + i.Description + i.RightsHolder).ToListAsync()));
         var activity = await target.GetStringAsync("/Admin/Activity");
-        foreach (var secret in new[] { "Zeppelin", "zeppelin@example.org", "agree to everything", "Gustav", "gustav@example.org", "Hohenzollern", "cellar" })
+        foreach (var secret in new[] { "Zeppelin", "zeppelin@example.org", "Gustav", "gustav@example.org", "Hohenzollern", "cellar" })
         {
             Assert.DoesNotContain(secret, everything);
             Assert.DoesNotContain(secret, html);
@@ -860,7 +864,8 @@ public partial class ExportImportTests(CommonageAppFactory app)
         }
 
         var contribution = ExportImportTable.Fields.Where(f => f.Key.StartsWith("ExportContribution.") && f.Value.Decision != ExportFieldDecision.Dropped).ToList();
-        Assert.Equal("ExportContribution.ConsentCoversSharing", Assert.Single(contribution).Key);
+        Assert.Equal(["ConsentCoversSharing", "ConsentText", "Reuse", "Rights", "RightsHolder", "SubmittedAt"],
+            contribution.Select(f => f.Key["ExportContribution.".Length..]).Order(StringComparer.Ordinal));
     }
 
     private static object PersonJson(int id, string? name, object? died = null, object[]? names = null, string sortName = "Sorted, Name") => new

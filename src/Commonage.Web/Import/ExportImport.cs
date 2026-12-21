@@ -88,6 +88,9 @@ public record PlannedExportFile(SourceEntry Entry, ExaminedUpload Examined, stri
 
 public record PlannedTag(string Name, TagKind Kind);
 
+/// <summary>That someone sent the item in and what they agreed to, without who they are.</summary>
+public record PlannedContribution(RightsStatement Rights, string? RightsHolder, string ConsentText, ReuseOffer? Reuse, DateTime? SubmittedAt);
+
 public record PlannedNewCollection(string Key, string Title, string? Description);
 
 /// <summary>A person of the export, who arrives as a new person that only curators see.</summary>
@@ -137,6 +140,9 @@ public class PlannedExportItem(IssueBudget? budget = null)
     public bool HelpWanted { get; set; }
     public MediaLevel MediaLevel { get; set; }
     public DateOnly? PublicFrom { get; set; }
+
+    /// <summary>Set for an item a contributor sent to the other archive.</summary>
+    public PlannedContribution? Contribution { get; set; }
     public IReadOnlyList<ExportIssue> Issues => _issues;
     public List<PlannedExportFile> Files { get; } = [];
 
@@ -210,6 +216,9 @@ public partial class ExportImport(
     public const int MaxCollections = 5_000;
     public const int MaxTags = 50_000;
     public const int MaxFilesPerItem = 500;
+
+    /// <summary>As much as the database keeps of a consent text.</summary>
+    private const int ConsentTextMax = 4000;
 
     /// <summary>Files in all of archive.json, so that thousands of items with hundreds of files each cannot become millions of objects.</summary>
     public const int MaxTotalFiles = 100_000;
@@ -358,6 +367,7 @@ public partial class ExportImport(
             planned.OriginalLocation = Limited("originalLocation", item.OriginalLocation, ItemImport.LocationMax);
             planned.NeedsTranscription = item.NeedsTranscription == true;
             planned.HelpWanted = item.HelpWanted == true;
+            planned.Contribution = PlanContribution(item.Contribution);
 
             planned.RightsUri = Text(item.RightsUri);
             if (planned.RightsUri is not null && !RightsOptions.IsKnown(planned.RightsUri))
@@ -490,6 +500,25 @@ public partial class ExportImport(
 
     private static void Issue(PlannedExportItem planned, ExportIssueKind kind, string? field = null, string? value = null, string? detail = null, UploadError? upload = null) =>
         planned.AddIssue(new ExportIssue(kind, field, value, detail, upload));
+
+    /// <summary>
+    /// The item of a contributor stays one here: without this, it would be treated as the curators' own, and be offered to other
+    /// archives' viewers, which the contributor did not agree to. Values that cannot be read become the cautious ones.
+    /// </summary>
+    private static PlannedContribution? PlanContribution(ImportedContribution? contribution)
+    {
+        if (contribution is null)
+            return null;
+        var holder = Text(contribution.RightsHolder);
+        var consent = Text(contribution.ConsentText) ?? "";
+        return new PlannedContribution(
+            TryEnum(contribution.Rights, out RightsStatement rights) ? rights : RightsStatement.Unknown,
+            holder is { Length: > Contribution.RightsHolderMaxLength } ? null : holder,
+            consent.Length > ConsentTextMax ? consent[..ConsentTextMax] : consent,
+            TryEnum(contribution.Reuse, out ReuseOffer reuse) ? reuse : null,
+            DateTimeOffset.TryParse(contribution.SubmittedAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var sent)
+                ? sent.UtcDateTime : null);
+    }
 
     /// <summary>
     /// The exported earliest and latest day are used when they are real, because the text may be in a vocabulary this version
@@ -873,6 +902,21 @@ public partial class ExportImport(
                     CreatedAt = stamp,
                     UpdatedAt = stamp,
                 };
+                if (row.Contribution is { } sent)
+                {
+                    // No name, email address or reference code: they stayed with the other archive, which is what "removed" says here.
+                    item.Contribution = new Contribution
+                    {
+                        Rights = sent.Rights,
+                        RightsHolder = sent.RightsHolder,
+                        ConsentText = sent.ConsentText,
+                        Reuse = sent.Reuse,
+                        // An item whose contributor did not say yes to this was left out above.
+                        ConsentCoversSharing = true,
+                        SubmittedAt = sent.SubmittedAt ?? stamp,
+                        PersonalDetailsRemovedAt = stamp,
+                    };
+                }
                 if (row.DateText is not null)
                     item.SetDateRange(row.DateText, row.DateFrom!.Value, row.DateTo!.Value);
                 PeopleImport.LinkImported(item, row.PersonKeys.Where(personIds.ContainsKey).Select(k => personIds[k]), stamp);
