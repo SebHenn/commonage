@@ -14,7 +14,9 @@
     @if (Model.Reference is { } reference)
     {
         <p>@T["Keep this page or take a screenshot: its address holds your reference."]</p>
-        <p>@T["Your reference: {0}. Please note it down: you can quote it if you want to ask about what you sent, or have it taken down. No email will follow.", reference]</p>
+        @* The sentence is translated whole and cut only where the reference goes, so the code is not split across two lines. *@
+        var sentence = T["Your reference: {0}. Please note it down: you can quote it if you want to ask about what you sent, or have it taken down. No email will follow.", "\n"].Value.Split('\n');
+        <p>@sentence[0]<span class="text-nowrap">@reference</span>@sentence[^1]</p>
     }
     <p class="d-flex flex-wrap gap-3">
         <a asp-page="Index" asp-route-token="@Model.Token">@T["Send in something else"]</a>

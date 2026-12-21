@@ -893,3 +893,15 @@ li[dir="auto"] {
   max-block-size: 12rem;
   border-radius: var(--bs-border-radius);
 }
+
+/* The signed-in links follow the language picker and must not run into it. */
+@media (min-width: 576px) {
+  .site-navbar .navbar-collapse {
+    margin-inline-start: 1rem;
+  }
+}
+
+/* Two photo cards abreast are too narrow to read with large text. The width is in rem, so it grows with the text. */
+[data-photo-card] {
+  min-inline-size: min(100%, 10rem);
+}
