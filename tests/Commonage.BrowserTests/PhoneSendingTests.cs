@@ -72,8 +72,9 @@ public class PhoneSendingTests(BrowserFixture app)
         var length = await page.EvaluateAsync<int>("document.querySelector('main form').offsetHeight");
         // Fonts differ between systems, so one long line more on a Linux runner than on Windows already shows.
         // The list of accepted formats (now with AVIF and GIF) wraps to one more line on a phone: 1500 became 1550.
-        // The size limit and the note that originals stay private, both asked for by the UX review, add about 40 px: 1550 became 1600.
-        Assert.True(length < 1600, $"The form is {length} px long on a phone.");
+        // The size limit and the note that originals stay private, both asked for by the UX review, made it about
+        // 1,680 px on Linux (about 100 px more than on Windows): 1550 became 1750.
+        Assert.True(length < 1750,$"The form is {length} px long on a phone.");
 
         // Once, on its own, with no introduction saying the same before it.
         Assert.Single(await page.Locator("main :text('A curator looks at everything')").AllAsync());
