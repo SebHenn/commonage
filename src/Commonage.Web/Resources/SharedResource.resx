@@ -351,6 +351,7 @@
   <data name="Free for non-commercial use with credit (CC BY-NC)" xml:space="preserve"><value>Free for non-commercial use with credit (CC BY-NC)</value></data>
   <data name="Free to use with credit (CC BY)" xml:space="preserve"><value>Free to use with credit (CC BY)</value></data>
   <data name="Free to use with credit, and shared alike (CC BY-SA)" xml:space="preserve"><value>Free to use with credit, and shared alike (CC BY-SA)</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
   <data name="From the same time" xml:space="preserve"><value>From the same time</value></data>
   <data name="From year" xml:space="preserve"><value>From year</value></data>
   <data name="From year: {0}" xml:space="preserve"><value>From year: {0}</value></data>
@@ -888,6 +889,7 @@
   <data name="Stop sending" xml:space="preserve"><value>Stop sending</value></data>
   <data name="Stopped logging in with an authenticator app" xml:space="preserve"><value>Stopped logging in with an authenticator app</value></data>
   <data name="Stories" xml:space="preserve"><value>Stories</value></data>
+  <data name="Subjects" xml:space="preserve"><value>Subjects</value></data>
   <data name="Submitted" xml:space="preserve"><value>Submitted</value></data>
   <data name="Suggested because the contributor offered this themselves. Check that it is theirs to give before you publish: a free licence cannot be taken back from those who have already reused it." xml:space="preserve"><value>Suggested because the contributor offered this themselves. Check that it is theirs to give before you publish: a free licence cannot be taken back from those who have already reused it.</value></data>
   <data name="Suggested from what the contributor answered. They agreed to publication on this website, not to reuse by others, so only a free licence they gave you themselves should go further." xml:space="preserve"><value>Suggested from what the contributor answered. They agreed to publication on this website, not to reuse by others, so only a free licence they gave you themselves should go further.</value></data>

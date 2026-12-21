@@ -152,6 +152,12 @@ public class MediaFile
     /// </summary>
     public int TileSourceVersion { get; set; }
 
+    /// <summary>
+    /// When the tiles were last cut, in UTC ticks. Part of their entity tag: after a database restore a generation number can come
+    /// round again, and a browser must not take the old picture for the new one.
+    /// </summary>
+    public long TilesCutAt { get; set; }
+
     /// <summary>How often cutting was begun, counted before the source is opened, as <see cref="ProcessingAttempts"/>.</summary>
     public int TileAttempts { get; set; }
 

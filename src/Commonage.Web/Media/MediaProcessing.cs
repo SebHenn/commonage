@@ -72,6 +72,7 @@ public class MediaProcessor(
     PdfTools pdf,
     ArchiveHealth health,
     TilingState tiling,
+    TimeProvider time,
     IOptions<UploadOptions> options,
     ILogger<MediaProcessor> logger) : BackgroundService
 {
@@ -277,6 +278,7 @@ public class MediaProcessor(
         file.TileRotation = renderedRotation;
         file.TileSourceVersion = MediaFile.CurrentTileSourceVersion;
         file.TileAttempts = 0;
+        file.TilesCutAt = time.GetUtcNow().UtcTicks;
         try
         {
             await db.SaveChangesAsync(cancellationToken);

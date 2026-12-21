@@ -152,7 +152,7 @@ and it continues after a restart. On a small server with many photos this can ta
 
 For viewers that zoom into a photo, the archive can cut each photo into small square tiles of 512 pixels at several
 magnifications (static IIIF tiles). The setting `OfferIiif` in the settings is off by default and has no switch on the
-Settings page yet; while it is off, nothing is cut, and tiles that exist are removed in the background. While it is on,
+Settings page yet; while it is off, nothing is cut, the `/iiif` addresses answer "not found", and tiles that exist are removed in the background. While it is on,
 the archive cuts them last of all, one photo at a time, only for photos of published items that show their media and
 only when the picture is bigger than one tile. A tile is made from the preview, or from the large copy when "large photos"
 is on, never from the original, so it carries no camera or location data.
@@ -160,6 +160,7 @@ is on, never from the original, so it carries no camera or location data.
 - **Cost:** a photo of 3000 x 2250 pixels becomes 44 tiles and takes roughly as much disk as its large copy again; one of 1600 x 1200 becomes 17 tiles. The System page shows what all zoom pictures take.
 - **Not in backups:** `backup.sh` leaves `media/tiles` out, and `update.sh` leaves it out when it checks that a backup fits. After a restore the archive notices at start that tiles are missing and cuts them again.
 - **Failures:** a photo whose picture breaks the image library is tried three times and then left alone; "Try the failed ones again" on the System page starts it over and is recorded in the activity log. A disk error does not count against a photo: cutting waits a minute and tries again. Below the free-space warning (`Uploads:WarnFreeMegabytes`) cutting waits.
+- **Other viewers:** while it is on, an item curators made has a manifest at `/iiif/3/items/{id}/manifest` that viewers such as Mirador can open; photos sent in by visitors are not offered to them. Switch it on only for an archive that is public on the internet: any website a visitor opens can read the published pictures, also from inside a private network. Behind a proxy, the addresses in the answers come from the forwarded headers, as for the sitemap.
 - **Export:** the export has `offerIiif` in its `settings`. Tiles and the columns that track them are left out of the export; they are made anew from the previews.
 
 ## The bin

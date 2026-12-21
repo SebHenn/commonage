@@ -1,7 +1,11 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Identity;
 using Commonage.Web.Operations;
+using Commonage.Web.Search;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
@@ -31,6 +35,126 @@ public static class MediaEndpoints
         describers.MapGet("/{id:int}/audio", ServeAudioAsync);
         describers.MapGet("/status", PreviewStatusAsync);
         app.MapGroup("/admin/media").RequireAuthorization(Policies.ManageArchive).MapGet("/{id:int}/original", ServeOriginalAsync);
+    }
+
+    private const string IiifImage = "/iiif/3/images/{id:int}-{gen:int}";
+    private const string ImageInfoType = "application/ld+json;profile=\"http://iiif.io/api/image/3/context.json\"";
+
+    /// <summary>
+    /// The zoom pictures (IIIF Image API 3.0, level 0), see docs/plan-m31-iiif.md. They show nothing <c>/media</c> does not: every
+    /// answer asks <see cref="IiifTiles.Served"/> again, and everything that is not served is the same "not found".
+    /// </summary>
+    public static void MapIiifImages(this WebApplication app)
+    {
+        app.MapGet(IiifImage, ServeImageServiceAsync);
+        app.MapGet(IiifImage + "/info.json", ServeImageInfoAsync);
+        app.MapGet(IiifImage + "/{region}/{size}/0/default.jpg", ServeTileAsync);
+    }
+
+    private sealed record ZoomPhoto(MediaFile File, bool Curated, TileLayout Layout)
+    {
+        /// <summary>
+        /// Changes with every cut and with what the tiles were cut from, so one address never stands for two bodies. A hash, because
+        /// the time of the cut could be one during an embargo: tiles are cut before their day.
+        /// </summary>
+        public EntityTagHeaderValue Tag(string part)
+        {
+            var made = $"{File.Id}-{File.TileGeneration}-{(int)File.TileSource}-{File.TileSourceVersion}-{File.TilesCutAt}-{part}";
+            return new($"\"{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(made)), 0, 16)}\"");
+        }
+    }
+
+    private static async Task<ZoomPhoto?> FindZoomPhotoAsync(int id, int generation, CommonageDbContext db, ArchiveProfile profile, CancellationToken cancellationToken)
+    {
+        var identity = await profile.GetAsync();
+        if (!identity.OfferIiif)
+            return null;
+        // Whether a contributor sent it in is asked in the query: an entity whose contribution was not loaded would say "no".
+        var found = await IiifTiles.Served(db, identity)
+            .Where(f => f.Id == id && f.TileGeneration == generation)
+            .Select(f => new { File = f, Curated = f.ArchiveItem.Contribution == null })
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (found is null)
+            return null;
+        var file = found.File;
+        (int, int)? preview = file.TileSource == TileSource.Large && file.PreviewWidth is { } width && file.PreviewHeight is { } height
+            ? (width, height) : null;
+        return new ZoomPhoto(file, found.Curated, new TileLayout(file.TileWidth!.Value, file.TileHeight!.Value, preview));
+    }
+
+    /// <summary>The headers of an answer that is served. Before the entity tag is compared, so that "not changed" has them too.</summary>
+    private static void Offer(HttpContext context, bool curated)
+    {
+        context.Response.Headers.CacheControl = "public, max-age=600";
+        // Only what curators made is offered to other sites' viewers. A contributor agreed to this website, not to that.
+        if (curated)
+            context.Response.Headers.AccessControlAllowOrigin = "*";
+    }
+
+    private static async Task<IResult> ServeImageServiceAsync(
+        int id, int gen, CommonageDbContext db, ArchiveProfile profile, HttpContext context, CancellationToken cancellationToken)
+    {
+        if (await FindZoomPhotoAsync(id, gen, db, profile, cancellationToken) is not { } photo)
+            return Results.NotFound();
+
+        Offer(context, photo.Curated);
+        // A path without the host: it holds behind any proxy, with or without a slash at the end of the request.
+        context.Response.Headers.Location = $"{context.Request.PathBase}/iiif/3/images/{id}-{gen}/info.json";
+        return Results.StatusCode(StatusCodes.Status303SeeOther);
+    }
+
+    private static async Task<IResult> ServeImageInfoAsync(
+        int id, int gen, CommonageDbContext db, ArchiveProfile profile, HttpContext context, CancellationToken cancellationToken)
+    {
+        if (await FindZoomPhotoAsync(id, gen, db, profile, cancellationToken) is not { } photo)
+            return Results.NotFound();
+
+        var info = new Dictionary<string, object>
+        {
+            ["@context"] = "http://iiif.io/api/image/3/context.json",
+            ["id"] = IiifTiles.ServiceAddress(context.Request.BaseAddress(), id, gen),
+            ["type"] = "ImageService3",
+            ["protocol"] = "http://iiif.io/api/image",
+            ["profile"] = "level0",
+            ["width"] = photo.Layout.Width,
+            ["height"] = photo.Layout.Height,
+            ["sizes"] = photo.Layout.Sizes().Select(s => new { width = s.Width, height = s.Height }),
+            ["tiles"] = new[] { new { width = TileLayout.TileSize, scaleFactors = photo.Layout.ScaleFactors } },
+            ["preferredFormats"] = new[] { "jpg" },
+        };
+        Offer(context, photo.Curated);
+        return Results.Bytes(JsonSerializer.SerializeToUtf8Bytes(info), ImageInfoType, entityTag: photo.Tag("info"));
+    }
+
+    private static async Task<IResult> ServeTileAsync(
+        int id, int gen, string region, string size, CommonageDbContext db, IFileStorage storage, ArchiveProfile profile,
+        HttpContext context, CancellationToken cancellationToken)
+    {
+        if (await FindZoomPhotoAsync(id, gen, db, profile, cancellationToken) is not { } photo
+            || photo.Layout.Resolve(region, size, "0", "default.jpg") is not { } request)
+            return Results.NotFound();
+
+        var file = photo.File;
+        var (key, part) = request.Kind switch
+        {
+            TileRequestKind.Tile => (file.TileFolder(gen) + TileLayout.TileName(request.Scale, request.Column, request.Row),
+                $"{request.Scale}-{request.Column}-{request.Row}"),
+            TileRequestKind.Preview => (file.PreviewKey, "preview"),
+            _ => (file.TileSource == TileSource.Large ? file.LargeKey : file.PreviewKey, "full"),
+        };
+        Stream picture;
+        try
+        {
+            picture = storage.OpenRead(key);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return Results.NotFound();
+        }
+
+        Offer(context, photo.Curated);
+        return Results.Stream(picture, "image/jpeg", entityTag: photo.Tag(part));
     }
 
     /// <summary>Which previews are done, so a page can show them without a reload, and how many the archive still has to make.</summary>
