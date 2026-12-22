@@ -28,6 +28,7 @@ public class SettingsModel(
     private const long MaxRequestBytes = LogoImages.MaxBytes + (1024 * 1024);
 
     // The archive's standard blue, shown in the colour picker while no colour is chosen.
+    // uicheck: ignore T1: data, the value Bootstrap uses when no accent is chosen
     private const string StandardColor = "#0d6efd";
 
     [BindProperty]

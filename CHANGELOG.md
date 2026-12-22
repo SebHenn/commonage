@@ -7,7 +7,7 @@ version may change things that need attention when updating, and these notes say
 
 ### Design system
 
-- **Look.** The colours of the pages are now named roles (`docs/DESIGN.md`, generated into `wwwroot/css/tokens.css`) from the styleguide the project follows; the warm paper and dark ink are unchanged. Links are a little darker blue, so they pass 4.5:1 on white, the default focus ring is darker too, and with the "more contrast" setting of the system borders are stronger. Nothing is visible to visitors beyond that; dark mode and the rest of the styleguide follow.
+- **Look.** The colours of the pages are now named roles (`docs/DESIGN.md`, generated into `wwwroot/css/tokens.css`) from the styleguide the project follows; the warm paper and dark ink are unchanged. Links are a little darker blue, so they pass 4.5:1 on white, the default focus ring is darker too, and with the "more contrast" setting of the system borders are stronger. The gap above the sections of the start page is a little smaller, the demo banner and shadows use the style roles, and the marks in the curators' getting-started list are drawn icons instead of text characters. Dark mode and the rest of the styleguide follow.
 
 ### Fixes after a review of the screens
 

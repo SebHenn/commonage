@@ -190,6 +190,7 @@ else
                 </select>
             </div>
             @* The first button is what Enter in a field presses. A disabled one stops that, so nothing is changed by accident. *@
+            @* uicheck: ignore K2: hidden and disabled, never shown or announced *@
             <button type="submit" disabled hidden></button>
             <button type="submit" name="scope" value="selected" class="btn btn-outline-primary">@T["For the ticked items"]</button>
             <button type="submit" name="scope" value="all" class="btn btn-outline-primary">@T["For all in this list: {0}", Model.Items.TotalCount]</button>
