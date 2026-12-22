@@ -31,6 +31,7 @@
     {
         <link rel="canonical" href="@canonical" />
     }
+    @await RenderSectionAsync("Head", required: false)
     @if (ViewData["Record"] is Commonage.Web.Search.PublicItemRecord record)
     {
         @* Only a page that is visible gets here, so the address of the JSON is not given away for anything else. *@

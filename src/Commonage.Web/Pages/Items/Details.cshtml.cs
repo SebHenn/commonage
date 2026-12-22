@@ -1,5 +1,6 @@
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
+using Commonage.Web.Media;
 using Commonage.Web.Operations;
 using Commonage.Web.Search;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,12 @@ public class DetailsModel(CommonageDbContext db, ArchiveProfile profile, IString
 
     public ItemSurroundings Surroundings { get; private set; } = null!;
 
+    /// <summary>The photos of this item that can be zoomed, by file id: the address of each one's <c>info.json</c>. Empty while zoom is off.</summary>
+    public IReadOnlyDictionary<int, string> ZoomInfo { get; private set; } = new Dictionary<int, string>();
+
+    /// <summary>Whether the item has a manifest for other viewers: only items curators made, see <see cref="IiifManifest"/>.</summary>
+    public bool HasManifest { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(int id, CancellationToken cancellationToken)
     {
         var item = await db.VisibleItems
@@ -42,6 +49,15 @@ public class DetailsModel(CommonageDbContext db, ArchiveProfile profile, IString
         Record = PublicItemRecord.From(item, item.MediaFiles, await profile.GetAsync(), Request.BaseAddress(),
             await VisiblePeople.DeceasedOfItemAsync(db, item.Id, cancellationToken));
         Surroundings = await db.LoadSurroundingsAsync(item, cancellationToken);
+        var zoom = await profile.GetAsync();
+        if (zoom.OfferIiif && item.MediaLevel == MediaLevel.Everything)
+        {
+            // The same rule as the addresses themselves, so a button never leads to a 404.
+            var served = await IiifTiles.Served(db, zoom).Where(f => f.ArchiveItemId == item.Id).AsNoTracking()
+                .Select(f => new { f.Id, f.TileGeneration }).ToListAsync(cancellationToken);
+            ZoomInfo = served.ToDictionary(f => f.Id, f => $"{IiifTiles.ServiceAddress("", f.Id, f.TileGeneration)}/info.json");
+            HasManifest = served.Count > 0 && item.Contribution is null;
+        }
 
         Address = $"{Request.BaseAddress()}/items/{item.Id}";
         var identity = await profile.GetAsync();

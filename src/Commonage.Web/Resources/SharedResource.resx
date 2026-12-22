@@ -172,6 +172,7 @@
   <data name="Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="Clear filters" xml:space="preserve"><value>Clear filters</value></data>
   <data name="Clear this draft" xml:space="preserve"><value>Clear this draft</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Closed" xml:space="preserve"><value>Closed</value></data>
   <data name="Code from your authenticator app" xml:space="preserve"><value>Code from your authenticator app</value></data>
   <data name="Collection" xml:space="preserve"><value>Collection</value></data>
@@ -382,6 +383,7 @@
   <data name="I don't know who made it." xml:space="preserve"><value>I don't know who made it.</value></data>
   <data name="I know more about it" xml:space="preserve"><value>I know more about it</value></data>
   <data name="I made it myself, for example I took the picture when it happened." xml:space="preserve"><value>I made it myself, for example I took the picture when it happened.</value></data>
+  <data name="IIIF manifest" xml:space="preserve"><value>IIIF manifest</value></data>
   <data name="If the contributor asks" xml:space="preserve"><value>If the contributor asks</value></data>
   <data name="If you do not know yet, choosing that it is not checked is honest. A free licence is only yours to give for what you hold the rights to." xml:space="preserve"><value>If you do not know yet, choosing that it is not checked is honest. A free licence is only yours to give for what you hold the rights to.</value></data>
   <data name="If you keep {0} visible, visitors will also see {0} on the items of {1}." xml:space="preserve"><value>If you keep {0} visible, visitors will also see {0} on the items of {1}.</value></data>
@@ -609,6 +611,7 @@
   <data name="Number or address of the item" xml:space="preserve"><value>Number or address of the item</value></data>
   <data name="Number {0}" xml:space="preserve"><value>Number {0}</value></data>
   <data name="Of which originals: {0} in {1, plural, one {# file} other {# files}}. The rest are the picture sizes made from them." xml:space="preserve"><value>Of which originals: {0} in {1, plural, one {# file} other {# files}}. The rest are the picture sizes made from them.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="Offer zoom, and photos for other viewers (IIIF)" xml:space="preserve"><value>Offer zoom, and photos for other viewers (IIIF)</value></data>
   <data name="Oldest first" xml:space="preserve"><value>Oldest first</value></data>
   <data name="On each contribution you can remove their name and email address, mark it as withdrawn, or move the item to the bin and delete it there for good. Backups keep older copies until they are replaced." xml:space="preserve"><value>On each contribution you can remove their name and email address, mark it as withdrawn, or move the item to the bin and delete it there for good. Backups keep older copies until they are replaced.</value></data>
   <data name="On the contribution form, the title, date and description you type stay in your own browser for three days or until you send them, so that nothing is lost if you have to stop. They reach the archive only when you send the form, and you can clear them at any time." xml:space="preserve"><value>On the contribution form, the title, date and description you type stay in your own browser for three days or until you send them, so that nothing is lost if you have to stop. They reach the archive only when you send the form, and you can clear them at any time.</value><comment>Part of the privacy text an archive starts with. Please have a second translator review it.</comment></data>
@@ -1212,6 +1215,7 @@
   <data name="Visitors don't see this collection yet: it has no public items." xml:space="preserve"><value>Visitors don't see this collection yet: it has no public items.</value></data>
   <data name="Visitors find all places on a page of their own, once an item with the tag is published." xml:space="preserve"><value>Visitors find all places on a page of their own, once an item with the tag is published.</value></data>
   <data name="Visitors find the collections in this order." xml:space="preserve"><value>Visitors find the collections in this order.</value></data>
+  <data name="Visitors get a Zoom button on photos, which opens the photo in a viewer. For items you made yourselves, other archives and researchers can also open the photos in their own viewers through a link (IIIF). Items that contributors sent in zoom on this website only. The archive makes extra pictures of every photo, which takes disk space and some time, and no website can be stopped from reading the published photos of those items. Switch this on only if the archive is public on the internet." xml:space="preserve"><value>Visitors get a Zoom button on photos, which opens the photo in a viewer. For items you made yourselves, other archives and researchers can also open the photos in their own viewers through a link (IIIF). Items that contributors sent in zoom on this website only. The archive makes extra pictures of every photo, which takes disk space and some time, and no website can be stopped from reading the published photos of those items. Switch this on only if the archive is public on the internet.</value></data>
   <data name="Visitors see no item of this person." xml:space="preserve"><value>Visitors see no item of this person.</value></data>
   <data name="Visitors see this item in a story only while it is public. If you unpublish it or move it to the bin, it leaves the published stories, and a story with nothing left to show disappears for visitors." xml:space="preserve"><value>Visitors see this item in a story only while it is public. If you unpublish it or move it to the bin, it leaves the published stories, and a story with nothing left to show disappears for visitors.</value></data>
   <data name="Visitors see this item without its photos." xml:space="preserve"><value>Visitors see this item without its photos.</value></data>
@@ -1265,6 +1269,7 @@
   <data name="Who may see them" xml:space="preserve"><value>Who may see them</value></data>
   <data name="Who may see this person" xml:space="preserve"><value>Who may see this person</value></data>
   <data name="Who or what can be seen, where and when, and how it came to you." xml:space="preserve"><value>Who or what can be seen, where and when, and how it came to you.</value></data>
+  <data name="Whole photo" xml:space="preserve"><value>Whole photo</value></data>
   <data name="Why" xml:space="preserve"><value>Why</value></data>
   <data name="With an app on your phone, a password alone is not enough to log in as you." xml:space="preserve"><value>With an app on your phone, a password alone is not enough to log in as you.</value></data>
   <data name="Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
@@ -1306,6 +1311,10 @@
   <data name="Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it." xml:space="preserve"><value>Your text from earlier is back. Photos cannot be kept: please choose your {0, plural, one {photo} other {# photos}} again. Not your text? Clear it.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="ZIP file of an export" xml:space="preserve"><value>ZIP file of an export</value></data>
   <data name="ZIP file with the scans (optional)" xml:space="preserve"><value>ZIP file with the scans (optional)</value></data>
+  <data name="Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Zoom in" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Zoom into the photo" xml:space="preserve"><value>Zoom into the photo</value></data>
+  <data name="Zoom out" xml:space="preserve"><value>Zoom out</value></data>
   <data name="Zoom pictures" xml:space="preserve"><value>Zoom pictures</value></data>
   <data name="accessed {0}" xml:space="preserve"><value>accessed {0}</value></data>
   <data name="may be named publicly" xml:space="preserve"><value>may be named publicly</value></data>

@@ -151,8 +151,7 @@ and it continues after a restart. On a small server with many photos this can ta
 ### Zoom pictures
 
 For viewers that zoom into a photo, the archive can cut each photo into small square tiles of 512 pixels at several
-magnifications (static IIIF tiles). The setting `OfferIiif` in the settings is off by default and has no switch on the
-Settings page yet; while it is off, nothing is cut, the `/iiif` addresses answer "not found", and tiles that exist are removed in the background. While it is on,
+magnifications (static IIIF tiles). The setting "Offer zoom, and photos for other viewers (IIIF)" (`OfferIiif`, admins only, on the Settings page) is off by default; while it is off, nothing is cut, the `/iiif` addresses answer "not found", and tiles that exist are removed in the background. While it is on,
 the archive cuts them last of all, one photo at a time, only for photos of published items that show their media and
 only when the picture is bigger than one tile. A tile is made from the preview, or from the large copy when "large photos"
 is on, never from the original, so it carries no camera or location data.

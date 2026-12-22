@@ -113,6 +113,9 @@ public class SettingsModel(
         [Display(Name = "Let visitors open photos at a large size")]
         public bool LargePhotos { get; set; } = true;
 
+        [Display(Name = "Offer zoom, and photos for other viewers (IIIF)")]
+        public bool OfferIiif { get; set; }
+
         [Display(Name = "Ask visitors “Do you know more about this?” on each published item")]
         public bool AcceptVisitorNotes { get; set; }
 
@@ -154,6 +157,7 @@ public class SettingsModel(
             AllowSearchEngines = settings.AllowSearchEngines,
             RequireTwoFactor = settings.RequireTwoFactor,
             LargePhotos = settings.LargePhotos,
+            OfferIiif = settings.OfferIiif,
             AcceptVisitorNotes = settings.AcceptVisitorNotes,
             DefaultRightsUri = settings.DefaultRightsUri,
             ActivityLogKeptYears = settings.ActivityLogKeptYears ?? 0,
@@ -231,6 +235,7 @@ public class SettingsModel(
         settings.RequireTwoFactor = Input.RequireTwoFactor;
         var largePhotosChanged = Input.LargePhotos != settings.LargePhotos;
         settings.LargePhotos = Input.LargePhotos;
+        settings.OfferIiif = Input.OfferIiif;
         settings.AcceptVisitorNotes = Input.AcceptVisitorNotes;
         settings.DefaultRightsUri = string.IsNullOrEmpty(Input.DefaultRightsUri) ? null : Input.DefaultRightsUri;
         settings.PrivacyReviewed = Input.PrivacyReviewed;

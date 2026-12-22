@@ -301,8 +301,9 @@ warning on each update and updates are merged by hand until a new token is store
 ## Releasing
 
 1. In a pull request: raise `<Version>` in `Directory.Build.props`, give the `CHANGELOG.md` entry its date, and
-   update the version in docs/deployment.md (`git checkout vX.Y.Z`). Check Bootstrap, jQuery and jQuery Validation in
-   `wwwroot/lib` for security releases (Dependabot does not see them).
+   update the version in docs/deployment.md (`git checkout vX.Y.Z`). Check Bootstrap, jQuery, jQuery Validation and OpenSeadragon in
+   `wwwroot/lib` for security releases (Dependabot does not see them). OpenSeadragon stays on 5.0.1 until a newer release
+   no longer adds a `<style>` element, which the content security policy refuses (6.x does).
 2. After merging, tag the merge commit on `main` and push the tag. Do this soon: bug-fix releases are how security fixes
    reach servers, including rebuilt base images from Dependabot.
    `git tag -a v0.1.1 -m "Commonage 0.1.1" && git push origin v0.1.1`.

@@ -247,6 +247,8 @@ an edit, recordings, PDFs, people who may be living, `DefaultRightsUri` as `righ
 
 ## Viewer
 
+*Part 3 used OpenSeadragon 5.0.1: 6.x (6.1.1 checked) creates a `<style>` element, which `style-src 'self'` refuses.*
+
 - **OpenSeadragon** (BSD-3-Clause, fits AGPL-3.0), vendored at `wwwroot/lib/openseadragon/` with its `LICENSE` and one exact
   version (5.0.1 or the newest 5.x at the time of part 3, *to verify*), added to the hand check of `wwwroot/lib` in
   `docs/development.md` "Releasing", step 1. About 60 to 70 KB gzipped (*to verify*). No control images: our own buttons.
