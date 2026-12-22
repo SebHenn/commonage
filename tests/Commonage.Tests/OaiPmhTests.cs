@@ -130,6 +130,93 @@ public class OaiPmhTests(CommonageAppFactory app)
             Assert.DoesNotContain(hidden.Collection.Title, sets);
     }
 
+    private static ArchiveItem Published_(string title, DateTime stamp, Collection? collection = null, Action<ArchiveItem>? change = null)
+    {
+        var item = new ArchiveItem
+        {
+            Title = title, CreatedAt = stamp, UpdatedAt = stamp, Status = ItemStatus.Published, PublishedAt = stamp,
+            Collection = collection ?? new Collection { Title = TestData.Unique("Collection"), CreatedAt = stamp },
+        };
+        change?.Invoke(item);
+        return item;
+    }
+
+    [Fact]
+    public async Task A_list_in_pieces_returns_every_eligible_record_once_and_a_changed_token_is_refused()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        await OnAsync(archive);
+        var start = new DateTime(2030, 1, 1, 8, 0, 0, DateTimeKind.Utc);
+        var shared = new Collection { Title = TestData.Unique("Shared"), CreatedAt = start };
+        // More than one page, several with the same stamp, and some that are not records at all.
+        var eligible = Enumerable.Range(0, 230).Select(n => Published_($"Item {n}", start.AddHours(n / 7), shared)).ToList();
+        var left = new[]
+        {
+            Published_("Draft", start, shared, i => i.Status = ItemStatus.Draft),
+            Published_("Website only", start, shared, i => i.Contribution = new Contribution { ContributorName = "Erika", ConsentText = "I agree", Rights = RightsStatement.PermissionFromRightsHolder, ConsentCoversSharing = false }),
+        };
+        await archive.WithDbAsync(async db => { db.ArchiveItems.AddRange(eligible.Concat(left)); return await db.SaveChangesAsync(); });
+        using var visitor = archive.CreateClient();
+
+        var seen = new List<string>();
+        var reply = await AskAsync(visitor, "?verb=ListRecords&metadataPrefix=oai_dc");
+        var firstToken = reply.Descendants(Oai + "resumptionToken").Single().Value;
+        while (true)
+        {
+            seen.AddRange(reply.Descendants(Oai + "header").Select(h => h.Element(Oai + "identifier")!.Value));
+            var token = reply.Descendants(Oai + "resumptionToken").SingleOrDefault()?.Value;
+            if (string.IsNullOrEmpty(token))
+                break;
+            reply = await AskAsync(visitor, "?verb=ListRecords&resumptionToken=" + Uri.EscapeDataString(token));
+        }
+
+        Assert.Equal(eligible.Select(i => $"oai:archive.example.org:{i.Id}").Order(), seen.Order());
+        Assert.Equal(seen.Count, seen.Distinct().Count());
+        // Oldest change first, so a harvester that comes back with from= misses nothing.
+        Assert.Equal(eligible.OrderBy(i => i.PublishedAt).ThenBy(i => i.Id).Select(i => $"oai:archive.example.org:{i.Id}"), seen);
+
+        Assert.Equal("badResumptionToken", Error(await AskAsync(visitor, "?verb=ListRecords&resumptionToken=" + Uri.EscapeDataString(firstToken[..^2] + "AA"))));
+        Assert.Equal("badResumptionToken", Error(await AskAsync(visitor, "?verb=ListIdentifiers&resumptionToken=" + Uri.EscapeDataString(firstToken))));
+        Assert.Equal("badArgument", Error(await AskAsync(visitor, "?verb=ListRecords&metadataPrefix=oai_dc&resumptionToken=" + Uri.EscapeDataString(firstToken))));
+    }
+
+    [Fact]
+    public async Task Dates_and_sets_narrow_a_list_and_a_set_with_nothing_to_harvest_answers_like_one_that_does_not_exist()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        await OnAsync(archive);
+        var early = new DateTime(2030, 3, 10, 8, 0, 0, DateTimeKind.Utc);
+        var late = new DateTime(2030, 6, 20, 8, 0, 0, DateTimeKind.Utc);
+        var photos = new Collection { Title = TestData.Unique("Photos"), CreatedAt = early };
+        var letters = new Collection { Title = TestData.Unique("Letters"), CreatedAt = early };
+        var secret = new Collection { Title = TestData.Unique("Only drafts"), CreatedAt = early };
+        var a = Published_("Early photo", early, photos);
+        var b = Published_("Late photo", late, photos);
+        var c = Published_("Late letter", late, letters);
+        var d = Published_("Draft", late, secret, i => i.Status = ItemStatus.Draft);
+        await archive.WithDbAsync(async db => { db.ArchiveItems.AddRange(a, b, c, d); return await db.SaveChangesAsync(); });
+        using var visitor = archive.CreateClient();
+
+        async Task<string[]> Ids(string query) => (await AskAsync(visitor, "?verb=ListIdentifiers&metadataPrefix=oai_dc" + query))
+            .Descendants(Oai + "identifier").Where(e => e.Parent!.Name == Oai + "header").Select(e => e.Value.Split(':')[^1]).Order().ToArray();
+        string[] Expect(params ArchiveItem[] items) => items.Select(i => i.Id.ToString()).Order().ToArray();
+
+        Assert.Equal(Expect(a, b, c), await Ids(""));
+        Assert.Equal(Expect(b, c), await Ids("&from=2030-06-20"));
+        Assert.Equal(Expect(a), await Ids("&until=2030-03-10"));
+        Assert.Equal(Expect(a, b, c), await Ids("&until=9999-12-31"));
+        Assert.Equal(Expect(b, c), await Ids("&from=2030-06-01&until=2030-06-20"));
+        Assert.Equal(Expect(a, b), await Ids($"&set={photos.Id}"));
+
+        var unknown = await AskAsync(visitor, "?verb=ListIdentifiers&metadataPrefix=oai_dc&set=999999");
+        var onlyDrafts = await AskAsync(visitor, $"?verb=ListIdentifiers&metadataPrefix=oai_dc&set={secret.Id}");
+        Assert.Equal("noRecordsMatch", Error(unknown));
+        Assert.Equal(unknown.Descendants(Oai + "error").Single().ToString(), onlyDrafts.Descendants(Oai + "error").Single().ToString());
+        Assert.Equal("badArgument", Error(await AskAsync(visitor, "?verb=ListIdentifiers&metadataPrefix=oai_dc&from=2030-06-20&until=2030-01-01")));
+        Assert.Equal("badArgument", Error(await AskAsync(visitor, "?verb=ListIdentifiers&metadataPrefix=oai_dc&from=2030-06-20T10:00:00Z")));
+        Assert.Equal("badArgument", Error(await AskAsync(visitor, "?verb=ListRecords")));
+    }
+
     [Fact]
     public async Task Repeated_unknown_or_wrong_arguments_and_other_verbs_get_a_protocol_error()
     {

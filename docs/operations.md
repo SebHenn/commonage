@@ -156,8 +156,9 @@ addresses, or while "Let search engines list this archive" is off, `/oai` answer
 address. `PublicAddress` is the https address the archive has on the internet and names the items (`oai:<host>:<id>`); it is
 typed by an admin and never read from a request. `OaiContactAddress` is published to anyone who asks and kept by portals, so it
 should be the group's own mailbox. The three settings are left out of the archive export on purpose, so a copy of an archive
-starts with the records off. The first part offers `Identify`, `ListMetadataFormats`, `ListSets` and `GetRecord`; the lists come
-with the second part. Each address has 1200 requests an hour.
+starts with the records off. The verbs are `Identify`, `ListMetadataFormats`, `ListSets`, `GetRecord`, `ListIdentifiers` and `ListRecords`, with 100 records a
+page and resumption tokens that the archive signs (a restart of the archive with a new key ring makes older tokens invalid, which a
+harvester answers by starting again). Each address has 1200 requests an hour.
 
 ### Zoom pictures
 

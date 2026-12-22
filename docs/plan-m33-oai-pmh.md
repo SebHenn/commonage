@@ -1,6 +1,6 @@
 # Plan for M33: OAI-PMH
 
-Status: **planned on 2026-12-22, not started.** Two parts, each its own pull request, behind a setting that is **off by default**,
+Status: **planned on 2026-12-22; both parts built (0.10.0).** Two parts, each its own pull request, behind a setting that is **off by default**,
 so a release between the parts changes nothing for visitors. The `privacy-reviewer` agent reviews this plan and runs again after
 each part. Claims not checked in the code are marked *to verify*. Roadmap "Later", item 2: "OAI-PMH, off by default, limited by
 consent and rights".

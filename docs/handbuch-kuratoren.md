@@ -172,6 +172,20 @@ Internet öffentlich ist. Wird ein Eintrag zurückgezogen, enden seine Bilder in
 brauchen etwa so viel Platz wie die großen Kopien noch einmal und fehlen in Sicherungen; nach einer Wiederherstellung legt das
 Archiv sie neu an.
 
+## Datensätze für Bibliotheken und Forschungsportale anbieten
+
+Unter **Einstellungen** kann ein Admin „Bibliotheken und Forschungsportale dürfen die Datensätze veröffentlichter Objekte abholen
+(OAI-PMH)“ einschalten. Es ist zunächst aus und braucht zwei Adressen: die Adresse dieses Archivs im Internet (zum Beispiel
+`https://archiv.beispiel.org`) und eine E-Mail-Adresse, die **veröffentlicht** wird, jedem gezeigt, der danach fragt, und von den
+Portalen gespeichert. Nehmen Sie daher das Postfach der Gruppe, nicht das einer Person. Ein Portal holt dann unter `/oai` Titel,
+Beschreibung, Datum, Urheber, Rechte und Schlagwörter veröffentlichter Objekte ab, je 100, und fragt später nach dem, was sich
+geändert hat. Es bekommt, was der Feed „Neues in …“ ohnehin zeigt: nichts Unveröffentlichtes, nichts mit Sperrfrist oder im
+Papierkorb und kein Objekt, dessen Einsender nicht einer Weitergabe über diese Website hinaus zugestimmt hat.
+
+Was ein Portal einmal abgeholt hat, bleibt dort. Wenn Sie ein Objekt herausnehmen oder ein Einsender widerruft, bietet das Archiv
+es nicht mehr an, aber das Portal erfährt es nicht und kann seine Kopie behalten. Schalten Sie das nur ein, wenn das Archiv im
+Internet öffentlich ist. Ändern Sie die Adresse des Archivs später, sieht jedes Portal alle Objekte als neu.
+
 ## Rechte, Nennung und was nur Sie sehen
 
 Öffnen Sie bei einem Eintrag **Rechte und Nennung**:
