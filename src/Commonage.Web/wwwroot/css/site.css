@@ -88,23 +88,23 @@ label {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--commonage-focus-color, var(--ui-focus-ring-outer));
+  box-shadow: 0 0 0 0.1rem var(--ui-focus-ring-inner), 0 0 0 0.25rem var(--commonage-focus-color, var(--ui-focus-ring-outer));
 }
 
 a:focus-visible, summary:focus-visible {
   outline: .2rem solid var(--commonage-focus-color, var(--ui-focus-ring-outer));
   outline-offset: .15rem;
-  border-radius: .2rem;
+  border-radius: var(--ui-radius-xs);
 }
 
 /* The skip link moves focus to <main>; it needs no focus ring of its own. */
 main:focus {
-  outline: none;
+  outline: none; /* uicheck: ignore S2: main is only a target for the skip link, never a control */
 }
 
 /* The top of every page */
 .site-navbar {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+  box-shadow: 0 .25rem .75rem var(--ui-shadow-low);
 }
 
 /* Bootstrap keeps a wide screen's header on one line, whatever the size of the text. */
@@ -126,8 +126,8 @@ main:focus {
 .demo-notice {
   margin: 0;
   padding: .25rem .75rem;
-  background-color: #fff3cd;
-  color: #664d03;
+  background-color: var(--ui-warning-subtle);
+  color: var(--ui-warning-text);
   font-size: .8125rem;
   line-height: 1.4;
   text-align: center;
@@ -162,7 +162,7 @@ main:focus {
   background-color: var(--commonage-surface);
   border: 1px solid var(--commonage-border);
   border-radius: var(--commonage-radius);
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+  box-shadow: 0 .25rem .75rem var(--ui-shadow-medium);
 }
 
 .language-button {
@@ -247,7 +247,7 @@ main:focus {
 
 .item-card-title, .collection-card-title {
   display: block;
-  margin-block-start: .4rem;
+  margin-block-start: .375rem;
   line-height: 1.35;
 }
 
@@ -277,7 +277,7 @@ main:focus {
 }
 
 .home-section {
-  margin-block-start: 2.5rem;
+  margin-block-start: 2rem;
 }
 
 /* An item's page: the picture large, its story beside it on a wide screen and below it on a phone. */
@@ -331,7 +331,7 @@ main:focus {
   max-inline-size: 100%;
   block-size: auto;
   margin-inline: auto;
-  background-color: #fff;
+  background-color: #fff; /* uicheck: ignore T1: a page picture is paper, white in any theme */
 }
 
 .pdf-page figcaption {
@@ -487,8 +487,8 @@ main:focus {
   /* More specific than the screen rule for .poster, which comes later in this file. */
   main .poster {
     border: 0;
-    color: #000;
-    background: #fff;
+    color: var(--ui-text-primary);
+    background: var(--ui-surface-base);
   }
 
   /* The address under a printed page is the curators' page, which a poster on a wall must not show. */
@@ -723,7 +723,7 @@ main:focus {
   grid-template-columns: 5.5em 1fr 2.5em;
   align-items: center;
   gap: 0.5rem;
-  padding-block: 0.3rem;
+  padding-block: 0.25rem;
   min-block-size: 2rem;
   color: inherit;
   text-decoration: none;
@@ -907,4 +907,11 @@ li[dir="auto"] {
 /* Two photo cards abreast are too narrow to read with large text. The width is in rem, so it grows with the text. */
 [data-photo-card] {
   min-inline-size: min(100%, 10rem);
+}
+
+/* The done and to-do marks of the getting-started list sit on the text's baseline. */
+.getting-started-mark {
+  inline-size: 1em;
+  block-size: 1em;
+  vertical-align: -.125em;
 }

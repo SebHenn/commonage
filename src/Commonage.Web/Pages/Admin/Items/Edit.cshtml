@@ -154,6 +154,7 @@
                             </div>
                             <div class="mb-2">
                                 <label for="contributor-email" class="form-label">@T["Email address"]</label>
+                                @* uicheck: ignore P5: a curator edits someone else's address; their own autofill must not fill it *@
                                 <input id="contributor-email" name="contributorEmail" type="email" value="@contribution.ContributorEmail" class="form-control" autocomplete="off" />
                             </div>
                             <div class="mb-2">
