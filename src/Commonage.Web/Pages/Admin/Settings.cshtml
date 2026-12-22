@@ -171,6 +171,24 @@
             <div id="iiif-help" class="form-text">@T["Visitors get a Zoom button on photos, which opens the photo in a viewer. For items you made yourselves, other archives and researchers can also open the photos in their own viewers through a link (IIIF). Items that contributors sent in zoom on this website only. The archive makes extra pictures of every photo, which takes disk space and some time, and no website can be stopped from reading the published photos of those items. Switch this on only if the archive is public on the internet."]</div>
         </div>
         <div class="form-check mb-3">
+            <input asp-for="Input.OfferOai" class="form-check-input" aria-describedby="oai-help" />
+            <label asp-for="Input.OfferOai" class="form-check-label"></label>
+            <span asp-validation-for="Input.OfferOai" class="text-danger d-block"></span>
+            <div id="oai-help" class="form-text">@T["Libraries and research portals can then collect the records (title, description, date, credit, subjects) of published items from this archive, at /oai. They get what the “What is new” feed already shows: nothing unpublished, embargoed or in the bin, and no item whose contributor did not agree to sharing beyond this website. What a portal has collected stays with it, even after you take an item down. Switch this on only if the archive is public on the internet."]</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.PublicAddress" class="form-label"></label>
+            <input asp-for="Input.PublicAddress" class="form-control" type="url" inputmode="url" autocomplete="off" aria-describedby="public-address-help" />
+            <span asp-validation-for="Input.PublicAddress" class="text-danger d-block"></span>
+            <div id="public-address-help" class="form-text">@T["For example https://archive.example.org. It names the items to those who collect the records; if you change it later, they will see every item as a new one."]</div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.OaiContactAddress" class="form-label"></label>
+            <input asp-for="Input.OaiContactAddress" class="form-control" type="email" autocomplete="off" aria-describedby="oai-contact-help" />
+            <span asp-validation-for="Input.OaiContactAddress" class="text-danger d-block"></span>
+            <div id="oai-contact-help" class="form-text">@T["This address is shown to anyone who asks, and portals keep it. Use the group’s own mailbox, not a person’s."]</div>
+        </div>
+        <div class="form-check mb-3">
             <input asp-for="Input.AcceptVisitorNotes" class="form-check-input" aria-describedby="visitor-notes-help" />
             <label asp-for="Input.AcceptVisitorNotes" class="form-check-label"></label>
             <div id="visitor-notes-help" class="form-text">@T["Visitors can then send the curators more about an item, a correction, or a request to take it down. Only curators read it, under “Notes from visitors”. Name and email address are optional, and the privacy page should say that the archive keeps them."]</div>

@@ -148,6 +148,17 @@ the archive makes it for older photos in the background, whenever no new upload 
 and it continues after a restart. On a small server with many photos this can take hours, and the larger size adds about
 0.1 to 0.3 MB per photo to the disk.
 
+### Records for harvesters (OAI-PMH)
+
+Three settings (`OfferOai`, `PublicAddress`, `OaiContactAddress`, all on the Settings page) switch on `/oai`, where libraries and
+research portals collect the Dublin Core records of published items. It is off by default; while it is off, or without both
+addresses, or while "Let search engines list this archive" is off, `/oai` answers the same empty "not found" as any unknown
+address. `PublicAddress` is the https address the archive has on the internet and names the items (`oai:<host>:<id>`); it is
+typed by an admin and never read from a request. `OaiContactAddress` is published to anyone who asks and kept by portals, so it
+should be the group's own mailbox. The three settings are left out of the archive export on purpose, so a copy of an archive
+starts with the records off. The first part offers `Identify`, `ListMetadataFormats`, `ListSets` and `GetRecord`; the lists come
+with the second part. Each address has 1200 requests an hour.
+
 ### Zoom pictures
 
 For viewers that zoom into a photo, the archive can cut each photo into small square tiles of 512 pixels at several

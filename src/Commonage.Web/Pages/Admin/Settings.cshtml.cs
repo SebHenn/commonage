@@ -4,6 +4,7 @@ using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Media;
 using Commonage.Web.Operations;
+using Commonage.Web.Search;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -116,6 +117,17 @@ public class SettingsModel(
         [Display(Name = "Offer zoom, and photos for other viewers (IIIF)")]
         public bool OfferIiif { get; set; }
 
+        [Display(Name = "Let libraries and research portals collect the records of published items (OAI-PMH)")]
+        public bool OfferOai { get; set; }
+
+        [Display(Name = "The address of this archive on the internet")]
+        [StringLength(200)]
+        public string? PublicAddress { get; set; }
+
+        [Display(Name = "An email address that is published for those who collect the records")]
+        [StringLength(200)]
+        public string? OaiContactAddress { get; set; }
+
         [Display(Name = "Ask visitors “Do you know more about this?” on each published item")]
         public bool AcceptVisitorNotes { get; set; }
 
@@ -158,6 +170,9 @@ public class SettingsModel(
             RequireTwoFactor = settings.RequireTwoFactor,
             LargePhotos = settings.LargePhotos,
             OfferIiif = settings.OfferIiif,
+            OfferOai = settings.OfferOai,
+            PublicAddress = settings.PublicAddress,
+            OaiContactAddress = settings.OaiContactAddress,
             AcceptVisitorNotes = settings.AcceptVisitorNotes,
             DefaultRightsUri = settings.DefaultRightsUri,
             ActivityLogKeptYears = settings.ActivityLogKeptYears ?? 0,
@@ -192,6 +207,15 @@ public class SettingsModel(
             ModelState.AddModelError("Input.ActivityLogKeptYears", localizer["Please choose one of the times."]);
         if (Input.RejectedKeptMonths is { } months && months != 0 && !ArchiveSettings.RejectedMonthChoices.Contains(months))
             ModelState.AddModelError("Input.RejectedKeptMonths", localizer["Please choose one of the times."]);
+
+        var publicAddress = string.IsNullOrWhiteSpace(Input.PublicAddress) ? null : Input.PublicAddress.Trim().TrimEnd('/');
+        if (publicAddress is not null && !OaiAddresses.IsPublicAddress(publicAddress))
+            ModelState.AddModelError("Input.PublicAddress", localizer["Please type the address as https://example.org, without a path."]);
+        var oaiContact = string.IsNullOrWhiteSpace(Input.OaiContactAddress) ? null : Input.OaiContactAddress.Trim();
+        if (oaiContact is not null && !OaiAddresses.IsEmailAddress(oaiContact))
+            ModelState.AddModelError("Input.OaiContactAddress", localizer["Please type an email address."]);
+        if (Input.OfferOai && ModelState.IsValid && (publicAddress is null || oaiContact is null))
+            ModelState.AddModelError("Input.OfferOai", localizer["To offer the records, type the address of this archive and an email address for those who collect them."]);
 
         string? accent = null;
         if (!Input.UseStandardColor && !string.Equals(Input.AccentColor, StandardColor, StringComparison.OrdinalIgnoreCase))
@@ -236,6 +260,9 @@ public class SettingsModel(
         var largePhotosChanged = Input.LargePhotos != settings.LargePhotos;
         settings.LargePhotos = Input.LargePhotos;
         settings.OfferIiif = Input.OfferIiif;
+        settings.OfferOai = Input.OfferOai;
+        settings.PublicAddress = publicAddress;
+        settings.OaiContactAddress = oaiContact;
         settings.AcceptVisitorNotes = Input.AcceptVisitorNotes;
         settings.DefaultRightsUri = string.IsNullOrEmpty(Input.DefaultRightsUri) ? null : Input.DefaultRightsUri;
         settings.PrivacyReviewed = Input.PrivacyReviewed;

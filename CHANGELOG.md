@@ -5,6 +5,10 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### OAI-PMH, first part
+
+- **Records for libraries and research portals.** An admin can switch on "Let libraries and research portals collect the records of published items (OAI-PMH)" under Settings (off at first). It needs the archive's address on the internet and an email address that is published for those who collect the records. `/oai` then answers `Identify`, `ListMetadataFormats`, `ListSets` and `GetRecord` with simple Dublin Core, for exactly the items the "What is new" feed shows. The lists of records come with the next part. What a portal has collected stays with it.
+
 ### Under the hood
 
 - Roadmap: IIIF marked done; a note on two instances sharing one database and storage.

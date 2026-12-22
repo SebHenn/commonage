@@ -55,6 +55,27 @@ public class ArchiveSettingsTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task Records_for_harvesters_are_only_switched_on_with_an_address_of_the_archive_and_one_to_contact()
+    {
+        await using var archive = await NewArchiveAsync();
+        using var admin = await AdminAsync(archive);
+        using var visitor = archive.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(admin, new() { ["Input.OfferOai"] = "true" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/oai?verb=Identify")).StatusCode);
+
+        var wrong = new Dictionary<string, string> { ["Input.OfferOai"] = "true", ["Input.PublicAddress"] = "http://archive.example.org/path", ["Input.OaiContactAddress"] = "not an address" };
+        var refused = await (await SaveAsync(admin, wrong)).Content.ReadAsStringAsync();
+        Assert.Contains("without a path", refused);
+        Assert.Contains("Please type an email address.", refused);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/oai?verb=Identify")).StatusCode);
+
+        var saved = await SaveAsync(admin, new() { ["Input.OfferOai"] = "true", ["Input.PublicAddress"] = "https://archive.example.org/", ["Input.OaiContactAddress"] = "group@example.org" });
+        Assert.Contains("Your changes are saved.", await saved.Content.ReadAsStringAsync());
+        Assert.Contains("https://archive.example.org/oai", await visitor.GetStringAsync("/oai?verb=Identify"));
+    }
+
+    [Fact]
     public async Task Without_settings_the_archive_works_under_the_softwares_name()
     {
         await using var archive = await NewArchiveAsync();

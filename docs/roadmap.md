@@ -187,6 +187,7 @@ real pace over M7 and M8 before promising dates. Each milestone is a minor relea
 | **M29 Stories** ✅ | 4 | A curator puts text and items in order as a story. Visitors read it at `/stories/{id}`, and an item they may not see leaves no trace in it. Stories go to the bin like items. |
 | **M30 People** ✅ | 4 | People are entities, not tags: other names, a choice of who may see each person (only curators, has died, may be living), pages at `/people`, merge, split, bin and a handbook. Tags that named a person became people. |
 | **M31 Zoom and IIIF** ✅ | 3 | Photos zoom in a viewer on the item page (OpenSeadragon, vendored, nothing loaded until the button is pressed). For items curators made, other archives' viewers open the photos through IIIF manifests and static tiles. Off by default, an admin switch; contributors' items zoom on this website only. |
+| **M33 OAI-PMH** | 2 | With an address and a contact address given, libraries and research portals collect the Dublin Core records of published items at `/oai`, exactly the items the feed shows. Off by default. Part 1: setting and the single-record verbs; part 2: lists and resumption tokens. [plan-m33-oai-pmh.md](plan-m33-oai-pmh.md) |
 | **M32 Design system** | 3 | The look is written down in `DESIGN.md` as named tokens. Buttons, links, fields and cards have every state, each screen passes the styleguide's checklist, and the app follows the system's dark mode with a readable accent. |
 
 M22 to M28 were planned in November 2026, after M21, from the "Later" list. There are still no reports from groups or

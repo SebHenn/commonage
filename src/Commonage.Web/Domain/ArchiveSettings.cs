@@ -65,6 +65,18 @@ public class ArchiveSettings
     /// </summary>
     public bool OfferIiif { get; set; }
 
+    /// <summary>
+    /// Libraries and research portals may harvest the Dublin Core of published items at <c>/oai</c> (OAI-PMH). Off until an admin
+    /// turns it on, which needs <see cref="PublicAddress"/> and <see cref="OaiContactAddress"/>.
+    /// </summary>
+    public bool OfferOai { get; set; }
+
+    /// <summary>The address the group chose to publish for harvesters. Served to anyone, so it is personal data once it is a person's.</summary>
+    public string? OaiContactAddress { get; set; }
+
+    /// <summary>The https address of the archive on the internet, which names the items to harvesters (<c>oai:host:id</c>). Never read from a request.</summary>
+    public string? PublicAddress { get; set; }
+
     public static readonly int[] ActivityLogYearChoices = [1, 2, 5, 10];
     public static readonly int[] RejectedMonthChoices = [3, 6, 12, 24];
 }
