@@ -878,6 +878,7 @@
   <data name="Something went wrong" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Sort by" xml:space="preserve"><value>Sort by</value></data>
   <data name="Sort name" xml:space="preserve"><value>Sort name</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
   <data name="Source code" xml:space="preserve"><value>Source code</value></data>
   <data name="Spreadsheet, saved as CSV (UTF-8)" xml:space="preserve"><value>Spreadsheet, saved as CSV (UTF-8)</value></data>
   <data name="Start again" xml:space="preserve"><value>Start again</value></data>
@@ -888,6 +889,7 @@
   <data name="Stop sending" xml:space="preserve"><value>Stop sending</value></data>
   <data name="Stopped logging in with an authenticator app" xml:space="preserve"><value>Stopped logging in with an authenticator app</value></data>
   <data name="Stories" xml:space="preserve"><value>Stories</value></data>
+  <data name="Subjects" xml:space="preserve"><value>Subjects</value></data>
   <data name="Submitted" xml:space="preserve"><value>Submitted</value></data>
   <data name="Suggested because the contributor offered this themselves. Check that it is theirs to give before you publish: a free licence cannot be taken back from those who have already reused it." xml:space="preserve"><value>Suggested because the contributor offered this themselves. Check that it is theirs to give before you publish: a free licence cannot be taken back from those who have already reused it.</value></data>
   <data name="Suggested from what the contributor answered. They agreed to publication on this website, not to reuse by others, so only a free licence they gave you themselves should go further." xml:space="preserve"><value>Suggested from what the contributor answered. They agreed to publication on this website, not to reuse by others, so only a free licence they gave you themselves should go further.</value></data>

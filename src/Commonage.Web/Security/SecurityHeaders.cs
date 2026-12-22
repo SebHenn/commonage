@@ -35,8 +35,11 @@ public static class SecurityHeaders
             headers.XContentTypeOptions = "nosniff";
             var path = context.Request.Path;
             headers.ContentSecurityPolicy = path.StartsWithSegments("/contribute") ? ContributionFormPolicy
-                : path.StartsWithSegments("/media") || path.StartsWithSegments("/admin/media") ? PicturePolicy
+                : path.StartsWithSegments("/media") || path.StartsWithSegments("/admin/media") || path.StartsWithSegments("/iiif") ? PicturePolicy
                 : ContentSecurityPolicy;
+            // Search engines index the item's page, not its parts. Set here, so that a "not found" has it as well.
+            if (path.StartsWithSegments("/iiif"))
+                headers["X-Robots-Tag"] = "noindex";
             headers.XFrameOptions = "DENY";
             // Addresses can carry setup links; other sites never see them.
             headers["Referrer-Policy"] = "same-origin";

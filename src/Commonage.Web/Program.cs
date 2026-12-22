@@ -208,9 +208,11 @@ app.UseUploadGuard();
 
 app.MapArchiveHealth();
 app.MapMediaEndpoints();
+app.MapIiifImages();
 app.MapDateCheck();
 app.MapPublicFeeds();
 app.MapPublicItemJson();
+app.MapIiifManifests();
 app.MapBrandingEndpoints();
 app.MapStaticAssets();
 app.MapRazorPages()

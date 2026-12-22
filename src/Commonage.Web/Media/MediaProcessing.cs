@@ -277,6 +277,7 @@ public class MediaProcessor(
         file.TileRotation = renderedRotation;
         file.TileSourceVersion = MediaFile.CurrentTileSourceVersion;
         file.TileAttempts = 0;
+        file.TilesStamp = Guid.NewGuid();
         try
         {
             await db.SaveChangesAsync(cancellationToken);

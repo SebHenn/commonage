@@ -186,6 +186,7 @@ real pace over M7 and M8 before promising dates. Each milestone is a minor relea
 | **M28 Toward 1.0** ✅ | 3 | Commonage reads its own export, so archives can be merged. Dublin Core and a JSON alternate exist. A 1.0 checklist is written ([release-1.0.md](release-1.0.md)); not all of it is met yet. |
 | **M29 Stories** ✅ | 4 | A curator puts text and items in order as a story. Visitors read it at `/stories/{id}`, and an item they may not see leaves no trace in it. Stories go to the bin like items. |
 | **M30 People** ✅ | 4 | People are entities, not tags: other names, a choice of who may see each person (only curators, has died, may be living), pages at `/people`, merge, split, bin and a handbook. Tags that named a person became people. |
+| **M32 Design system** | 3 | The look is written down in `DESIGN.md` as named tokens. Buttons, links, fields and cards have every state, each screen passes the styleguide's checklist, and the app follows the system's dark mode with a readable accent. |
 
 M22 to M28 were planned in November 2026, after M21, from the "Later" list. There are still no reports from groups or
 testers, so the order is a judgement again: documents are the largest gap between what groups hold and what the app takes,
@@ -576,6 +577,18 @@ shows the years of its published items. M19 is complete.
 - A person is public only when their choice is not "Only curators", they are not in the bin and one of their items is public.
   Everyone starts as "Only curators". A person in the bin is not in search, in an export or in the log by name.
 - Decided: other names are hidden from visitors unless ticked; visitors never see a birth date of someone who may be living; a person without a visible item answers 404; there is no person facet in search and no link between a person and a contributor. The reasons are in the plan.
+
+**M32 Design system**
+
+- The dev-kit styleguide's rules apply (states, accessibility, forms, wording). Commonage keeps its own values: warm neutrals,
+  serif headings, system fonts and the group's accent colour. No switch to the guide's default theme.
+- Comes after M31 part 2 (routes and manifests, no screens) and before M31 part 3, so the viewer is built once on the new tokens.
+  Then 0.9.0.
+- *Part 1:* `docs/DESIGN.md` and the `--ui-*` roles, with Bootstrap's variables and `/branding.css` mapped onto them; no visible
+  redesign. *Part 2:* the checker's mechanical findings. *Part 3:* states of the components, forced colours, reduced motion,
+  print. *Part 4:* screens and words, screen by screen, German to match. *Part 5:* dark mode, following the system setting,
+  with no switch in the app.
+- The checker is not part of this repository, so it runs locally and not in CI. CI keeps the browser and axe tests.
 
 ### Rules for every milestone
 

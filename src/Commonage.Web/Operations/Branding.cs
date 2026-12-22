@@ -90,7 +90,7 @@ public static class BrandingEndpoints
 
         app.MapGet("/robots.txt", async (ArchiveProfile profile, HttpContext context) =>
             Results.Text((await profile.GetAsync()).AllowSearchEngines
-                ? $"User-agent: *\nDisallow: /Admin\nDisallow: /Account\nDisallow: /contribute\n\nSitemap: {context.Request.BaseAddress()}{PublicFeeds.SitemapPath}\n"
+                ? $"User-agent: *\nDisallow: /Admin\nDisallow: /Account\nDisallow: /contribute\nDisallow: /iiif\n\nSitemap: {context.Request.BaseAddress()}{PublicFeeds.SitemapPath}\n"
                 : "User-agent: *\nDisallow: /\n", "text/plain"));
     }
 }

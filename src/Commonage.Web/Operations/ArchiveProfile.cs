@@ -56,6 +56,7 @@ public sealed class ArchiveIdentity(ArchiveSettings settings, IReadOnlyList<Arch
     public bool AllowSearchEngines => settings.AllowSearchEngines;
     public bool RequireTwoFactor => settings.RequireTwoFactor;
     public bool LargePhotos => settings.LargePhotos;
+    public bool OfferIiif => settings.OfferIiif;
     public bool PrivacyReviewed => settings.PrivacyReviewed;
     public bool ImprintNotNeeded => settings.ImprintNotNeeded;
     public DateTime? RestoreTestedAt => settings.RestoreTestedAt;
@@ -75,6 +76,12 @@ public sealed class ArchiveIdentity(ArchiveSettings settings, IReadOnlyList<Arch
             ?? matching.FirstOrDefault(t => t.Language == settings.DefaultLanguage)
             ?? matching.FirstOrDefault())?.Text;
     }
+
+    /// <summary>
+    /// The text in every language it was written in, for an answer that is the same for every reader and may be cached.
+    /// </summary>
+    public IReadOnlyList<(string Language, string Text)> AllTexts(ArchiveTextKind kind) =>
+        texts.Where(t => t.Kind == kind).OrderBy(t => t.Language, StringComparer.Ordinal).Select(t => (t.Language, t.Text)).ToList();
 
     /// <summary>Changes when the colours change, so browsers fetch the stylesheet again.</summary>
     public string BrandingVersion => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(AccentColor ?? "")))[..12];

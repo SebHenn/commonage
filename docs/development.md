@@ -82,7 +82,7 @@ Only that copy is served to visitors, from `/media/{id}/audio` with range reques
 
 Previews are generated in the background with [NetVips](https://github.com/kleisauke/net-vips)
 (libvips). They are rotated upright and contain no EXIF, so GPS coordinates stay in the private
-original. `MediaProcessor` works through them one at a time. After the previews it cuts zoom pictures (`TileLayout`, `TileCutter`, `TileQueries`) from the preview or large copy into `tiles/{StorageId}/{generation}/`; the generation only ever grows, so an address is never reused, and `IFileStorage.DeleteFolder` accepts nothing but that folder shape. Nothing a single file does may leave its loop, because an
+original. `MediaProcessor` works through them one at a time. After the previews it cuts zoom pictures (`TileLayout`, `TileCutter`, `TileQueries`) from the preview or large copy into `tiles/{StorageId}/{generation}/`; the generation only ever grows, so an address is never reused, and `IFileStorage.DeleteFolder` accepts nothing but that folder shape. Tiles are served from `/iiif/3/images/{id}-{generation}/` in `Media/MediaEndpoints.cs`, and only through `IiifTiles.Served` (never from a folder that happens to exist, and never from `TileQueries.ToHaveTiles`, which is for cutting and includes embargoed items); `Search/IiifManifest.cs` lists them for items without a contribution. Nothing a single file does may leave its loop, because an
 exception there stops the whole app: any failure marks that file as failed. A file that kills the process leaves no
 exception behind, so each attempt is counted in `ProcessingAttempts` before the file is opened, and after three the file
 is given up without being opened again. Files come from anyone with a contribution link; `PreviewFailureTests` pins this.
@@ -220,6 +220,10 @@ to try it locally, set `COMMONAGE_DOMAIN=localhost` (Caddy then uses its own loc
 `wwwroot/css/site.css` starts with the design's tokens, on top of Bootstrap's variables, so `/branding.css` can override
 them. Use logical properties (`margin-inline-start`, `ms-*`), never left and right, and system fonts only. A new interface
 language is its resource file and one line in `SupportedLanguages.cs`, see [translating.md](translating.md#a-new-language).
+
+From M32 ([roadmap.md](roadmap.md)) the screens follow the dev-kit styleguide: its rules for states, accessibility, forms and
+wording apply, and `docs/DESIGN.md` (added in M32 part 1) wins over it for every value. Its checker, `uicheck.py`, is not part
+of this repository; run it with `--design docs/DESIGN.md` where it is installed.
 
 ## Forms
 

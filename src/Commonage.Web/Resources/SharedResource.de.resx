@@ -705,6 +705,7 @@
   <data name="Tag" xml:space="preserve"><value>Schlagwort</value></data>
   <data name="Tag: {0}" xml:space="preserve"><value>Schlagwort: {0}</value></data>
   <data name="Tagline" xml:space="preserve"><value>Untertitel</value></data>
+  <data name="Subjects" xml:space="preserve"><value>Schlagwörter</value></data>
   <data name="Tags" xml:space="preserve"><value>Schlagwörter</value></data>
   <data name="Tags the items already have stay." xml:space="preserve"><value>Schlagwörter, die die Einträge schon haben, bleiben.</value></data>
   <data name="Tags to add" xml:space="preserve"><value>Hinzuzufügende Schlagwörter</value></data>
@@ -1376,4 +1377,5 @@
   <data name="Restore {0}" xml:space="preserve"><value>{0} wiederherstellen</value></data>
   <data name="Delete for good: {0}" xml:space="preserve"><value>Endgültig löschen: {0}</value></data>
   <data name="Remove filter {0}" xml:space="preserve"><value>Filter {0} entfernen</value></data>
+  <data name="Source" xml:space="preserve"><value>Quelle</value></data>
 </root>

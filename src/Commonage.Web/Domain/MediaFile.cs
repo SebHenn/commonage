@@ -152,6 +152,12 @@ public class MediaFile
     /// </summary>
     public int TileSourceVersion { get; set; }
 
+    /// <summary>
+    /// Random, new with every cut. Part of the tiles' entity tag: after a database restore a generation number can come round again,
+    /// and a browser must not take the old picture for the new one. Not a time: tiles are cut before an embargo ends.
+    /// </summary>
+    public Guid TilesStamp { get; set; }
+
     /// <summary>How often cutting was begun, counted before the source is opened, as <see cref="ProcessingAttempts"/>.</summary>
     public int TileAttempts { get; set; }
 
