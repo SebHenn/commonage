@@ -18,7 +18,7 @@
     var showPeople = !compactHeader && currentPage != "/Error" && await Commonage.Web.Data.VisiblePeople.AnyAsync(Database, Context.RequestAborted);
 }
 <!DOCTYPE html>
-<html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")">
+<html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")" data-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -72,6 +72,7 @@
         <link rel="apple-touch-icon" href="/branding/@iconId/icon" />
     }
     <link rel="stylesheet" href="@(rightToLeft ? "/lib/bootstrap/dist/css/bootstrap.rtl.min.css" : "/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @if (identity.AccentColor is not null)
     {
