@@ -70,7 +70,7 @@ public class TagTests(CommonageAppFactory app)
         var people = await visitor.GetStringAsync("/people");
 
         Assert.Contains("href=\"/search?tag=Mill%20Street\">Mill Street</a>", places);
-        Assert.Contains("aria-label=\"2 items\">(2)</span>", places);
+        Assert.Contains("<span aria-hidden=\"true\">(2)</span><span class=\"visually-hidden\">2 items</span>", places);
         // /people lists the people curators recorded (M30), never tags: a person tag made by hand is on its items only.
         Assert.DoesNotContain("Karl Becker", people);
         Assert.DoesNotContain("Anna Krause", people);

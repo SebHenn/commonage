@@ -6,7 +6,7 @@
     ViewData["Title"] = Model.ItemId is null ? T["New item"] : T["Edit: {0}", ArchiveItem.ShownTitle(T, Model.SavedTitle ?? "")];
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="@(Model.Back ?? Commonage.Web.Search.AdminItemList.Page)">@T["Items"]</a></li>
     </ol>

@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.LinkId is null ? T["New contribution link"] : T["Edit contribution link"];
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="Index">@T["Contribution links"]</a></li>

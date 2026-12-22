@@ -4,7 +4,7 @@
     ViewData["Title"] = Model.CollectionId is null ? T["New collection"] : T["Edit collection"];
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/Collections/Index">@T["Collections"]</a></li>

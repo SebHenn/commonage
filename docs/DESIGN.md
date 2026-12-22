@@ -439,3 +439,7 @@ M32 part 5, which follows the system setting and has no switch.
 `python <styleguide>/tokens.py --design docs/DESIGN.md --out src/Commonage.Web/wwwroot/css/tokens.css --format css`.
 `tokens.py --check` fails if it is stale. The checker `uicheck.py --design docs/DESIGN.md` runs locally,
 not in CI.
+
+**Words.** The styleguide's word list prefers "Sign in"; Commonage keeps "Log in" / "Log out" (and "Anmelden" in German) because the handbook, the tests and the activity log use them, and nothing is confusing about them. Everything else follows the list.
+
+**Left out of M32 on purpose.** A transcript field for recordings and stored logo/page dimensions are data-model changes, not styling; field errors tied to their inputs with `aria-describedby` and a "forgot password" line on the sign-in page are separate small pieces of work (see `docs/roadmap.md`, Later).

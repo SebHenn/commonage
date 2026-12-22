@@ -7,7 +7,7 @@
     var material = (await Profile.GetAsync()).MaterialLanguage;
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/Items/Edit" asp-route-id="@Model.ItemId" lang="@material" dir="auto">@ArchiveItem.ShownTitle(T, Model.ItemTitle)</a></li>
     </ol>

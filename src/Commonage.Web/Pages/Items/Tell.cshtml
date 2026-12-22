@@ -6,7 +6,7 @@
     ViewData["Title"] = Model.Sent ? T["Thank you"] : T["Do you know more about this?"];
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Items/Details" asp-route-id="@Model.Item.Id" lang="@material" dir="auto">@Model.Item.Title</a></li>
     </ol>
@@ -71,7 +71,7 @@
                 <span asp-validation-for="Input.Email" class="text-danger"></span>
                 <div id="email-help" class="form-text">@T["Only if you would like an answer. Your name and email address are only used for that, and you can ask for them to be removed at any time."]</div>
             </div>
-            <button type="submit" class="btn btn-primary">@T["Send"]</button>
+            <button type="submit" class="btn btn-primary">@T["Send to the curators"]</button>
         </form>
     }
 </div>

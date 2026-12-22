@@ -669,7 +669,6 @@
   <data name="Search the archive" xml:space="preserve"><value>Archiv durchsuchen</value></data>
   <data name="Search this collection" xml:space="preserve"><value>Diese Sammlung durchsuchen</value></data>
   <data name="Search words" xml:space="preserve"><value>Suchbegriffe</value></data>
-  <data name="Send" xml:space="preserve"><value>Senden</value></data>
   <data name="Send in something else" xml:space="preserve"><value>Noch etwas einsenden</value></data>
   <data name="Sending stopped. Nothing is lost on this page: press Send when you want to try again." xml:space="preserve"><value>Senden abgebrochen. Auf dieser Seite geht nichts verloren: Drücken Sie auf „Senden“, wenn Sie es noch einmal versuchen möchten.</value></data>
   <data name="Sending: {0}" xml:space="preserve"><value>Wird gesendet: {0}</value></data>
@@ -828,7 +827,6 @@
   <data name="What may others do with it?" xml:space="preserve"><value>Was dürfen andere damit tun?</value></data>
   <data name="What may others do with your items, unless an item says otherwise?" xml:space="preserve"><value>Was dürfen andere mit Ihren Einträgen tun, wenn ein Eintrag nichts anderes sagt?</value></data>
   <data name="What others may do with this item. Choose a free licence only if whoever holds the rights really gave it." xml:space="preserve"><value>Was andere mit diesem Eintrag tun dürfen. Wählen Sie eine freie Lizenz nur, wenn sie wirklich von der Person stammt, die die Rechte hat.</value></data>
-  <data name="What this means" xml:space="preserve"><value>Was das bedeutet</value></data>
   <data name="What you are looking for, and who you are." xml:space="preserve"><value>Wonach Sie suchen und wer Sie sind.</value></data>
   <data name="What you are sending" xml:space="preserve"><value>Was Sie senden</value></data>
   <data name="When" xml:space="preserve"><value>Wann</value></data>
@@ -1378,4 +1376,9 @@
   <data name="Delete for good: {0}" xml:space="preserve"><value>Endgültig löschen: {0}</value></data>
   <data name="Remove filter {0}" xml:space="preserve"><value>Filter {0} entfernen</value></data>
   <data name="Source" xml:space="preserve"><value>Quelle</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>Brotkrumennavigation</value></data>
+  <data name="Main menu" xml:space="preserve"><value>Hauptmenü</value></data>
+  <data name="Send photos and details" xml:space="preserve"><value>Fotos und Angaben senden</value></data>
+  <data name="Send to the curators" xml:space="preserve"><value>An die Kuratoren senden</value></data>
+  <data name="What this licence means" xml:space="preserve"><value>Was diese Lizenz bedeutet</value></data>
 </root>

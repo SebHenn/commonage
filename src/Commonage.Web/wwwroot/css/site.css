@@ -235,7 +235,7 @@ main:focus {
 
 /* Fingers need more room than a mouse pointer. */
 @media (pointer: coarse) {
-  .tag-link, .language-button, .admin-nav .nav-link, .language-picker summary {
+  .tag-link, .btn-sm, .language-button, .admin-nav .nav-link, .language-picker summary {
     min-height: 2.75rem;
   }
 
@@ -389,6 +389,7 @@ main:focus {
   max-inline-size: 100%;
   block-size: auto;
   margin-inline: auto;
+  aspect-ratio: auto 1 / 1.414; /* A4 until the picture has loaded, so the page does not jump */
   background-color: #fff; /* uicheck: ignore T1: a page picture is paper, white in any theme */
 }
 
@@ -481,7 +482,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   gap: .35em;
-  min-height: 1.75rem;
+  min-height: 2rem;
   font-size: .875rem;
   font-weight: normal;
   text-decoration: none;
@@ -538,7 +539,7 @@ main:focus {
 
 /* On paper: the item, without what only works on a screen, and with where it came from. */
 @media print {
-  header, footer, .admin-nav, .breadcrumb, .btn, form, .no-print {
+  header, footer, .admin-nav, .breadcrumb, .btn, form:not([role="search"]), .no-print {
     display: none !important;
   }
 
@@ -972,4 +973,10 @@ li[dir="auto"] {
   inline-size: 1em;
   block-size: 1em;
   vertical-align: -.125em;
+}
+
+/* Footer links are small text; room around them keeps them easy to hit. */
+footer a {
+  display: inline-block;
+  padding-block: .5rem;
 }

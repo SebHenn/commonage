@@ -11,7 +11,7 @@
     ViewData["RecordOnly"] = Model.Item.MediaLevel == MediaLevel.RecordOnly;
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Collections/Index">@T["Collections"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Collections/Details" asp-route-id="@Model.Item.CollectionId">@Model.Item.Collection.Title</a></li>

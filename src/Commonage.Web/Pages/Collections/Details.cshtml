@@ -9,7 +9,7 @@
     ViewData["LinkPreview"] = new LinkPreview(Model.Collection.Title, LinkPreview.Shorten(Model.Collection.Description), address);
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Collections/Index">@T["Collections"]</a></li>
     </ol>
