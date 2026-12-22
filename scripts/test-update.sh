@@ -121,12 +121,30 @@ migrations() {
 
 wait_for_page() {
     tries=0
-    until curl -kfsS https://localhost/ 2>/dev/null | grep -q "Mill Street"; do
+    until curl -kfsS https://localhost:$https_port/ 2>/dev/null | grep -q "Mill Street"; do
         tries=$((tries + 1))
         [ "$tries" -lt 60 ] || fail "the archive does not answer through Caddy"
         sleep 2
     done
 }
+
+# Some runners have a process of their own on 127.0.0.2:443, which keeps Caddy from taking 0.0.0.0:443 ("address already in use").
+# Then the archive of this test uses 8080 and 8443 instead. The files of the release under test are not changed: an extra
+# compose file in the checkout (untracked, so the update script does not mind) moves the ports.
+https_port=443
+# TEST_UPDATE_ALTERNATE_PORTS=1 takes this path on any machine, to try it.
+if [ -n "${TEST_UPDATE_ALTERNATE_PORTS:-}" ] || { ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null || netstat -an 2>/dev/null; } | grep -qE '[:.]443[[:space:]]'; then
+    https_port=8443
+    echo "Port 443 is taken on this machine; the test archive uses 8080 and 8443."
+    cat > compose.test-ports.yaml <<'EOF'
+services:
+  caddy:
+    ports: !override
+      - "8080:80"
+      - "8443:443"
+EOF
+    export COMPOSE_FILE="$COMPOSE_FILE:compose.test-ports.yaml"
+fi
 
 echo "Starting $previous with the demo content..."
 # This step has failed on the runners now and then, with nothing printed. Its output is kept, shown when it fails, and the start
@@ -136,7 +154,7 @@ if ! docker compose up -d --no-build >"$start_log" 2>&1; then
     echo "docker compose could not start $previous; trying once more. Its output:" >&2
     cat "$start_log" >&2
     # The usual cause on the runners is "port 443 already in use"; this says by what.
-    { sudo -n ss -ltnp 2>/dev/null || ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null; } | grep -E ':(80|443)[[:space:]]' >&2 || true
+    { sudo -n ss -ltnp 2>/dev/null || ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null || netstat -an 2>/dev/null; } | grep -E ':(80|443)[[:space:]]' >&2 || true
     docker ps --all --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' >&2 || true
     sleep 5
     docker compose up -d --no-build >"$start_log" 2>&1 || { cat "$start_log" >&2; fail "docker compose could not start $previous"; }
@@ -207,7 +225,7 @@ grep -q '^COMMONAGE_VERSION=9.0.0' .env || fail ".env does not name the new vers
 readable=$(docker compose exec -T db psql --username=commonage --dbname=commonage -Atc \
     "select count(*) from \"DataProtectionKeys\" where \"Xml\" like '%requiresEncryption=\"true\"%'" | tr -d '\r')
 [ "$readable" = 0 ] || fail "$readable login keys in the database are still readable without the key"
-curl -kfsS https://localhost/search | grep -q "Flood in Mill Street" || fail "the content did not survive the update"
+curl -kfsS https://localhost:$https_port/search | grep -q "Flood in Mill Street" || fail "the content did not survive the update"
 [ "$(database_major)" = "$expected_major" ] || fail "the database is on PostgreSQL $(database_major), not $expected_major"
 [ "$(item_count)" = "$items_before" ] || fail "the items did not survive the update ($(item_count), were $items_before)"
 if [ "$major_before" != "$expected_major" ]; then
@@ -230,6 +248,6 @@ sh scripts/restore.sh --yes "$old_backup" >/dev/null
 wait_for_page
 [ "$(running_image)" = "$image:9.0.0" ] || fail "the new image does not run after the restore, but $(running_image)"
 [ "$(migrations)" = "$migrations_current" ] || fail "the database from the backup was not upgraded ($(migrations) migrations, the new version has $migrations_current)"
-curl -kfsS https://localhost/search | grep -q "Flood in Mill Street" || fail "the content of the old backup did not come back"
+curl -kfsS https://localhost:$https_port/search | grep -q "Flood in Mill Street" || fail "the content of the old backup did not come back"
 
 echo "The update works."
