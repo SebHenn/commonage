@@ -43,6 +43,39 @@ public class AccessibilityTests(BrowserFixture app)
         await CheckAsync(page, app.Resolve(path));
     }
 
+    public static TheoryData<string> PublicPagePaths() => OnePerPath(PublicPages());
+
+    public static TheoryData<string> CuratorPagePaths() => OnePerPath(CuratorPages());
+
+    private static TheoryData<string> OnePerPath(TheoryData<string, int> pages)
+    {
+        var data = new TheoryData<string>();
+        foreach (var row in pages)
+            if ((int)row[1]! == 1280)
+                data.Add((string)row[0]!);
+        return data;
+    }
+
+    // The look follows the system's dark setting; axe then measures every text against the dark roles.
+    [Theory]
+    [MemberData(nameof(PublicPagePaths))]
+    public async Task A_public_page_is_readable_in_dark_mode(string path)
+    {
+        var page = await app.NewPageAsync();
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await CheckAsync(page, app.Resolve(path));
+        Assert.Equal("dark", await page.EvaluateAsync<string>("getComputedStyle(document.documentElement).colorScheme"));
+    }
+
+    [Theory]
+    [MemberData(nameof(CuratorPagePaths))]
+    public async Task A_curator_page_is_readable_in_dark_mode(string path)
+    {
+        var page = await app.LogInAsync();
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await CheckAsync(page, app.Resolve(path));
+    }
+
     [Theory]
     [MemberData(nameof(MainPages))]
     public async Task A_page_works_from_right_to_left(string path)

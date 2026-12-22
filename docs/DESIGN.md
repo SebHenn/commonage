@@ -432,8 +432,7 @@ display face (`ui-serif` headings), accent (Bootstrap's blue, darkened to pass 4
 **Fonts.** System fonts only; no web font covers every script. Sizes stay in `rem` so text scaling
 works; the token sizes in `px` are the reference, not what ships.
 
-**Dark mode.** The dark values are the baseline's with the accent re-derived. They are not used until
-M32 part 5, which follows the system setting and has no switch.
+**Dark mode.** Follows the system setting (`prefers-color-scheme`) and has no switch, so it works without JavaScript. The dark values are the baseline's with the accent re-derived. A group's own accent keeps its fill on buttons; links, outlines and focus rings use a lighter shade (`AccentColor.ReadableOnDark`), so they read on the dark page. Bootstrap's own variables are mapped onto the roles in `site.css`.
 
 **Tokens.** `src/Commonage.Web/wwwroot/css/tokens.css` is generated:
 `python <styleguide>/tokens.py --design docs/DESIGN.md --out src/Commonage.Web/wwwroot/css/tokens.css --format css`.
