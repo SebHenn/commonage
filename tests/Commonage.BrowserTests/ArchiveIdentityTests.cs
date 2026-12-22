@@ -46,7 +46,8 @@ public class ArchiveIdentityTests(BrowserFixture app)
         }
 
         await page.GotoAsync("/search");
-        Assert.Equal("rgb(13, 110, 253)", await BackgroundOfAsync(page, "main form button.btn-primary"));
+        // The standard accent: --ui-accent-solid in tokens.css, darker than Bootstrap's blue so white text passes 4.5:1.
+        Assert.Equal("rgb(0, 81, 196)", await BackgroundOfAsync(page, "main form button.btn-primary"));
     }
 
     [Fact]

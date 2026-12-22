@@ -21,6 +21,23 @@ public class DesignTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task A_focused_field_and_button_still_show_a_ring_in_forced_colours()
+    {
+        var page = await app.NewPageAsync();
+        await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+        await page.GotoAsync("/search");
+
+        // The ring is a shadow, which forced colours remove; an outline (transparent, then drawn in the system colour) stays.
+        foreach (var selector in new[] { "main input[type=search], main input[name=q]", "main button[type=submit], main .btn" })
+        {
+            await page.Locator(selector).First.FocusAsync();
+            var outline = await page.Locator(selector).First.EvaluateAsync<string>("e => getComputedStyle(e).outlineStyle + ' ' + getComputedStyle(e).outlineWidth");
+            Assert.DoesNotContain("none", outline);
+            Assert.DoesNotContain(" 0px", outline);
+        }
+    }
+
+    [Fact]
     public async Task The_language_menu_closes_with_escape_and_when_clicking_elsewhere()
     {
         var page = await app.NewPageAsync();
