@@ -238,6 +238,38 @@ public class IiifTests(CommonageAppFactory app) : IDisposable
     }
 
     [Fact]
+    public async Task The_item_page_offers_zoom_to_photos_with_tiles_and_the_manifest_only_for_items_curators_made()
+    {
+        await using var archive = await ArchiveAsync();
+        var curated = await PhotoAsync(archive, Item());
+        var sentIn = await PhotoAsync(archive, Item(i => i.Contribution = Contributor(sharing: true)));
+        var recordOnly = await PhotoAsync(archive, Item(i => i.MediaLevel = MediaLevel.RecordOnly));
+        var untiled = await PhotoAsync(archive, Item(), cut: false);
+        using var visitor = archive.CreateClient();
+
+        async Task<string> PageAsync(MediaFile file) => await visitor.GetStringAsync($"/items/{file.ArchiveItemId}");
+        string Zoom(MediaFile file) => $"data-zoom=\"{Service(file)}/info.json\"";
+
+        var curatedPage = await PageAsync(curated);
+        Assert.Contains(Zoom(curated), curatedPage);
+        Assert.Contains($"/iiif/3/items/{curated.ArchiveItemId}/manifest", curatedPage);
+
+        // What a contributor sent in zooms here, and is not offered to other viewers.
+        var sentInPage = await PageAsync(sentIn);
+        Assert.Contains(Zoom(sentIn), sentInPage);
+        Assert.DoesNotContain("/manifest", sentInPage);
+
+        Assert.DoesNotContain("data-zoom", await PageAsync(recordOnly));
+        Assert.DoesNotContain("data-zoom", await PageAsync(untiled));
+        Assert.DoesNotContain("/manifest", await PageAsync(untiled));
+
+        await SettingsAsync(archive, s => s.OfferIiif = false);
+        var off = await PageAsync(curated);
+        Assert.DoesNotContain("data-zoom", off);
+        Assert.DoesNotContain("/manifest", off);
+    }
+
+    [Fact]
     public async Task Photos_sent_in_by_visitors_zoom_on_this_site_but_are_not_offered_to_others()
     {
         await using var archive = await ArchiveAsync();

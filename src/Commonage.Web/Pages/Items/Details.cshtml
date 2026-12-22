@@ -9,6 +9,15 @@
     ViewData["Record"] = Model.Record;
     ViewData["People"] = Model.NamedPeople;
     ViewData["RecordOnly"] = Model.Item.MediaLevel == MediaLevel.RecordOnly;
+    ViewData["Zoom"] = Model.ZoomInfo;
+    ViewData["IiifManifest"] = Model.HasManifest ? $"/iiif/3/items/{Model.Item.Id}/manifest" : null;
+}
+
+@section Head {
+    @if (Model.HasManifest)
+    {
+        <link rel="alternate" type="application/ld+json;profile=&quot;http://iiif.io/api/presentation/3/context.json&quot;" href="/iiif/3/items/@Model.Item.Id/manifest" />
+    }
 }
 
 <nav aria-label="@T["Breadcrumb"]">
@@ -18,7 +27,7 @@
     </ol>
 </nav>
 
-<partial name="_ItemArticle" model="Model.Item" />
+<partial name="_ItemArticle" model="Model.Item" view-data="ViewData" />
 
 @{
     var around = Model.Surroundings;

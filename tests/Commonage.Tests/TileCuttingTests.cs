@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NetVips;
 
 namespace Commonage.Tests;
@@ -441,9 +442,11 @@ public class TileCuttingTests(CommonageAppFactory app) : IDisposable
 
         // A restore without the tiles: the database says they exist, the disk has none.
         Directory.Delete(Path.Combine(_root, "tiles", file.StorageId.ToString("N")), recursive: true);
+        // A restart is one host after the other: two live processors on the same files would cut over each other.
+        await archive.Services.GetServices<IHostedService>().OfType<MediaProcessor>().Single().StopAsync(CancellationToken.None);
         await using var restarted = archive.WithWebHostBuilder(_ => { });
         Assert.NotNull(restarted.Services);
-        var recut = await UntilAsync(archive, file, f => f.TileGeneration == 2 && f.TilesPresent, wake: true);
+        var recut = await UntilAsync(restarted, file, f => f.TileGeneration == 2 && f.TilesPresent, wake: true);
 
         Assert.True(File.Exists(TilePath(file, recut.TileGeneration, "1-0-0.jpg")));
         Assert.False(Directory.Exists(Path.Combine(_root, "tiles", orphan)));

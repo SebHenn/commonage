@@ -16,6 +16,8 @@
     var rights = Model.RightsUri ?? identity.DefaultRightsUri;
     // What curators and contributors wrote is in the material's language, which may not be the reader's.
     var material = identity.MaterialLanguage;
+    // Photos that can be zoomed (the archive offers it, and this photo has its pictures): file id to the address of its info.json.
+    var zoom = ViewData["Zoom"] as IReadOnlyDictionary<int, string>;
 }
 
 <article class="item-layout @(Model.MediaFiles.Count > 0 ? "item-layout-with-media" : "")">
@@ -102,6 +104,11 @@
                     {
                         <img src="@mediaAddress/@file.Id/preview" alt="@alt" lang="@altLanguage" width="@file.PreviewWidth" height="@file.PreviewHeight"
                              class="media-preview rounded" loading="@picture" fetchpriority="@(number == 1 ? "high" : "auto")" />
+                    }
+                    @if (zoom is not null && zoom.TryGetValue(file.Id, out var zoomInfo))
+                    {
+                        @* Shown by site.js: without it, the picture and "Open at full size" are all there is. *@
+                        <button type="button" hidden class="btn btn-outline-primary btn-sm mt-2 d-print-none" data-zoom="@zoomInfo" data-zoom-label="@alt">@T["Zoom"]</button>
                     }
                     @if (count > 1 || file.Caption is not null)
                     {
@@ -207,5 +214,22 @@
                 </details>
             </div>
         }
+        @if (ViewData["IiifManifest"] is string manifest)
+        {
+            <p class="small mt-3 mb-0 d-print-none"><a href="@manifest" rel="alternate" type="application/ld+json">@T["IIIF manifest"]</a></p>
+        }
     </div>
 </article>
+@if (zoom is { Count: > 0 })
+{
+    @* One viewer for the page; site.js opens it with the chosen photo. Closed, a dialog shows nothing, so without JavaScript nothing changes. *@
+    <dialog class="zoom-dialog" data-zoom-dialog aria-label="@T["Zoom into the photo"]">
+        <div class="zoom-bar">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-zoom-in>@T["Zoom in"]</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-zoom-out>@T["Zoom out"]</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-zoom-home>@T["Whole photo"]</button>
+            <button type="button" class="btn btn-sm btn-primary ms-auto" data-zoom-close>@T["Close"]</button>
+        </div>
+        <div class="zoom-area" data-zoom-area role="img" tabindex="0"></div>
+    </dialog>
+}

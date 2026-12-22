@@ -285,3 +285,31 @@ window.addEventListener('beforeunload', event => {
     if ([...unsavedForms].some(form => form.hasAttribute('data-warn-unsaved')) && !sendingUnsavedForm)
         event.preventDefault();
 });
+
+// Zoom: the buttons are hidden until here. The viewer (OpenSeadragon and zoom.js) is fetched on the first press, not before.
+{
+    const zoomButtons = document.querySelectorAll('button[data-zoom]');
+    let viewerLoaded = null;
+    const addScript = source => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = source;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(source));
+        document.head.append(script);
+    });
+    if (typeof HTMLDialogElement === 'function') {
+        for (const button of zoomButtons) {
+            button.hidden = false;
+            button.addEventListener('click', async () => {
+                try {
+                    viewerLoaded ??= addScript('/lib/openseadragon/openseadragon.min.js').then(() => addScript('/js/zoom.js'));
+                    await viewerLoaded;
+                    window.CommonageZoom.open(button);
+                } catch {
+                    viewerLoaded = null;
+                    button.hidden = true;
+                }
+            });
+        }
+    }
+}

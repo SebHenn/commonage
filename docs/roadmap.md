@@ -186,6 +186,7 @@ real pace over M7 and M8 before promising dates. Each milestone is a minor relea
 | **M28 Toward 1.0** ✅ | 3 | Commonage reads its own export, so archives can be merged. Dublin Core and a JSON alternate exist. A 1.0 checklist is written ([release-1.0.md](release-1.0.md)); not all of it is met yet. |
 | **M29 Stories** ✅ | 4 | A curator puts text and items in order as a story. Visitors read it at `/stories/{id}`, and an item they may not see leaves no trace in it. Stories go to the bin like items. |
 | **M30 People** ✅ | 4 | People are entities, not tags: other names, a choice of who may see each person (only curators, has died, may be living), pages at `/people`, merge, split, bin and a handbook. Tags that named a person became people. |
+| **M31 Zoom and IIIF** ✅ | 3 | Photos zoom in a viewer on the item page (OpenSeadragon, vendored, nothing loaded until the button is pressed). For items curators made, other archives' viewers open the photos through IIIF manifests and static tiles. Off by default, an admin switch; contributors' items zoom on this website only. |
 | **M32 Design system** | 3 | The look is written down in `DESIGN.md` as named tokens. Buttons, links, fields and cards have every state, each screen passes the styleguide's checklist, and the app follows the system's dark mode with a readable accent. |
 
 M22 to M28 were planned in November 2026, after M21, from the "Later" list. There are still no reports from groups or
@@ -577,6 +578,12 @@ shows the years of its published items. M19 is complete.
 - A person is public only when their choice is not "Only curators", they are not in the bin and one of their items is public.
   Everyone starts as "Only curators". A person in the bin is not in search, in an export or in the log by name.
 - Decided: other names are hidden from visitors unless ticked; visitors never see a birth date of someone who may be living; a person without a visible item answers 404; there is no person facet in search and no link between a person and a contributor. The reasons are in the plan.
+
+**M31 Zoom and IIIF**
+
+- Plan: [plan-m31-iiif.md](plan-m31-iiif.md). Part 1 tiles, part 2 routes and manifests, part 3 the viewer, the setting and the handbook.
+- Decided: OpenSeadragon 5.0.1 (6.x injects a `<style>` element, which the content security policy refuses; the policy is not loosened);
+  no Mirador or Universal Viewer; zoom on the item page also for contributors' items, the manifest and CORS only for items curators made.
 
 **M32 Design system**
 

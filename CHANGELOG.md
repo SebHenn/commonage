@@ -5,6 +5,10 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Zoom and IIIF
+
+- **Zoom.** An admin can switch on "Offer zoom, and photos for other viewers (IIIF)" under Settings (off at first). Photos then get a "Zoom" button that opens them in a viewer on the page (OpenSeadragon, kept in the archive's own files and fetched only when the button is pressed; without JavaScript nothing changes). The archive makes extra pictures of every photo in the background; they take disk space, are left out of backups and are made again after a restore. For items curators made, the item page links an IIIF manifest and other archives' viewers can open the photos; items that contributors sent in zoom on this website only. Updating needs nothing.
+
 ### Design system
 
 - **Dark mode.** The pages follow the system's dark setting, for visitors and curators alike; there is no switch to flip. Text, buttons, alerts and chips use the dark roles, and a colour the group chose is lightened for links and outlines so it still reads on a dark page (buttons keep the chosen colour). Every page is checked for contrast in dark mode by the browser tests. The alerts, warnings and chips in light mode take their colours from the same roles, so they shift a little.

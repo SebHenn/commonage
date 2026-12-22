@@ -139,6 +139,19 @@ download one of its models (the "small" model is a good start) and run, for exam
 `whisper-cli -m ggml-small.bin -l de -f interview.wav -otxt`. It needs a WAV file at 16 kHz; `ffmpeg -i interview.mp3 -ar 16000
 -ac 1 interview.wav` makes one. Read the result through while listening: names and dialect words are often wrong. Paste it into the
 description and untick the box once it is checked.
+## Zooming and other viewers
+
+Under **Settings**, an admin can switch on "Offer zoom, and photos for other viewers (IIIF)". It is off at first. Once it is on,
+the archive makes extra pictures of every photo in the background (a few minutes for a small archive; the System page shows how
+far it is), and visitors see a "Zoom" button under each photo that has them. The button opens the photo in a viewer with
+"Zoom in", "Zoom out" and "Whole photo"; Escape or "Close" ends it. Without JavaScript the button is not there, and the photo
+and "Open at full size" work as before.
+
+For items **you made yourselves**, other archives and researchers can also open the photos in their own IIIF viewers: the item
+page has a link "IIIF manifest". Items that a contributor sent in zoom on this website only, because their agreement was to this
+website. A copy of a manifest elsewhere cannot be taken back, and the photos stay readable by any website, so switch this on
+only if the archive is public on the internet. Unpublishing an item stops its pictures within ten minutes. The extra pictures
+take about as much disk as the large copies again, and they are left out of backups; after a restore the archive makes them again.
 
 ## Rights, credit and what only you see
 

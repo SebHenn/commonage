@@ -156,6 +156,22 @@ starten Sie zum Beispiel `whisper-cli -m ggml-small.bin -l de -f gespraech.wav -
 `ffmpeg -i gespraech.mp3 -ar 16000 -ac 1 gespraech.wav` erzeugt eine. Lesen Sie das Ergebnis beim Zuhören durch: Namen und Mundartwörter
 sind oft falsch. Fügen Sie es in die Beschreibung ein und nehmen Sie den Haken heraus, sobald es geprüft ist.
 
+## Vergrößern und andere Betrachter
+
+Unter **Einstellungen** kann ein Admin „Zoom anbieten und Fotos für andere Betrachter (IIIF)“ einschalten. Anfangs ist das aus.
+Danach legt das Archiv im Hintergrund zusätzliche Bilder von jedem Foto an (bei einem kleinen Archiv einige Minuten; die Seite
+„System“ zeigt, wie weit es ist), und Besucher sehen unter jedem Foto, das sie hat, einen Knopf „Vergrößern“. Er öffnet das Foto
+in einem Betrachter mit „Hineinzoomen“, „Herauszoomen“ und „Ganzes Foto“; Esc oder „Schließen“ beendet ihn. Ohne JavaScript
+fehlt der Knopf, und das Foto und „In voller Größe öffnen“ funktionieren wie bisher.
+
+Bei Einträgen, die **Sie selbst angelegt haben**, können auch andere Archive und Forschende die Fotos in ihren eigenen
+IIIF-Betrachtern öffnen: Die Eintragsseite hat dafür den Link „IIIF-Manifest“. Einträge, die Mitwirkende eingeschickt haben,
+lassen sich nur auf dieser Website vergrößern, weil deren Einverständnis dieser Website galt. Eine Kopie eines Manifests anderswo
+lässt sich nicht zurückholen, und die Fotos bleiben für jede Website lesbar. Schalten Sie das also nur ein, wenn das Archiv im
+Internet öffentlich ist. Wird ein Eintrag zurückgezogen, enden seine Bilder innerhalb von zehn Minuten. Die zusätzlichen Bilder
+brauchen etwa so viel Platz wie die großen Kopien noch einmal und fehlen in Sicherungen; nach einer Wiederherstellung legt das
+Archiv sie neu an.
+
 ## Rechte, Nennung und was nur Sie sehen
 
 Öffnen Sie bei einem Eintrag **Rechte und Nennung**:

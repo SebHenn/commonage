@@ -36,6 +36,36 @@ public sealed class BrowserFixture : WebApplicationFactory<Program>, IAsyncLifet
     /// <summary>The page for moving the items of the first person who has died, with its first item ticked.</summary>
     public string MovePath { get; private set; } = "";
 
+    /// <summary>Switches zoom on or off the way the Settings page does, and (on) waits until the photos of this item have their zoom pictures.</summary>
+    public async Task SetZoomAsync(bool on, int itemId = 0)
+    {
+        await using (var connection = new NpgsqlConnection(_db.GetConnectionString()))
+        {
+            await connection.OpenAsync();
+            await using var command = new NpgsqlCommand("""update "ArchiveSettings" set "OfferIiif" = @on""", connection);
+            command.Parameters.AddWithValue("on", on);
+            await command.ExecuteNonQueryAsync();
+        }
+        Services.GetRequiredService<Commonage.Web.Operations.ArchiveProfile>().Forget();
+        if (!on)
+            return;
+
+        var deadline = DateTime.UtcNow.AddSeconds(90);
+        while (true)
+        {
+            Services.GetRequiredService<Commonage.Web.Media.MediaProcessingQueue>().LookThroughOlderFilesAgain();
+            await using var connection = new NpgsqlConnection(_db.GetConnectionString());
+            await connection.OpenAsync();
+            await using var query = new NpgsqlCommand("""select count(*) from "MediaFiles" where "ArchiveItemId" = @item and "TilesPresent" and "ContentType" like 'image/%'""", connection);
+            query.Parameters.AddWithValue("item", itemId);
+            if ((long)(await query.ExecuteScalarAsync())! > 0)
+                return;
+            if (DateTime.UtcNow > deadline)
+                throw new TimeoutException("The zoom pictures were not made in time.");
+            await Task.Delay(500);
+        }
+    }
+
     /// <summary>How many contributions with this title have arrived, and how many photos they have together.</summary>
     public async Task<(long Contributions, long Photos)> CountContributionsAsync(string title)
     {
