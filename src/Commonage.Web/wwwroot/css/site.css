@@ -89,6 +89,64 @@ label {
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
   box-shadow: 0 0 0 0.1rem var(--ui-focus-ring-inner), 0 0 0 0.25rem var(--commonage-focus-color, var(--ui-focus-ring-outer));
+  /* Forced colours remove shadows; a transparent outline is shown there in the system's colour. */
+  outline: .2rem solid transparent;
+}
+
+/* The default accent, from the roles in tokens.css: white text on it passes 4.5:1, and each state has its own fill.
+   An archive's own colour (/branding.css, loaded after this file) replaces all of it. */
+:root {
+  --bs-primary: var(--ui-accent-solid);
+  --bs-primary-rgb: 0, 81, 196;
+  --bs-link-color-rgb: 0, 76, 184;
+  --bs-link-hover-color-rgb: 0, 68, 168;
+  --commonage-focus-color: var(--ui-focus-ring-outer);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ui-accent-solid);
+  --bs-btn-border-color: var(--ui-accent-solid);
+  --bs-btn-hover-bg: var(--ui-accent-solid-hover);
+  --bs-btn-hover-border-color: var(--ui-accent-solid-hover);
+  --bs-btn-active-bg: var(--ui-accent-solid-pressed);
+  --bs-btn-active-border-color: var(--ui-accent-solid-pressed);
+  --bs-btn-disabled-bg: var(--ui-accent-solid);
+  --bs-btn-disabled-border-color: var(--ui-accent-solid);
+  --bs-btn-focus-shadow-rgb: 0, 81, 196;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ui-accent-text);
+  --bs-btn-border-color: var(--ui-accent-solid);
+  --bs-btn-hover-bg: var(--ui-accent-solid);
+  --bs-btn-hover-border-color: var(--ui-accent-solid);
+  --bs-btn-active-bg: var(--ui-accent-solid-hover);
+  --bs-btn-active-border-color: var(--ui-accent-solid-hover);
+  --bs-btn-disabled-color: var(--ui-accent-text);
+  --bs-btn-disabled-border-color: var(--ui-accent-solid);
+  --bs-btn-focus-shadow-rgb: 0, 81, 196;
+}
+
+.nav {
+  --bs-nav-link-color: var(--ui-text-link);
+  --bs-nav-link-hover-color: var(--ui-accent-solid-hover);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--ui-accent-solid);
+}
+
+.pagination {
+  --bs-pagination-color: var(--ui-text-link);
+  --bs-pagination-hover-color: var(--ui-accent-solid-hover);
+  --bs-pagination-focus-color: var(--ui-accent-solid-hover);
+  --bs-pagination-active-bg: var(--ui-accent-solid);
+  --bs-pagination-active-border-color: var(--ui-accent-solid);
+}
+
+.form-check-input:checked {
+  background-color: var(--ui-accent-solid);
+  border-color: var(--ui-accent-solid);
 }
 
 a:focus-visible, summary:focus-visible {
