@@ -127,6 +127,7 @@
   <data name="Birth name" xml:space="preserve"><value>Birth name</value></data>
   <data name="Born" xml:space="preserve"><value>Born</value></data>
   <data name="Born: {0}" xml:space="preserve"><value>Born: {0}</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>Breadcrumb</value></data>
   <data name="Browse by tag" xml:space="preserve"><value>Browse by tag</value></data>
   <data name="Browse the archive" xml:space="preserve"><value>Browse the archive</value></data>
   <data name="Can also manage accounts, export the archive and read the activity log." xml:space="preserve"><value>Can also manage accounts, export the archive and read the activity log.</value></data>
@@ -470,6 +471,7 @@
   <data name="Lost your phone and your recovery codes? An admin can turn the app off for your account." xml:space="preserve"><value>Lost your phone and your recovery codes? An admin can turn the app off for your account.</value></data>
   <data name="Made people from tags" xml:space="preserve"><value>Made people from tags</value></data>
   <data name="Made with {0}" xml:space="preserve"><value>Made with {0}</value></data>
+  <data name="Main menu" xml:space="preserve"><value>Main menu</value></data>
   <data name="Making zoom pictures waits until there is more free space on the disk." xml:space="preserve"><value>Making zoom pictures waits until there is more free space on the disk.</value></data>
   <data name="Manage archive" xml:space="preserve"><value>Manage archive</value></data>
   <data name="Many contributions were sent from your network in the last hour. Please try again later." xml:space="preserve"><value>Many contributions were sent from your network in the last hour. Please try again later.</value></data>
@@ -821,9 +823,10 @@
   <data name="Search this collection" xml:space="preserve"><value>Search this collection</value></data>
   <data name="Search words" xml:space="preserve"><value>Search words</value></data>
   <data name="See what the curators ask about" xml:space="preserve"><value>See what the curators ask about</value></data>
-  <data name="Send" xml:space="preserve"><value>Send</value></data>
   <data name="Send in something else" xml:space="preserve"><value>Send in something else</value></data>
+  <data name="Send photos and details" xml:space="preserve"><value>Send photos and details</value></data>
   <data name="Send something in" xml:space="preserve"><value>Send something in</value></data>
+  <data name="Send to the curators" xml:space="preserve"><value>Send to the curators</value></data>
   <data name="Sending stopped. Nothing is lost on this page: press Send when you want to try again." xml:space="preserve"><value>Sending stopped. Nothing is lost on this page: press Send when you want to try again.</value></data>
   <data name="Sending: {0}" xml:space="preserve"><value>Sending: {0}</value></data>
   <data name="Sending: {0} of {1}" xml:space="preserve"><value>Sending: {0} of {1}</value></data>
@@ -1241,7 +1244,7 @@
   <data name="What others may do with this item. Choose a free licence only if whoever holds the rights really gave it." xml:space="preserve"><value>What others may do with this item. Choose a free licence only if whoever holds the rights really gave it.</value></data>
   <data name="What the cell says" xml:space="preserve"><value>What the cell says</value></data>
   <data name="What the export says" xml:space="preserve"><value>What the export says</value></data>
-  <data name="What this means" xml:space="preserve"><value>What this means</value></data>
+  <data name="What this licence means" xml:space="preserve"><value>What this licence means</value></data>
   <data name="What visitors get" xml:space="preserve"><value>What visitors get</value></data>
   <data name="What visitors sent through “Do you know more about this?” on an item. It is not shown publicly: write what is worth keeping into the item, then mark the note as dealt with." xml:space="preserve"><value>What visitors sent through “Do you know more about this?” on an item. It is not shown publicly: write what is worth keeping into the item, then mark the note as dealt with.</value></data>
   <data name="What whoever runs the server should keep an eye on. Visitors and uptime monitors that open /health learn only whether all is well, not what follows here." xml:space="preserve"><value>What whoever runs the server should keep an eye on. Visitors and uptime monitors that open /health learn only whether all is well, not what follows here.</value></data>

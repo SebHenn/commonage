@@ -90,7 +90,7 @@
                     <ul class="list-unstyled d-flex flex-wrap gap-2">
                         @foreach (var tag in Model.Tags.Where(t => !string.Equals(t.Name, Model.Tag, StringComparison.OrdinalIgnoreCase)))
                         {
-                            <li><a href="@Request.WithQueryValue("tag", tag.Name)" class="badge rounded-pill text-bg-light border tag-link">@tag.Name <span class="text-muted">@tag.Count</span></a></li>
+                            <li><a href="@Request.WithQueryValue("tag", tag.Name)" class="badge rounded-pill text-bg-light border tag-link">@tag.Name <span class="text-muted" aria-hidden="true">@tag.Count</span><span class="visually-hidden">@T.Plural("{0, plural, one {# item} other {# items}}", tag.Count)</span></a></li>
                         }
                     </ul>
                 }

@@ -385,7 +385,7 @@ public partial class PersonVisibilityMatrixTests(CommonageAppFactory app)
         Assert.Contains("href=\"/people\">All people</a>", home);
         Assert.Contains($"href=\"/people/{s.DeceasedKey}\"", people);
         Assert.Contains($"href=\"/people/{s.LivingKey}\"", people);
-        Assert.Contains("aria-label=\"1 item\">(1)</span>", people);
+        Assert.Contains("<span aria-hidden=\"true\">(1)</span><span class=\"visually-hidden\">1 item</span>", people);
         Assert.DoesNotContain(s.Deceased.Marked, people);
     }
 }

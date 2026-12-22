@@ -613,6 +613,8 @@ reading Commonage's own export moved into M23 to M28 above, and stories into M29
    **OCR for typed documents** as an opt-in container. **Near-duplicates** through a perceptual hash.
 6. **"Move to a new item"**, for a contribution that turns out to be two things, **photo descriptions from contributors**, and
    **captions in the search**, which only looks at an item's own fields so far.
+7. **Left over from the styleguide audit (M32):** a transcript or text alternative for recordings, form errors tied to their
+   fields (`aria-describedby`, `aria-invalid`), stored logo dimensions, and a "forgot password" line on the sign-in page.
 
 ### Not planned
 

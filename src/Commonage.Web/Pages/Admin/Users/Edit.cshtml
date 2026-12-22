@@ -7,7 +7,7 @@
     ViewData["Title"] = Model.Account is null ? T["New account"] : T["Account"];
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/Index">@T["Manage archive"]</a></li>
         <li class="breadcrumb-item"><a asp-page="Index">@T["Accounts"]</a></li>

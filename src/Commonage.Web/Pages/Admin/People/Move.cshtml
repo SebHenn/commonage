@@ -9,7 +9,7 @@
     var confirming = Model.Target is not null || Model.NewName is not null;
 }
 
-<nav aria-label="breadcrumb">
+<nav aria-label="@T["Breadcrumb"]">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-page="/Admin/People/Index">@T["People"]</a></li>
         <li class="breadcrumb-item"><a asp-page="/Admin/People/Edit" asp-route-id="@source.Id" lang="@material" dir="auto">@source.Name</a></li>
