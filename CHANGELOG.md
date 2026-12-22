@@ -5,6 +5,10 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Design system
+
+- **Look.** The colours of the pages are now named roles (`docs/DESIGN.md`, generated into `wwwroot/css/tokens.css`) from the styleguide the project follows; the warm paper and dark ink are unchanged. Links are a little darker blue, so they pass 4.5:1 on white, the default focus ring is darker too, and with the "more contrast" setting of the system borders are stronger. Nothing is visible to visitors beyond that; dark mode and the rest of the styleguide follow.
+
 ### Fixes after a review of the screens
 
 - **Contribution form.** The thanks page now keeps your reference in its address (`/contribute/<link>/thanks/<reference>`), shows the title and the number of photos that arrived, and never a name, email address or status; it is not indexed or stored, and looking up references is limited per address. The rights question says whose rights it is when you photographed or scanned an old picture. If the page is left after photos were chosen, the draft remembers how many, and the contact link opens in a new tab so the form is not lost. A long upload shows the time left and asks the phone to stay awake where it can. Forgetting the consent moves the focus to the box.
