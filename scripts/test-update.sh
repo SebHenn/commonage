@@ -135,6 +135,9 @@ start_log="$work/start.log"
 if ! docker compose up -d --no-build >"$start_log" 2>&1; then
     echo "docker compose could not start $previous; trying once more. Its output:" >&2
     cat "$start_log" >&2
+    # The usual cause on the runners is "port 443 already in use"; this says by what.
+    { sudo -n ss -ltnp 2>/dev/null || ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null; } | grep -E ':(80|443)[[:space:]]' >&2 || true
+    docker ps --all --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' >&2 || true
     sleep 5
     docker compose up -d --no-build >"$start_log" 2>&1 || { cat "$start_log" >&2; fail "docker compose could not start $previous"; }
 fi
