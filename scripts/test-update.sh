@@ -129,7 +129,15 @@ wait_for_page() {
 }
 
 echo "Starting $previous with the demo content..."
-docker compose up -d --no-build >/dev/null 2>&1
+# This step has failed on the runners now and then, with nothing printed. Its output is kept, shown when it fails, and the start
+# is tried once more before the test gives up.
+start_log="$work/start.log"
+if ! docker compose up -d --no-build >"$start_log" 2>&1; then
+    echo "docker compose could not start $previous; trying once more. Its output:" >&2
+    cat "$start_log" >&2
+    sleep 5
+    docker compose up -d --no-build >"$start_log" 2>&1 || { cat "$start_log" >&2; fail "docker compose could not start $previous"; }
+fi
 wait_for_page
 migrations_before=$(migrations)
 major_before=$(database_major)
