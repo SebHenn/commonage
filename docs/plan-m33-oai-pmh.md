@@ -29,8 +29,8 @@ Changed after the privacy review (see "Changes after the review" at the end).
 
 - **Setting `OfferOai`** (admin only, off at first) with a required **`OaiContactAddress`**. The protocol makes `Identify` carry an
   `adminEmail` that anyone can read and aggregators keep for good, so: a warning at the field that it is published, a syntax
-  check, XML escaping, the audit entry says "changed" without the value, it is never shown on a regular page and is not part of
-  `ArchiveIdentity`, and the export decision is stated (left out: it is a publishing choice of this installation).
+  check, XML escaping, the audit entry says "changed" without the value, it is never shown on a regular page and is read only by `/oai`
+  (it sits on `ArchiveIdentity`, which every view can reach, so a template must never print it), and the export decision is stated (left out: it is a publishing choice of this installation).
 - **One address, `/oai`**, GET only (POST answers 405). Unknown, repeated or missing arguments answer `badArgument`. Verbs
   `Identify`, `ListMetadataFormats`, `ListSets`, `ListIdentifiers`, `ListRecords`, `GetRecord`; format `oai_dc` only. With the
   setting off the address answers the same 404 as an unknown address (not protocol XML).
@@ -46,8 +46,7 @@ Changed after the privacy review (see "Changes after the review" at the end).
   rule `Visibility` uses, republishing counts as becoming visible again). Edits made before that day are hidden. An edit that
   does not touch `ArchiveItem.UpdatedAt` (consent turning on, a tag or collection renamed, a person becoming deceased, a file
   becoming Ready, a media level change, `OfferOai` switched on) is not seen by incremental harvests; the docs say a harvester
-  re-harvests in full after such changes. `earliestDatestamp` is computed over eligible items only, and is the day the setting
-  was switched on if there are none.
+  re-harvests in full after such changes. `earliestDatestamp` is computed over eligible items only, and is today if there are none (a day that moves).
 - **Deleted records: `deletedRecord` is `no`.** A binned, unpublished or consent-withdrawn item disappears from the lists. Anything
   already harvested stays with the harvester: this is a limit, written in `docs/security.md` and in the curator text ("what a
   harvester has taken cannot be called back"). A content-free tombstone (id and date only) is a decision for a later part,

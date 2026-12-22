@@ -212,6 +212,7 @@ app.MapIiifImages();
 app.MapDateCheck();
 app.MapPublicFeeds();
 app.MapPublicItemJson();
+app.MapOaiPmh();
 app.MapIiifManifests();
 app.MapBrandingEndpoints();
 app.MapStaticAssets();

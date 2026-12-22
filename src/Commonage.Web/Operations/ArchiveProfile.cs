@@ -57,6 +57,9 @@ public sealed class ArchiveIdentity(ArchiveSettings settings, IReadOnlyList<Arch
     public bool RequireTwoFactor => settings.RequireTwoFactor;
     public bool LargePhotos => settings.LargePhotos;
     public bool OfferIiif => settings.OfferIiif;
+    public bool OfferOai => settings.OfferOai;
+    public string? OaiContactAddress => settings.OaiContactAddress;
+    public string? PublicAddress => settings.PublicAddress;
     public bool PrivacyReviewed => settings.PrivacyReviewed;
     public bool ImprintNotNeeded => settings.ImprintNotNeeded;
     public DateTime? RestoreTestedAt => settings.RestoreTestedAt;

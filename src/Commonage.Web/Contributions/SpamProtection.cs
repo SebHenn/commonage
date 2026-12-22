@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Threading.RateLimiting;
 using Commonage.Web.Forms;
 using Commonage.Web.Identity;
+using Commonage.Web.Search;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -68,6 +69,14 @@ public static class SpamProtection
                     return RateLimitPartition.GetFixedWindowLimiter(
                         "thanks " + context.Connection.RemoteIpAddress,
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromHours(1) });
+                }
+
+                // Harvesters page through the archive; a varied query would get past any cache, so each address has its own budget.
+                if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path.StartsWithSegments(OaiPmh.Path))
+                {
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        "oai " + context.Connection.RemoteIpAddress,
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = 1200, Window = TimeSpan.FromHours(1) });
                 }
 
                 if (!HttpMethods.IsPost(context.Request.Method))

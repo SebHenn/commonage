@@ -26,7 +26,7 @@ public class EndpointAccessTests(CommonageAppFactory app)
         // Zoom pictures and manifests (IIIF) of published items, only while an admin has switched them on, see IiifTests.
         "/iiif/3/images/{id:int}-{gen:int}", "/iiif/3/images/{id:int}-{gen:int}/info.json",
         "/iiif/3/images/{id:int}-{gen:int}/{region}/{size}/0/default.jpg", "/iiif/3/items/{id:int}/manifest",
-        "/branding.css", "/branding/{id:guid}/{variant}", "/robots.txt", "/feed.xml", "/sitemap.xml", "/health", "/date-check",
+        "/branding.css", "/branding/{id:guid}/{variant}", "/robots.txt", "/feed.xml", "/sitemap.xml", "/oai", "/health", "/date-check",
         // Open to whoever has the link.
         "/contribute/{token}", "/contribute/{token}/thanks/{reference?}", "/Account/SetPassword",
         "/Account/Login", "/Account/LoginTwoFactor", "/Account/Logout", "/Account/AccessDenied",

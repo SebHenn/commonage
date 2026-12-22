@@ -204,7 +204,13 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<Guid?>("LogoId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("OaiContactAddress")
+                        .HasColumnType("text");
+
                     b.Property<bool>("OfferIiif")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("OfferOai")
                         .HasColumnType("boolean");
 
                     b.Property<string>("OtherContentLanguages")
@@ -213,6 +219,9 @@ namespace Commonage.Web.Data.Migrations
 
                     b.Property<bool>("PrivacyReviewed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("PublicAddress")
+                        .HasColumnType("text");
 
                     b.Property<int?>("RejectedKeptMonths")
                         .HasColumnType("integer");
