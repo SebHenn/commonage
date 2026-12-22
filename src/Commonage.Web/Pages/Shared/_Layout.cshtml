@@ -18,7 +18,7 @@
     var showPeople = !compactHeader && currentPage != "/Error" && await Commonage.Web.Data.VisiblePeople.AnyAsync(Database, Context.RequestAborted);
 }
 <!DOCTYPE html>
-<html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")" data-theme="light">
+<html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -83,7 +83,7 @@
 <body class="d-flex flex-column min-vh-100">
     <a href="#main" class="visually-hidden-focusable position-absolute top-0 start-0 z-3 m-2 p-2 bg-white border rounded">@T["Skip to content"]</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom site-navbar" aria-label="@T["Main menu"]">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom site-navbar" aria-label="@T["Main menu"]">
             <div class="container">
                 <a class="navbar-brand text-wrap" asp-area="" asp-page="/Index">
                     @if (identity.LogoId is { } logoId)

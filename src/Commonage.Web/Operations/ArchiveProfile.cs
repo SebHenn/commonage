@@ -152,6 +152,8 @@ public static class AccentColor
             return "";
         var (hover, active) = (Scale(color, 0.85), Scale(color, 0.7));
         var (main, darker, darkest) = (Hex(color), Hex(hover), Hex(active));
+        var light = ReadableOnDark(color);
+        var lighter = ReadableOnDark(Mix(light, 0.85));
         return $$"""
             :root {
               --bs-primary: {{main}};
@@ -202,8 +204,51 @@ public static class AccentColor
               background-color: {{main}};
               border-color: {{main}};
             }
+            /* On a dark page the colour itself is too dark to read as text, so links and outlines use a lighter shade of it. */
+            @media (prefers-color-scheme: dark) {
+              :root {
+                --bs-primary-rgb: {{Rgb(light)}};
+                --bs-link-color: {{Hex(light)}};
+                --bs-link-color-rgb: {{Rgb(light)}};
+                --bs-link-hover-color: {{Hex(lighter)}};
+                --bs-link-hover-color-rgb: {{Rgb(lighter)}};
+                --commonage-focus-color: {{Hex(light)}};
+              }
+              .btn-outline-primary {
+                --bs-btn-color: {{Hex(light)}};
+                --bs-btn-border-color: {{Hex(light)}};
+                --bs-btn-disabled-color: {{Hex(light)}};
+                --bs-btn-disabled-border-color: {{Hex(light)}};
+              }
+              .nav {
+                --bs-nav-link-color: {{Hex(light)}};
+                --bs-nav-link-hover-color: {{Hex(lighter)}};
+              }
+              .pagination {
+                --bs-pagination-color: {{Hex(light)}};
+                --bs-pagination-hover-color: {{Hex(lighter)}};
+                --bs-pagination-focus-color: {{Hex(lighter)}};
+              }
+            }
             """;
     }
+
+    /// <summary>The page behind text in dark mode (surface-base of the dark roles in docs/DESIGN.md).</summary>
+    private const string DarkSurface = "#161a1f";
+
+    /// <summary>The colour mixed with white until it reads on the dark page as text (4.5:1).</summary>
+    public static (int R, int G, int B) ReadableOnDark((int R, int G, int B) color)
+    {
+        var surface = Luminance(TryParse(DarkSurface, out var dark) ? dark : (22, 26, 31));
+        while ((Luminance(color) + 0.05) / (surface + 0.05) < MinimumContrast && color != (255, 255, 255))
+            color = (color.R + (255 - color.R) / 8 + 1 > 255 ? 255 : color.R + (255 - color.R) / 8 + 1,
+                     color.G + (255 - color.G) / 8 + 1 > 255 ? 255 : color.G + (255 - color.G) / 8 + 1,
+                     color.B + (255 - color.B) / 8 + 1 > 255 ? 255 : color.B + (255 - color.B) / 8 + 1);
+        return color;
+    }
+
+    private static (int R, int G, int B) Mix((int R, int G, int B) c, double toWhite) =>
+        ((int)(c.R + (255 - c.R) * (1 - toWhite)), (int)(c.G + (255 - c.G) * (1 - toWhite)), (int)(c.B + (255 - c.B) * (1 - toWhite)));
 
     private static string Hex((int R, int G, int B) c) => $"#{c.R:x2}{c.G:x2}{c.B:x2}";
 

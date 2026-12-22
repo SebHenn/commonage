@@ -23,6 +23,50 @@
   --bs-body-line-height: 1.6;
   --bs-link-color: var(--ui-text-link);
   --bs-link-hover-color: var(--ui-accent-solid-hover);
+  --bs-emphasis-color: var(--ui-text-primary);
+  --bs-tertiary-color: var(--ui-text-secondary);
+  --bs-secondary-bg-subtle: var(--ui-surface-sunken);
+  --bs-border-color-translucent: var(--ui-border-subtle);
+  --bs-heading-color: inherit;
+  --bs-code-color: var(--ui-info-text);
+  /* Bootstrap's alerts and the like read these; with the roles they follow the light and dark setting. */
+  --bs-success-text-emphasis: var(--ui-success-text);
+  --bs-success-bg-subtle: var(--ui-success-subtle);
+  --bs-success-border-subtle: var(--ui-success-border);
+  --bs-warning-text-emphasis: var(--ui-warning-text);
+  --bs-warning-bg-subtle: var(--ui-warning-subtle);
+  --bs-warning-border-subtle: var(--ui-warning-border);
+  --bs-danger-text-emphasis: var(--ui-danger-text);
+  --bs-danger-bg-subtle: var(--ui-danger-subtle);
+  --bs-danger-border-subtle: var(--ui-danger-border);
+  --bs-info-text-emphasis: var(--ui-info-text);
+  --bs-info-bg-subtle: var(--ui-info-subtle);
+  --bs-info-border-subtle: var(--ui-info-border);
+}
+
+/* Bootstrap's fixed light utilities, which the markup still uses, follow the roles instead. */
+.bg-white, .bg-light { background-color: var(--commonage-surface) !important; }
+.bg-light { background-color: var(--commonage-surface-muted) !important; }
+.text-dark { color: var(--ui-text-primary) !important; }
+.text-danger { color: var(--ui-danger-text) !important; }
+.text-bg-light { color: var(--ui-text-primary) !important; background-color: var(--ui-surface-sunken) !important; }
+.text-bg-secondary { color: var(--ui-text-primary) !important; background-color: var(--ui-surface-active) !important; }
+
+.site-navbar {
+  --bs-navbar-color: var(--ui-text-primary);
+  --bs-navbar-brand-color: var(--ui-text-primary);
+  --bs-navbar-brand-hover-color: var(--ui-text-primary);
+  --bs-navbar-hover-color: var(--ui-accent-text);
+  --bs-navbar-active-color: var(--ui-text-primary);
+  --bs-navbar-toggler-border-color: var(--ui-border-strong);
+  background-color: var(--commonage-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The three bars of the menu button are drawn in a light colour. */
+  .site-navbar {
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28240, 242, 244, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
 }
 
 body {
@@ -125,6 +169,47 @@ label {
   --bs-btn-disabled-color: var(--ui-accent-text);
   --bs-btn-disabled-border-color: var(--ui-accent-solid);
   --bs-btn-focus-shadow-rgb: 0, 81, 196;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--ui-text-secondary);
+  --bs-btn-border-color: var(--ui-control-stroke);
+  --bs-btn-hover-color: var(--ui-text-primary);
+  --bs-btn-hover-bg: var(--ui-surface-hover);
+  --bs-btn-hover-border-color: var(--ui-control-stroke-hover);
+  --bs-btn-active-color: var(--ui-text-primary);
+  --bs-btn-active-bg: var(--ui-surface-active);
+  --bs-btn-active-border-color: var(--ui-control-stroke-hover);
+  --bs-btn-disabled-color: var(--ui-text-disabled);
+  --bs-btn-disabled-border-color: var(--ui-control-stroke-disabled);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--ui-danger-text);
+  --bs-btn-border-color: var(--ui-danger-border);
+  --bs-btn-hover-color: var(--ui-danger-on-solid);
+  --bs-btn-hover-bg: var(--ui-danger-solid);
+  --bs-btn-hover-border-color: var(--ui-danger-solid);
+  --bs-btn-active-color: var(--ui-danger-on-solid);
+  --bs-btn-active-bg: var(--ui-danger-solid-pressed);
+  --bs-btn-active-border-color: var(--ui-danger-solid-pressed);
+  --bs-btn-disabled-color: var(--ui-danger-text);
+  --bs-btn-disabled-border-color: var(--ui-danger-border);
+}
+
+.btn-danger {
+  --bs-btn-color: var(--ui-danger-on-solid);
+  --bs-btn-bg: var(--ui-danger-solid);
+  --bs-btn-border-color: var(--ui-danger-solid);
+  --bs-btn-hover-color: var(--ui-danger-on-solid);
+  --bs-btn-hover-bg: var(--ui-danger-solid-hover);
+  --bs-btn-hover-border-color: var(--ui-danger-solid-hover);
+  --bs-btn-active-color: var(--ui-danger-on-solid);
+  --bs-btn-active-bg: var(--ui-danger-solid-pressed);
+  --bs-btn-active-border-color: var(--ui-danger-solid-pressed);
+  --bs-btn-disabled-color: var(--ui-danger-on-solid);
+  --bs-btn-disabled-bg: var(--ui-danger-solid);
+  --bs-btn-disabled-border-color: var(--ui-danger-solid);
 }
 
 .nav {
@@ -979,4 +1064,34 @@ li[dir="auto"] {
 footer a {
   display: inline-block;
   padding-block: .5rem;
+}
+
+/* The standard accent on a dark page. After the light values above, which are plain :root rules. /branding.css comes later still. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bs-primary-rgb: 62, 135, 255;
+    --bs-link-color-rgb: 130, 177, 255;
+    --bs-link-hover-color-rgb: 98, 157, 255;
+  }
+
+  .btn-primary, .btn-outline-primary {
+    --bs-btn-focus-shadow-rgb: 62, 135, 255;
+  }
+
+  /* Text on the lighter blue of a dark page is dark. */
+  .btn-primary {
+    --bs-btn-color: var(--ui-text-on-accent);
+    --bs-btn-hover-color: var(--ui-text-on-accent);
+    --bs-btn-active-color: var(--ui-text-on-accent);
+    --bs-btn-disabled-color: var(--ui-text-on-accent);
+  }
+
+  .nav-pills {
+    --bs-nav-pills-link-active-color: var(--ui-text-on-accent);
+  }
+
+  .btn-outline-primary {
+    --bs-btn-hover-color: var(--ui-text-on-accent);
+    --bs-btn-active-color: var(--ui-text-on-accent);
+  }
 }
