@@ -3,6 +3,12 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
+## Unreleased
+
+### Under the hood
+
+- Roadmap: IIIF marked done; a note on two instances sharing one database and storage.
+
 ## 0.9.0 (2026-12-22)
 
 No picture regeneration is needed. Zoom pictures are cut in the background only once an admin switches on the zoom setting, which is off after the update.

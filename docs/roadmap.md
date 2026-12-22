@@ -612,7 +612,7 @@ shows the years of its published items. M19 is complete.
 PDF documents, oral histories, visibility levels, the helper role, description history, display names, Dublin Core and
 reading Commonage's own export moved into M23 to M28 above, and stories into M29. What is left, in this order:
 
-1. **IIIF** manifests with static tiles and a vendored viewer, once alt text and rights exist.
+1. ~~**IIIF** manifests with static tiles and a vendored viewer~~ Done in M31 (0.9.0).
 2. **OAI-PMH**, off by default, limited by consent and rights.
 3. **Optional email** with the group's own mailbox: digest, password reset, receipt. The app must work without it.
 4. **Places with coordinates and a self-hosted map** (vendored MapLibre and one regional PMTiles file).
@@ -622,6 +622,10 @@ reading Commonage's own export moved into M23 to M28 above, and stories into M29
    **captions in the search**, which only looks at an item's own fields so far.
 7. **Left over from the styleguide audit (M32):** a transcript or text alternative for recordings, form errors tied to their
    fields (`aria-describedby`, `aria-invalid`), stored logo dimensions, and a "forgot password" line on the sign-in page.
+8. **Two app instances on one database and storage.** Cutting zoom pictures writes through a fixed temporary name and a failed
+   cut removes its folder, so two processes cutting the same photo can delete each other's result (found by a test that
+   started a second host; no single-instance path is known). Harden it if overlapping containers during an update ever
+   become possible: unique temporary names, cleaning up only a cut's own folder, a concurrency check on `TileGeneration`.
 
 ### Not planned
 
