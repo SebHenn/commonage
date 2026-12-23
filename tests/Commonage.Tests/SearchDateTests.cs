@@ -28,9 +28,18 @@ public class SearchDateTests
     [InlineData("1958 Krause bakery", "Krause bakery", "1958 = 1958")]
     [InlineData("1950s church", "church", "1950s = 1950–1959")]
     [InlineData("12.03.1953", "", "12.03.1953 = 1953-03-12")]
+    [InlineData("flood March 12, 1953", "flood", "March 12 1953 = 1953-03-12")]
     public void Dates_are_taken_out_and_the_other_words_stay(string text, string words, string dates)
     {
         Assert.Equal((words, dates), Read(text));
+    }
+
+    [Theory]
+    [InlineData("Hochwasser 12. März 1953", "Hochwasser", "12. März 1953 = 1953-03-12")]
+    [InlineData("12. März 1953", "", "12. März 1953 = 1953-03-12")]
+    public void A_day_written_out_in_words_stays_one_date_and_finds_that_day(string text, string words, string dates)
+    {
+        Assert.Equal((words, dates), Read(text, German));
     }
 
     [Theory]

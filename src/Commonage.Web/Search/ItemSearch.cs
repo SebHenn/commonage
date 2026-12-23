@@ -145,8 +145,7 @@ public static class ItemSearch
     {
         if (string.IsNullOrWhiteSpace(text))
             return TextSearch.None;
-        if (text.Length > MaxSearchTextLength)
-            text = text[..MaxSearchTextLength];
+        text = Cut(text);
         var (words, found) = SearchDates.Extract(text);
         var dates = new List<DateInSearch>();
         // A date always has digits, so it always has words to search for as well.
@@ -168,9 +167,8 @@ public static class ItemSearch
         if (ToPrefixQuery(text) is null)
             return null;
 
-        text = text!.Normalize();
-        if (text.Length > MaxSearchTextLength)
-            text = text[..MaxSearchTextLength];
+        // A lone half of a surrogate pair (a broken query) would make Normalize throw: it becomes U+FFFD first.
+        text = Cut(string.Concat(text!.EnumerateRunes().Select(r => r.ToString()))).Normalize();
         var folded = await db.Database
             .SqlQuery<string>($"SELECT commonage_fold({text}) AS \"Value\"")
             .SingleAsync(cancellationToken);
@@ -190,11 +188,12 @@ public static class ItemSearch
 
         var words = new List<string>();
         var word = new StringBuilder();
-        foreach (var c in text.Append(' '))
+        // By rune, not by char: a letter outside the basic plane (𠮷 in a Japanese name) is two chars and one letter.
+        foreach (var c in text.EnumerateRunes().Append(new Rune(' ')))
         {
-            if (char.IsLetterOrDigit(c) || (word.Length > 0 && IsMark(c)))
+            if (Rune.IsLetterOrDigit(c) || (word.Length > 0 && IsMark(c)))
             {
-                word.Append(char.ToLowerInvariant(c));
+                word.Append(Rune.ToLowerInvariant(c).ToString());
             }
             else if (word.Length > 0)
             {
@@ -208,6 +207,10 @@ public static class ItemSearch
             : string.Join(" & ", words.Distinct().Take(MaxSearchWords).Select(w => w + ":*"));
     }
 
-    private static bool IsMark(char c) => char.GetUnicodeCategory(c) is
+    /// <summary>At most <see cref="MaxSearchTextLength"/> chars, without cutting a surrogate pair in two.</summary>
+    private static string Cut(string text) =>
+        text.Length <= MaxSearchTextLength ? text : text[..(char.IsHighSurrogate(text[MaxSearchTextLength - 1]) ? MaxSearchTextLength - 1 : MaxSearchTextLength)];
+
+    private static bool IsMark(Rune c) => Rune.GetUnicodeCategory(c) is
         UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
 }

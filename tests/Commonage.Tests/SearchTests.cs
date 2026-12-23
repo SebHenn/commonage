@@ -31,6 +31,21 @@ public partial class SearchTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_name_with_a_letter_outside_the_basic_plane_is_found_and_a_cut_through_one_is_no_error()
+    {
+        var word = UniqueWord();
+        await SeedAsync(Item($"Familie \U00020BB7\u7530 {word}"));
+        using var visitor = app.CreateClient();
+
+        var found = await visitor.GetStringAsync($"/search?q={Uri.EscapeDataString("\U00020BB7\u7530")}+{word}");
+        // 499 letters and then a pair, so that the cut at 500 characters falls in the middle of it.
+        var broken = await visitor.GetAsync($"/search?q={Uri.EscapeDataString(new string('a', 499) + "\U00020BB7")}");
+
+        Assert.Contains("Items found: 1", found);
+        Assert.Equal(System.Net.HttpStatusCode.OK, broken.StatusCode);
+    }
+
+    [Fact]
     public async Task Search_ignores_accents_in_both_directions()
     {
         var word = UniqueWord();
