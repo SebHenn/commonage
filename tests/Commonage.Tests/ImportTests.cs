@@ -180,6 +180,59 @@ public partial class ImportTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_draft_that_is_there_without_its_files_is_reported_as_such_not_as_done()
+    {
+        var curator = await CuratorAsync();
+        var collection = await NewCollectionAsync();
+        // What an import that was cut short leaves: the draft, but not its photo.
+        var (_, first) = await DryRunAsync(curator, Sheet($"{collection},Barn raising,1953,,"));
+        (await ImportAsync(curator, first)).EnsureSuccessStatusCode();
+
+        var (_, again) = await DryRunAsync(curator, Sheet($"{collection},Barn raising,1953,,barn.jpg"), Zip(("barn.jpg", NewPhoto())));
+
+        Assert.Contains("1 file of this row is not in it", again);
+        Assert.Contains("Rows that can be imported: 0", again);
+    }
+
+    [Fact]
+    public async Task An_import_that_is_told_to_stop_stops_between_items_and_says_so()
+    {
+        var collection = await NewCollectionAsync();
+        using var scope = app.Services.CreateScope();
+        var import = scope.ServiceProvider.GetRequiredService<ItemImport>();
+        var plan = await import.PlanAsync(System.Text.Encoding.UTF8.GetBytes(Sheet($"{collection},One,1953,,", $"{collection},Two,1954,,")), null, null, CancellationToken.None);
+        using var stop = new CancellationTokenSource();
+        await stop.CancelAsync();
+
+        var result = await import.RunAsync(plan, null, "test", stop.Token);
+
+        Assert.True(result.Stopped);
+        Assert.Equal(0, result.Items);
+    }
+
+    [Theory]
+    [InlineData("cp850")]
+    [InlineData("decomposed")]
+    public async Task A_file_with_an_umlaut_is_found_whatever_way_the_ZIP_tool_wrote_its_name(string how)
+    {
+        var curator = await CuratorAsync();
+        var collection = await NewCollectionAsync();
+        using var stream = new MemoryStream();
+        var oem = how == "cp850" ? System.Text.CodePagesEncodingProvider.Instance.GetEncoding(850)! : null;
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true, oem))
+        {
+            var name = how == "cp850" ? "M\u00fchle.jpg" : "Mu\u0308hle.jpg";
+            using var entry = zip.CreateEntry(name).Open();
+            entry.Write(NewPhoto());
+        }
+
+        var (_, html) = await DryRunAsync(curator, Sheet($"{collection},The mill,1953,,M\u00fchle.jpg"), stream.ToArray());
+
+        Assert.DoesNotContain("not in the ZIP file", html);
+        Assert.Contains("Rows that can be imported: 1", html);
+    }
+
+    [Fact]
     public async Task Rows_of_one_sheet_that_repeat_each_other_are_imported_once()
     {
         var curator = await CuratorAsync();

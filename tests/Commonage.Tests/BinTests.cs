@@ -1,4 +1,5 @@
 using System.Net;
+using Commonage.Web.Audit;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Media;
@@ -178,6 +179,28 @@ public class BinTests(CommonageAppFactory app)
         var found = await curator.GetStringAsync($"/Admin/Contributors?q={Uri.EscapeDataString(holder)}");
 
         Assert.Contains(item.Title, found);
+    }
+
+    [Fact]
+    public async Task An_item_restored_while_the_purge_was_about_to_delete_it_keeps_its_files()
+    {
+        var (item, file, curator) = await PublishedItemWithPhotoAsync();
+        using (curator)
+        {
+            await Browser.PostFormAsync(curator, $"{ItemPage(item)}?handler=Delete", new(), ItemPage(item));
+            using var purgeScope = app.Services.CreateScope();
+            var db = purgeScope.ServiceProvider.GetRequiredService<CommonageDbContext>();
+            var loaded = await db.BinnedItems.Include(i => i.MediaFiles).SingleAsync(i => i.Id == item.Id);
+            // A curator restores it after the purge has loaded it and before it deletes it.
+            await Browser.PostFormAsync(curator, $"/Admin/Bin?handler=RestoreItem&id={item.Id}", new(), "/Admin/Bin");
+
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() =>
+                purgeScope.ServiceProvider.GetRequiredService<ArchiveBin>().DeleteItemAsync(loaded, AuditAction.ItemPurged));
+
+            var original = await curator.GetAsync($"/admin/media/{file.Id}/original");
+            Assert.Equal(HttpStatusCode.OK, original.StatusCode);
+            Assert.NotEmpty(await original.Content.ReadAsByteArrayAsync());
+        }
     }
 
     [Fact]

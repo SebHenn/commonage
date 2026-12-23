@@ -24,6 +24,7 @@ public class ImportModel(
     ImportStaging staging,
     ArchiveHealth health,
     TimeProvider clock,
+    IHostApplicationLifetime lifetime,
     IStringLocalizer<SharedResource> localizer) : PageModel
 {
     /// <summary>How many problems the page lists. The rest is counted.</summary>
@@ -153,10 +154,14 @@ public class ImportModel(
                 return RedirectToPage();
             }
 
-            var result = await import.RunAsync(plan, source, SheetName ?? "", cancellationToken);
-            staging.Delete(id);
+            // Not the request's token: a closed tab or a proxy that gives up must not stop an item halfway. See ItemImport.RunAsync.
+            var result = await import.RunAsync(plan, source, SheetName ?? "", lifetime.ApplicationStopping);
+            if (!result.Stopped)
+                staging.Delete(id);
             TempData["Message"] = localizer["Drafts created: {0}. Photos added: {1}. Previews are being created.", result.Items, result.Files].Value;
-            if (result.FilesFailed > 0)
+            if (result.Stopped)
+                TempData["Error"] = localizer["The server was stopped during the import. Choose the same files again and import again: what is done is skipped."].Value;
+            else if (result.FilesFailed > 0)
                 TempData["Error"] = localizer["Photos that could not be added, because the files had changed: {0}", result.FilesFailed].Value;
             return LocalRedirect(AddManyModel.DraftsUrl);
         }

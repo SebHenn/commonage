@@ -196,8 +196,29 @@ public class MediaUploadService(
     {
         db.MediaFiles.Remove(file);
         await db.SaveChangesAsync(cancellationToken);
+        DeleteStoredFiles(file);
+    }
+
+    /// <summary>
+    /// Removes the files of a photo whose row is already gone. Always after the database has said yes, never before: a delete
+    /// that is refused (an item restored in the meantime) must not have taken the originals with it.
+    /// </summary>
+    public void DeleteStoredFiles(MediaFile file)
+    {
         foreach (var key in file.StoredKeys())
-            storage.Delete(key);
+        {
+            try
+            {
+                storage.Delete(key);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // The row is gone, so nothing would try again. One file that cannot be removed must not stop the rest, nor turn
+                // a delete that happened into an error page.
+                logger.LogWarning(exception, "Could not remove a stored file of a deleted photo");
+            }
+        }
+
         // Every generation of its zoom pictures, whether or not it has any.
         try
         {
