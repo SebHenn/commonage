@@ -28,6 +28,15 @@ public class BinModel(
     /// <summary>A person in the bin. The count is of their links, the items in the bin included, which a restore brings back.</summary>
     public record PersonRow(int Id, string Name, PersonDisclosure Disclosure, DateTime DeletedAt, int ItemCount, int OtherNames);
 
+    /// <summary>What a bulk delete is about to remove, shown for confirmation before anything is deleted.</summary>
+    public record PendingDelete(string Kind, IReadOnlyList<int> Ids, IReadOnlyList<string> Names, int Count);
+
+    public const int NamesShown = 5;
+
+    public const string ItemsKind = "items", PhotosKind = "photos", StoriesKind = "stories", PeopleKind = "people";
+
+    public PendingDelete? Pending { get; private set; }
+
     public record StoryRow(int Id, string Title, StoryStatus Status, DateTime DeletedAt, int BlockCount);
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
@@ -177,5 +186,154 @@ public class BinModel(
         await bin.DeletePersonAsync(person, AuditAction.PersonDeleted, cancellationToken);
         TempData["Message"] = localizer["The person is deleted for good."].Value;
         return RedirectToPage();
+    }
+
+    private static int[] Chosen(int[]? ids) => (ids ?? []).Distinct().Take(MaxShown).ToArray();
+
+    private IActionResult NothingChosen()
+    {
+        TempData["Error"] = localizer["Choose at least one first."].Value;
+        return RedirectToPage();
+    }
+
+    /// <summary>
+    /// Restores everything ticked in one section. A restore can be undone by deleting again, so it asks nothing; the message says
+    /// how many came back, and how many of them are public again.
+    /// </summary>
+    public async Task<IActionResult> OnPostRestoreSelectedAsync(string kind, int[]? ids, CancellationToken cancellationToken)
+    {
+        var chosen = Chosen(ids);
+        if (chosen.Length == 0)
+            return NothingChosen();
+        var now = clock.GetUtcNow().UtcDateTime;
+        var restored = 0;
+        var visible = 0;
+        switch (kind)
+        {
+            case ItemsKind:
+                foreach (var item in await db.BinnedItems.Where(i => chosen.Contains(i.Id)).ToListAsync(cancellationToken))
+                {
+                    item.RestoreFromBin(now);
+                    audit.Record(AuditAction.ItemRestored, item.Title, item);
+                    restored++;
+                    visible += item.Status == ItemStatus.Published ? 1 : 0;
+                }
+                break;
+            case PhotosKind:
+                var pdfOf = new HashSet<int>();
+                foreach (var file in await db.BinnedPhotos.Include(f => f.ArchiveItem).Where(f => chosen.Contains(f.Id)).ToListAsync(cancellationToken))
+                {
+                    file.DeletedAt = null;
+                    audit.Record(AuditAction.PhotoRestored, file.ArchiveItem.Title, file.ArchiveItem);
+                    restored++;
+                    if (file.IsPdf)
+                        pdfOf.Add(file.ArchiveItemId);
+                }
+                await db.SaveChangesAsync(cancellationToken);
+                foreach (var itemId in pdfOf)
+                    await FileTextIndex.RebuildAsync(db, itemId, cancellationToken);
+                break;
+            case StoriesKind:
+                foreach (var story in await db.BinnedStories.Where(s => chosen.Contains(s.Id)).ToListAsync(cancellationToken))
+                {
+                    story.RestoreFromBin(now);
+                    audit.Record(AuditAction.StoryRestored, story.Title, story: story);
+                    restored++;
+                    visible += story.Status == StoryStatus.Published ? 1 : 0;
+                }
+                break;
+            case PeopleKind:
+                foreach (var person in await db.BinnedPeople.Where(p => chosen.Contains(p.Id)).ToListAsync(cancellationToken))
+                {
+                    person.RestoreFromBin(now);
+                    audit.Record(AuditAction.PersonRestored, null, person: person);
+                    restored++;
+                    visible += person.IsHidden ? 0 : 1;
+                }
+                break;
+            default:
+                return NotFound();
+        }
+        await db.SaveChangesAsync(cancellationToken);
+        if (restored == 0)
+            return NotFound();
+
+        TempData["Message"] = (kind, visible > 0) switch
+        {
+            (ItemsKind, false) => localizer.Plural("{0, plural, one {# item is restored.} other {# items are restored.}}", restored),
+            (ItemsKind, true) => localizer.Plural("{0, plural, one {# item is restored and public again.} other {# items are restored. Those that were published are public again.}}", restored),
+            (PhotosKind, _) => localizer.Plural("{0, plural, one {# photo is restored.} other {# photos are restored.}}", restored),
+            (StoriesKind, false) => localizer.Plural("{0, plural, one {# story is restored.} other {# stories are restored.}}", restored),
+            (StoriesKind, true) => localizer.Plural("{0, plural, one {# story is restored and public again.} other {# stories are restored. Those that were published are public again.}}", restored),
+            (_, false) => localizer.Plural("{0, plural, one {# person is restored.} other {# people are restored.}}", restored),
+            _ => localizer.Plural("{0, plural, one {# person is restored and visible to visitors again, where an item of theirs is public.} other {# people are restored. Those who were visible to visitors are visible again, where an item of theirs is public.}}", restored),
+        };
+        return RedirectToPage();
+    }
+
+    /// <summary>
+    /// Deleting for good cannot be undone, so the first post only shows what it would remove, with the count and the first names, and
+    /// a button that sends the same choice again with <c>confirmed</c>. That works without JavaScript, and says more than a dialog can.
+    /// </summary>
+    public async Task<IActionResult> OnPostDeleteSelectedAsync(string kind, int[]? ids, bool confirmed, CancellationToken cancellationToken)
+    {
+        var chosen = Chosen(ids);
+        if (chosen.Length == 0)
+            return NothingChosen();
+
+        switch (kind)
+        {
+            case ItemsKind:
+                var items = await db.BinnedItems.Include(i => i.MediaFiles).Where(i => chosen.Contains(i.Id)).OrderBy(i => i.Id).ToListAsync(cancellationToken);
+                if (items.Count == 0)
+                    return NotFound();
+                if (!confirmed)
+                    return await AskAsync(kind, items.Select(i => i.Id), items.Select(i => ArchiveItem.ShownTitle(localizer, i.Title)), cancellationToken);
+                foreach (var item in items)
+                    await bin.DeleteItemAsync(item, AuditAction.ItemDeleted, cancellationToken);
+                TempData["Message"] = localizer.Plural("{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}", items.Count);
+                break;
+            case PhotosKind:
+                var photos = await db.BinnedPhotos.Include(f => f.ArchiveItem).Where(f => chosen.Contains(f.Id)).OrderBy(f => f.Id).ToListAsync(cancellationToken);
+                if (photos.Count == 0)
+                    return NotFound();
+                if (!confirmed)
+                    return await AskAsync(kind, photos.Select(f => f.Id), photos.Select(f => f.OriginalFileName), cancellationToken);
+                foreach (var file in photos)
+                    await bin.DeletePhotoAsync(file, AuditAction.PhotoDeleted, cancellationToken);
+                TempData["Message"] = localizer.Plural("{0, plural, one {# photo is deleted for good.} other {# photos are deleted for good.}}", photos.Count);
+                break;
+            case StoriesKind:
+                var stories = await db.BinnedStories.Where(s => chosen.Contains(s.Id)).OrderBy(s => s.Id).ToListAsync(cancellationToken);
+                if (stories.Count == 0)
+                    return NotFound();
+                if (!confirmed)
+                    return await AskAsync(kind, stories.Select(s => s.Id), stories.Select(s => s.Title), cancellationToken);
+                foreach (var story in stories)
+                    await bin.DeleteStoryAsync(story, AuditAction.StoryDeleted, cancellationToken);
+                TempData["Message"] = localizer.Plural("{0, plural, one {# story is deleted for good.} other {# stories are deleted for good.}}", stories.Count);
+                break;
+            case PeopleKind:
+                var people = await db.BinnedPeople.Where(p => chosen.Contains(p.Id)).OrderBy(p => p.Id).ToListAsync(cancellationToken);
+                if (people.Count == 0)
+                    return NotFound();
+                if (!confirmed)
+                    return await AskAsync(kind, people.Select(p => p.Id), people.Select(p => p.Name), cancellationToken);
+                foreach (var person in people)
+                    await bin.DeletePersonAsync(person, AuditAction.PersonDeleted, cancellationToken);
+                TempData["Message"] = localizer.Plural("{0, plural, one {# person is deleted for good.} other {# people are deleted for good.}}", people.Count);
+                break;
+            default:
+                return NotFound();
+        }
+        return RedirectToPage();
+    }
+
+    private async Task<IActionResult> AskAsync(string kind, IEnumerable<int> ids, IEnumerable<string> names, CancellationToken cancellationToken)
+    {
+        var idList = ids.ToList();
+        Pending = new PendingDelete(kind, idList, names.Take(NamesShown).ToList(), idList.Count);
+        await OnGetAsync(cancellationToken);
+        return Page();
     }
 }

@@ -210,6 +210,38 @@ public class PeopleBrowserTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task The_bin_counts_what_is_ticked_and_asks_with_the_names_before_deleting_it_for_good()
+    {
+        var name = $"Bulkbin {Guid.NewGuid():N}"[..16];
+        var id = await app.AddLinkedPersonAsync(name);
+        var page = await app.LogInAsync();
+        page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
+        await page.GotoAsync($"/Admin/People/Edit/{id}");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Move to bin" }).ClickAsync();
+        await page.WaitForURLAsync(url => url.EndsWith("/Admin/People"));
+        await page.GotoAsync("/Admin/Bin");
+        var bar = page.Locator("#bin-people-form");
+        var deleteSelected = bar.GetByRole(AriaRole.Button, new() { Name = "Delete selected for good" });
+
+        Assert.True(await deleteSelected.IsDisabledAsync());
+
+        await page.GetByLabel($"Select {name}").CheckAsync();
+
+        Assert.Contains("1 selected", await bar.TextContentAsync());
+        Assert.True(await deleteSelected.IsEnabledAsync());
+
+        await deleteSelected.ClickAsync();
+        Assert.Contains("Delete 1 person for good?", await page.TextContentAsync("main"));
+        Assert.Contains(name, await page.TextContentAsync("main"));
+        Assert.Equal((2, true), await app.PersonStateAsync(name));
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Delete for good" }).ClickAsync();
+        await page.WaitForURLAsync(url => url.EndsWith("/Admin/Bin"));
+
+        Assert.Null(await app.PersonStateAsync(name));
+    }
+
+    [Fact]
     public async Task Without_javascript_a_person_in_the_bin_is_restored_with_one_click()
     {
         var name = $"Plainbin {Guid.NewGuid():N}"[..18];

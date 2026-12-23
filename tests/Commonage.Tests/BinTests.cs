@@ -189,4 +189,54 @@ public class BinTests(CommonageAppFactory app)
 
         Assert.Contains("/Account/Login", response.RequestMessage!.RequestUri!.AbsolutePath);
     }
+
+    private static async Task<HttpResponseMessage> PostSelectedAsync(HttpClient curator, string handler, string kind, IEnumerable<int> ids, bool confirmed = false)
+    {
+        var fields = new List<KeyValuePair<string, string>>
+        {
+            new("__RequestVerificationToken", await Browser.GetAntiforgeryTokenAsync(curator, "/Admin/Bin")),
+            new("kind", kind),
+        };
+        fields.AddRange(ids.Select(id => new KeyValuePair<string, string>("ids", id.ToString())));
+        if (confirmed)
+            fields.Add(new("confirmed", "true"));
+        return await curator.PostAsync($"/Admin/Bin?handler={handler}", new FormUrlEncodedContent(fields));
+    }
+
+    [Fact]
+    public async Task Several_items_are_restored_together_and_deleted_for_good_only_after_the_question()
+    {
+        var first = await app.CreateContributionAsync(ItemStatus.Published);
+        var second = await app.CreateContributionAsync(ItemStatus.Published);
+        var kept = await app.CreateContributionAsync(ItemStatus.Published);
+        var live = await app.CreateContributionAsync(ItemStatus.Published);
+        using var curator = app.CreateClient();
+        await Browser.LogInAsCuratorAsync(curator);
+        foreach (var item in new[] { first, second, kept })
+            await Browser.PostFormAsync(curator, $"{ItemPage(item)}?handler=Delete", new(), ItemPage(item));
+
+        var restored = await PostSelectedAsync(curator, "RestoreSelected", "items", [first.Id, second.Id]);
+
+        Assert.Contains("2 items are restored", await restored.Content.ReadAsStringAsync());
+        Assert.Null((await FindEvenInBinAsync(first.Id))!.DeletedAt);
+        Assert.Null((await FindEvenInBinAsync(second.Id))!.DeletedAt);
+        Assert.NotNull((await FindEvenInBinAsync(kept.Id))!.DeletedAt);
+
+        await Browser.PostFormAsync(curator, $"{ItemPage(first)}?handler=Delete", new(), ItemPage(first));
+        var asked = await PostSelectedAsync(curator, "DeleteSelected", "items", [first.Id, kept.Id]);
+
+        var question = await asked.Content.ReadAsStringAsync();
+        Assert.Contains("Delete 2 items for good?", question);
+        Assert.Contains(kept.Title, question);
+        Assert.NotNull(await FindEvenInBinAsync(first.Id));
+        Assert.NotNull(await FindEvenInBinAsync(kept.Id));
+
+        // A stale or forged list that names an item which is not in the bin must not touch it.
+        await PostSelectedAsync(curator, "DeleteSelected", "items", [first.Id, kept.Id, live.Id], confirmed: true);
+
+        Assert.Null(await FindEvenInBinAsync(first.Id));
+        Assert.Null(await FindEvenInBinAsync(kept.Id));
+        Assert.NotNull(await FindEvenInBinAsync(second.Id));
+        Assert.Null((await FindEvenInBinAsync(live.Id))!.DeletedAt);
+    }
 }

@@ -1,0 +1,15 @@
+@* The bar above a section of the bin: what is ticked in that section can be restored together, or deleted for good after a question. *@
+@model string
+<form id="bin-@Model-form" method="post" class="d-flex flex-column flex-sm-row flex-wrap align-items-sm-center gap-2 mb-3" data-bulk="@Model"
+      data-count-text="@T["{0, plural, one {# selected} other {# selected}}"].Value">
+    <input type="hidden" name="kind" value="@Model" />
+    <div class="form-check mb-0" data-bulk-all-row hidden>
+        <input type="checkbox" id="bin-@Model-all" class="form-check-input" data-bulk-all />
+        <label for="bin-@Model-all" class="form-check-label">@T["Select all"]</label>
+    </div>
+    <span class="text-muted small" data-bulk-count role="status"></span>
+    <div class="d-flex flex-wrap gap-2 ms-sm-auto">
+    <button type="submit" asp-page-handler="RestoreSelected" class="btn btn-sm btn-primary" data-bulk-action>@T["Restore selected"]</button>
+    <button type="submit" asp-page-handler="DeleteSelected" class="btn btn-sm btn-outline-danger" data-bulk-action>@T["Delete selected for good"]</button>
+    </div>
+</form>
