@@ -153,6 +153,19 @@ website. A copy of a manifest elsewhere cannot be taken back, and the photos sta
 only if the archive is public on the internet. Unpublishing an item stops its pictures within ten minutes. The extra pictures
 take about as much disk as the large copies again, and they are left out of backups; after a restore the archive makes them again.
 
+## Offering the records to libraries and research portals
+
+Under **Settings**, an admin can switch on "Let libraries and research portals collect the records of published items (OAI-PMH)".
+It is off at first, and needs two addresses: the address of this archive on the internet (for example
+`https://archive.example.org`), and an email address that is **published** to anyone who asks and kept by the portals, so use the
+group's own mailbox, not a person's. A portal then collects, at `/oai`, the title, description, date, credit, rights and subjects of
+published items, 100 at a time, and comes back later for what changed. It gets what the "What is new" feed already shows: nothing
+unpublished, embargoed or in the bin, and no item whose contributor did not agree to sharing beyond this website.
+
+What a portal has collected stays with it. Taking an item down, or a contributor withdrawing, removes it from what the archive
+offers, but the portal is not told and may keep its copy. Switch this on only if the archive is public on the internet, and if
+you change the archive's address later, portals will treat every item as new.
+
 ## Rights, credit and what only you see
 
 Open **Rights and credit** on an item:

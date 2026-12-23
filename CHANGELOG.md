@@ -5,9 +5,9 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
-### OAI-PMH, first part
+### OAI-PMH
 
-- **Records for libraries and research portals.** An admin can switch on "Let libraries and research portals collect the records of published items (OAI-PMH)" under Settings (off at first). It needs the archive's address on the internet and an email address that is published for those who collect the records. `/oai` then answers `Identify`, `ListMetadataFormats`, `ListSets` and `GetRecord` with simple Dublin Core, for exactly the items the "What is new" feed shows. The lists of records come with the next part. What a portal has collected stays with it.
+- **Records for libraries and research portals.** An admin can switch on "Let libraries and research portals collect the records of published items (OAI-PMH)" under Settings (off at first). It needs the archive's address on the internet and an email address that is published for those who collect the records. `/oai` then answers `Identify`, `ListMetadataFormats`, `ListSets` and `GetRecord` with simple Dublin Core, for exactly the items the "What is new" feed shows. `ListIdentifiers` and `ListRecords` list them 100 at a time, oldest change first, narrowed by `from`, `until` and a collection (`set`), with resumption tokens that the archive signs. What a portal has collected stays with it, even after an item is taken down; the records say no record is ever marked deleted.
 
 ### Under the hood
 
