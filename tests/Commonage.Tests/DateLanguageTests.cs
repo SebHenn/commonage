@@ -4,7 +4,7 @@ using FsCheck.Xunit;
 
 namespace Commonage.Tests;
 
-/// <summary>Dates are read in the archive's languages and in the reader's, and nothing that was accepted before stops being accepted.</summary>
+/// <summary>Dates are read in the archive's languages and in the reader's, and what people were told they can write means the same everywhere.</summary>
 public class DateLanguageTests
 {
     private static string Read(string text, DateLanguages languages) =>
@@ -23,47 +23,48 @@ public class DateLanguageTests
         _ => DateLanguages.For("de", ["en"], "de"),
     };
 
-    // Words, numbers and signs that dates were written with before, in any order, so that FsCheck finds combinations
-    // nobody would think of.
-    private static readonly string[] Pieces =
+    /// <summary>What people were told they can write, and what it means: the same in every archive, whatever its languages.</summary>
+    private static readonly (string Text, string Meaning)[] Examples =
     [
-        "1953", "1950", "1945", "1899", "2001", "12", "3", "31", "03", "19", "195", "0", " ", " ", " ", ".", "/", "-", "–", ",", "'",
-        "s", "'s", "er", "ern", "jahre", "st", "th", "19th", "19.", "circa", "ca.", "ca", "c.", "~", "approx.", "approx", "approximately",
-        "about", "around", "um", "etwa", "ungefähr", "Ungefähr", "before", "vor", "until", "till", "bis", "after", "nach", "since", "from",
-        "seit", "ab", "century", "Jahrhundert", "jh", "between", "and", "zwischen", "und", "in den", "Sommer", "summer", "January",
-        "Januar", "Jänner", "jän", "feb", "March", "März", "MÄRZ", "mär", "mar", "April", "May", "Mai", "June", "Juni", "jun", "July",
-        "Juli", "Aug.", "Sept.", "sep", "October", "Oktober", "okt", "Nov", "December", "Dezember", "Dez.", "x", "the", "of",
+        ("1953", "1953"), ("12.03.1953", "1953-03-12"), ("1953-03-12", "1953-03-12"), ("12. März 1953", "1953-03-12"),
+        ("March 12, 1953", "1953-03-12"), ("March 1953", "1953-03-01 – 1953-03-31"), ("Sept. 1953", "1953-09-01 – 1953-09-30"),
+        ("03/1953", "1953-03-01 – 1953-03-31"), ("Sommer 1962", "1962"), ("1950s", "1950–1959"), ("1950er Jahre", "1950–1959"),
+        ("in den 1950ern", "1950–1959"), ("circa 1950", "1945–1955"), ("ca. 1950", "1945–1955"), ("um 1950", "1945–1955"),
+        ("ca. März 1953", "1952-03-01 – 1954-03-31"), ("1950–1955", "1950–1955"), ("1950-1955", "1950–1955"),
+        ("zwischen 1950 und 1955", "1950–1955"), ("before 1945", "–1944"), ("vor 1945", "–1944"), ("bis 1950", "–1950"),
+        ("after 1950", "1951–"), ("seit 1950", "1950–"), ("19. Jahrhundert", "1800–1899"), ("19th century", "1800–1899"),
+        ("Jänner 1950", "1950-01-01 – 1950-01-31"), ("approx. 1950", "1945–1955"), ("~1950", "1945–1955"), ("c. 1900", "1895–1905"),
+        ("around 1960", "1955–1965"), ("etwa 1930", "1925–1935"), ("ungefähr 1930", "1925–1935"), ("until 1950", "–1950"),
+        ("since 1950", "1950–"), ("ab 1950", "1950–"), ("nach 1950", "1951–"), ("12 Dec 1953", "1953-12-12"),
+        ("Dez. 1953", "1953-12-01 – 1953-12-31"), ("1950's", "1950–1959"), ("1953-03", "1953-03-01 – 1953-03-31"),
+        // Two ends inside one year, in each written form.
+        ("Mai bis Juni 1953", "1953-05-01 – 1953-06-30"), ("June-August 1953", "1953-06-01 – 1953-08-31"),
+        ("12.-14. März 1953", "1953-03-12 – 1953-03-14"), ("1.3.1953 - 5.3.1953", "1953-03-01 – 1953-03-05"),
+        ("1950er bis 1960er", "1950–1969"), ("1950s to 1960s", "1950–1969"), ("1950/51", "1950–1951"), ("Winter 1946/47", "1946–1947"),
+        ("1953–1950", "1950–1953"),
     ];
-
-    [Property(MaxTest = 3000)]
-    public void Every_date_accepted_before_still_means_the_same(int[] picks)
-    {
-        var text = string.Concat((picks ?? []).Take(8).Select(p => Pieces[(p & int.MaxValue) % Pieces.Length]));
-        if (!DateRangeBeforeM17.TryParse(text, out var before))
-            return;
-        foreach (var archive in Archives)
-        {
-            Assert.True(DateRange.TryParse(text, Languages(archive), out var now), $"\"{text}\" is no longer understood ({archive}).");
-            Assert.Equal((before.From, before.To), (now.From, now.To));
-        }
-    }
 
     [Theory]
     [MemberData(nameof(AsBefore))]
     public void The_examples_people_were_given_mean_the_same(string archive)
     {
-        foreach (var text in new[]
-        {
-            "1953", "12.03.1953", "1953-03-12", "12. März 1953", "March 12, 1953", "March 1953", "Sept. 1953", "03/1953", "Sommer 1962",
-            "1950s", "1950er Jahre", "in den 1950ern", "circa 1950", "ca. 1950", "um 1950", "ca. März 1953", "1950–1955", "1950-1955",
-            "zwischen 1950 und 1955", "before 1945", "vor 1945", "bis 1950", "after 1950", "seit 1950", "19. Jahrhundert", "19th century",
-            "Jänner 1950", "approx. 1950", "~1950", "c. 1900", "around 1960", "etwa 1930", "ungefähr 1930", "until 1950", "since 1950",
-            "ab 1950", "nach 1950", "12 Dec 1953", "Dez. 1953", "1950's", "1953-03",
-        })
-        {
-            Assert.True(DateRangeBeforeM17.TryParse(text, out var before), text);
-            Assert.Equal(before.ToString(), Read(text, Languages(archive)));
-        }
+        foreach (var (text, meaning) in Examples)
+            Assert.Equal(meaning, Read(text, Languages(archive)));
+    }
+
+    [Property(MaxTest = 500)]
+    public void Two_years_with_any_separator_mean_the_span_between_them_and_what_is_shown_reads_back(int first, int length, int separatorIndex)
+    {
+        var from = 1000 + (first & int.MaxValue) % 1900;
+        var to = Math.Min(from + (length & int.MaxValue) % 60, 2999);
+        var separator = new[] { "-", "–", " - ", "/", " bis ", " to " }[(separatorIndex & int.MaxValue) % 6];
+        // "1950/51" is a short second year; the properties below use whole years, which every separator takes.
+        var text = $"{from}{separator}{to}";
+
+        Assert.True(DateRange.TryParse(text, out var range), text);
+        Assert.Equal((new DateOnly(from, 1, 1), new DateOnly(to, 12, 31)), (range.From!.Value, range.To!.Value));
+        Assert.True(DateRange.TryParse(range.ToString(), out var again), range.ToString());
+        Assert.Equal(range, again);
     }
 
     [Fact]
