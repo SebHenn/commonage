@@ -3,7 +3,9 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
-## Unreleased
+## 0.10.0 (2026-12-23)
+
+No picture regeneration is needed. Records for libraries and research portals (OAI-PMH) are off after the update; an admin switches them on under Settings.
 
 ### OAI-PMH
 
