@@ -5,6 +5,11 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Search
+
+- **A day written out is searched as that day.** "12. März 1953" and "March 12, 1953" used to search the whole month or only the year plus stray words; they now find what is dated that day.
+- **Names with rare characters.** Letters outside the basic Unicode plane (such as 𠮷 in a Japanese name) are kept whole in a search, so the full name is found, and a long search text that is cut in the middle of one no longer causes an error.
+
 ### Safer backups and restores
 
 - **A failed backup leaves nothing behind.** It is written to a hidden folder and renamed once the dump and the file archive have been read back, so a half-made folder can no longer push a good backup out of the nightly rotation. A file that changes while the archive is read (an upload, the health check) no longer makes the backup fail.

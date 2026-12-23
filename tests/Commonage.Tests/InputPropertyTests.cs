@@ -71,6 +71,7 @@ public partial class InputPropertyTests
     }
 
     // Words of letters, digits and marks, each followed by ":*" and joined by " & ". Nothing else reaches to_tsquery.
-    [GeneratedRegex(@"^[\p{L}\p{N}\p{M}]+:\*( & [\p{L}\p{N}\p{M}]+:\*)*$")]
+    // \p{Cs} is the two halves of a letter outside the basic plane, which the query keeps together.
+    [GeneratedRegex(@"^[\p{L}\p{N}\p{M}\p{Cs}]+:\*( & [\p{L}\p{N}\p{M}\p{Cs}]+:\*)*$")]
     private static partial Regex SafePrefixQuery();
 }
