@@ -33,7 +33,6 @@ version may change things that need attention when updating, and these notes say
 - **The second login step has the same limit per address** as the password, and a wrong recovery code now counts towards the lockout like a wrong password (it did not before).
 - **The limits per address count an IPv6 network** (its /64), not each address.
 - **A new part of a story goes last** even after an item in it was deleted for good (it could land in the middle).
-- The image sets `VIPS_BLOCK_UNTRUSTED=1`, so the picture library keeps its loaders for untrusted files only.
 
 ## 0.11.0 (2026-12-23)
 

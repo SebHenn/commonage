@@ -119,7 +119,7 @@ public static class SpamProtection
                 }
 
                 // The second step of the login too: the code (or a recovery code) can be guessed as the password can.
-                if (context.Request.Path.StartsWithSegments("/Account/Login") || context.Request.Path.StartsWithSegments("/Account/LoginTwoFactor"))
+                if (context.Request.Path.StartsWithSegments("/Account/Login") || (HttpMethods.IsPost(context.Request.Method) && context.Request.Path.StartsWithSegments("/Account/LoginTwoFactor")))
                 {
                     var limit = context.RequestServices.GetRequiredService<IOptions<LoginOptions>>().Value.MaxAttemptsPerHour;
                     return RateLimitPartition.GetFixedWindowLimiter(

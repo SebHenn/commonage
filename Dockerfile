@@ -17,8 +17,6 @@ RUN if [ "$WITH_PDF" = "true" ]; then       apt-get update && apt-get install -y
 COPY --from=build /app .
 # Uploaded files live here; Compose mounts a volume so they survive container updates.
 RUN mkdir -p /app/App_Data/media && chown -R $APP_UID /app/App_Data
-# libvips refuses its loaders that are not meant for files from strangers (ImageMagick, OpenSlide and so on). PDFs go through poppler, not libvips.
-ENV VIPS_BLOCK_UNTRUSTED=1
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Commonage.Web.dll"]
