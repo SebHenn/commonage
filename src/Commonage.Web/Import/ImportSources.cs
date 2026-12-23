@@ -1,3 +1,4 @@
+using System.Text;
 using System.IO.Compression;
 
 namespace Commonage.Web.Import;
@@ -42,7 +43,7 @@ public static class ImportSources
                 return null;
             }
 
-            var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
+            var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false, ZipNameEncoding.Instance);
             if (archive.Entries.Count > MaxEntries)
             {
                 archive.Dispose();
@@ -89,6 +90,51 @@ public static class ImportSources
     }
 
     public static IImportSource OpenFolder(string folder) => new FolderSource(folder);
+
+    /// <summary>
+    /// How the names in a ZIP file are read. A name that the tool marked as UTF-8 is read that way whatever this says. For the rest,
+    /// UTF-8 if the bytes are valid UTF-8, and otherwise the code page that Windows tools use for names without the mark
+    /// (850, in Western Europe), so "Mühle.jpg" is not read as "M?hle.jpg".
+    /// </summary>
+    private sealed class ZipNameEncoding : Encoding
+    {
+        public static readonly ZipNameEncoding Instance = new();
+
+        private static readonly UTF8Encoding Utf8 = new(false, throwOnInvalidBytes: true);
+        private static readonly Encoding Oem = OemEncoding();
+
+        private static Encoding OemEncoding()
+        {
+            try
+            {
+                return CodePagesEncodingProvider.Instance.GetEncoding(850) ?? Encoding.Latin1;
+            }
+            catch (ArgumentException)
+            {
+                return Encoding.Latin1;
+            }
+        }
+
+        private static Encoding For(byte[] bytes, int index, int count)
+        {
+            try
+            {
+                Utf8.GetCharCount(bytes, index, count);
+                return Utf8;
+            }
+            catch (DecoderFallbackException)
+            {
+                return Oem;
+            }
+        }
+
+        public override int GetByteCount(char[] chars, int index, int count) => UTF8.GetByteCount(chars, index, count);
+        public override int GetBytes(char[] chars, int charIndex, int charCount, byte[] bytes, int byteIndex) => UTF8.GetBytes(chars, charIndex, charCount, bytes, byteIndex);
+        public override int GetCharCount(byte[] bytes, int index, int count) => For(bytes, index, count).GetCharCount(bytes, index, count);
+        public override int GetChars(byte[] bytes, int byteIndex, int byteCount, char[] chars, int charIndex) => For(bytes, byteIndex, byteCount).GetChars(bytes, byteIndex, byteCount, chars, charIndex);
+        public override int GetMaxByteCount(int charCount) => UTF8.GetMaxByteCount(charCount);
+        public override int GetMaxCharCount(int byteCount) => Math.Max(UTF8.GetMaxCharCount(byteCount), Oem.GetMaxCharCount(byteCount));
+    }
 
     private sealed class ZipSource : IImportSource
     {

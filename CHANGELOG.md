@@ -13,6 +13,12 @@ version may change things that need attention when updating, and these notes say
 - **Container logs are capped** (10 MB, five files each), so they cannot fill the disk. Run `docker compose up -d` once after updating.
 - **The install guide names the current version** (it said 0.8), and a new check fails the build when the version in the guide, `compose.production.yaml`, `SUPPORT.md` or the upgrade tests falls behind. The upgrade from 0.10 is tested again.
 
+### Fewer ways to lose something half-way
+
+- **An interrupted spreadsheet import** no longer leaves a draft without its photos because a tab was closed or a proxy gave up: the import now continues without the request, and stops only between items when the server shuts down (and says so). A draft that exists without the files of its row is reported as that, instead of "already there".
+- **Deleting from the bin** removes the item first and its original files only after that worked. An item restored while the clean-up was deleting it keeps its files, and one that fails to delete no longer keeps the rest of the bin from being emptied.
+- **Files with umlauts in a ZIP** are found whichever way the ZIP tool wrote the name (UTF-8, the Windows code page, or letters and dots as separate characters), and titles that differ only in how an umlaut is written count as the same item.
+
 ## 0.11.0 (2026-12-23)
 
 No picture regeneration is needed. Nothing changes in the data or the export.

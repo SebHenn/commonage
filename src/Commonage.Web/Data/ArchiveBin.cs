@@ -9,7 +9,7 @@ namespace Commonage.Web.Data;
 /// Deleted items, photos, stories and people wait in the bin before they are gone for good, so a mistake can be undone. Nothing else in
 /// the app sees them, because the query filters in <see cref="CommonageDbContext"/> leave them out.
 /// </summary>
-public class ArchiveBin(CommonageDbContext db, MediaUploadService uploads, AuditLog audit, TimeProvider clock)
+public class ArchiveBin(CommonageDbContext db, MediaUploadService uploads, AuditLog audit, TimeProvider clock, ILogger<ArchiveBin> logger)
 {
     public const int RetentionDays = 30;
 
@@ -18,12 +18,15 @@ public class ArchiveBin(CommonageDbContext db, MediaUploadService uploads, Audit
     /// <summary>Deletes an item in the bin with all its files, including photos that were in the bin on their own.</summary>
     public async Task DeleteItemAsync(ArchiveItem item, AuditAction action, CancellationToken cancellationToken = default)
     {
-        foreach (var file in item.MediaFiles.ToList())
-            await uploads.DeleteAsync(file, cancellationToken);
+        // The row first, in one save that checks the item's version, and the files only after that: an item that was restored
+        // meanwhile makes the save fail, and then nothing has been taken from disk.
+        var files = item.MediaFiles.ToList();
         // Deleting the item keeps this entry and clears its link to the item; the subject keeps the title.
         audit.Record(action, item.Title);
         db.ArchiveItems.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var file in files)
+            uploads.DeleteStoredFiles(file);
     }
 
     public async Task DeletePhotoAsync(MediaFile file, AuditAction action, CancellationToken cancellationToken = default)
@@ -60,12 +63,23 @@ public class ArchiveBin(CommonageDbContext db, MediaUploadService uploads, Audit
     {
         var cutoff = clock.GetUtcNow().UtcDateTime.AddDays(-RetentionDays);
 
-        var items = await db.BinnedItems
-            .Include(i => i.MediaFiles)
-            .Where(i => i.DeletedAt <= cutoff)
-            .ToListAsync(cancellationToken);
-        foreach (var item in items)
-            await DeleteItemAsync(item, AuditAction.ItemPurged, cancellationToken);
+        // One at a time, each loaded again just before it goes: something restored in the meantime is no longer in the bin and is
+        // skipped, and one that fails does not keep the others (stories, people, later items) from being emptied.
+        var itemIds = await db.BinnedItems.Where(i => i.DeletedAt <= cutoff).Select(i => i.Id).ToListAsync(cancellationToken);
+        foreach (var id in itemIds)
+        {
+            try
+            {
+                var item = await db.BinnedItems.Include(i => i.MediaFiles).Where(i => i.DeletedAt <= cutoff).FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
+                if (item is not null)
+                    await DeleteItemAsync(item, AuditAction.ItemPurged, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger.LogError(exception, "Could not delete an expired item from the bin; the next round tries again.");
+                db.ChangeTracker.Clear();
+            }
+        }
 
         var photos = await db.BinnedPhotos
             .Include(f => f.ArchiveItem)

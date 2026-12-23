@@ -289,9 +289,22 @@ public class BinModel(
                     return NotFound();
                 if (!confirmed)
                     return await AskAsync(kind, items.Select(i => i.Id), items.Select(i => ArchiveItem.ShownTitle(localizer, i.Title)), cancellationToken);
+                var deleted = 0;
                 foreach (var item in items)
-                    await bin.DeleteItemAsync(item, AuditAction.ItemDeleted, cancellationToken);
-                TempData["Message"] = localizer.Plural("{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}", items.Count);
+                {
+                    try
+                    {
+                        await bin.DeleteItemAsync(item, AuditAction.ItemDeleted, cancellationToken);
+                        deleted++;
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        // Restored or changed by someone else meanwhile: it stays, and the others go on.
+                        db.ChangeTracker.Clear();
+                    }
+                }
+
+                TempData["Message"] = localizer.Plural("{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}", deleted);
                 break;
             case PhotosKind:
                 var photos = await db.BinnedPhotos.Include(f => f.ArchiveItem).Where(f => chosen.Contains(f.Id)).OrderBy(f => f.Id).ToListAsync(cancellationToken);

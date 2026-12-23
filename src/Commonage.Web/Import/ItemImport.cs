@@ -1,3 +1,4 @@
+using System.Text;
 using System.Globalization;
 using Commonage.Web.Audit;
 using Commonage.Web.Data;
@@ -31,6 +32,8 @@ public enum ImportProblem
 public enum ImportLeftOut
 {
     ItemAlreadyThere,
+    /// <summary>Title and date are there, but files of the row are not: an import that was cut short, or photos removed since.</summary>
+    ItemAlreadyThereWithoutFiles,
     SameAsEarlierRow,
     FileAlreadyThere,
     FileInEarlierRow,
@@ -83,7 +86,8 @@ public class ImportPlan
     public bool CanImport => Error == CsvError.None && !NoUsableColumns && Ready.Any();
 }
 
-public record ImportResult(int Items, int Files, int FilesFailed);
+/// <param name="Stopped">The server was shutting down, so the rows after the last one done were not imported.</param>
+public record ImportResult(int Items, int Files, int FilesFailed, bool Stopped = false);
 
 /// <summary>
 /// Turns a spreadsheet and a ZIP or folder of scans into drafts. <see cref="PlanAsync"/> only looks and changes nothing, so
@@ -138,8 +142,8 @@ public class ItemImport(
             known.TryGetValue(column, out var at) && at < row.Cells.Count ? ItemFields.Clean(Unprotect(row.Cells[at].Trim())) : null;
 
         var collections = await db.Collections.AsNoTracking().Select(c => new { c.Id, c.Title }).ToListAsync(cancellationToken);
-        var filesByPath = source?.Entries.GroupBy(e => e.Path, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single(), StringComparer.OrdinalIgnoreCase);
-        var filesByName = source?.Entries.GroupBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        var filesByPath = source?.Entries.GroupBy(e => e.Path.Normalize(NormalizationForm.FormC), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single(), StringComparer.OrdinalIgnoreCase);
+        var filesByName = source?.Entries.GroupBy(e => e.Name.Normalize(NormalizationForm.FormC), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
         var used = new HashSet<string>(StringComparer.Ordinal);
 
         var itemKeys = await LoadItemKeysAsync(cancellationToken);
@@ -216,9 +220,11 @@ public class ItemImport(
             // Only a row that is otherwise in order is looked at for duplicates, so a problem is not hidden behind one.
             if (!row.HasProblem && row.CollectionId is { } collectionId && title.Length > 0)
             {
-                var key = (collectionId, title.ToLowerInvariant(), (date ?? "").ToLowerInvariant());
+                var key = (collectionId, Key(title), Key(date ?? ""));
                 if (itemKeys.Contains(key))
-                    row.Issues.Add(new ImportIssue("title", Shorten(title), LeftOut: ImportLeftOut.ItemAlreadyThere));
+                    row.Issues.Add(row.Files.Count > 0
+                        ? new ImportIssue("title", Shorten(title), LeftOut: ImportLeftOut.ItemAlreadyThereWithoutFiles, Detail: row.Files.Count.ToString(CultureInfo.InvariantCulture))
+                        : new ImportIssue("title", Shorten(title), LeftOut: ImportLeftOut.ItemAlreadyThere));
                 else if (!rowOfKey.TryAdd(key, row.Number))
                     row.Issues.Add(new ImportIssue("title", Shorten(title), LeftOut: ImportLeftOut.SameAsEarlierRow, Detail: rowOfKey[key].ToString(CultureInfo.InvariantCulture)));
             }
@@ -240,7 +246,7 @@ public class ItemImport(
         PlannedRow row, string reference, IImportSource? source, Dictionary<string, SourceEntry>? byPath,
         Dictionary<string, List<SourceEntry>>? byName, HashSet<string> used, Dictionary<string, int> rowOfFile, CancellationToken cancellationToken)
     {
-        var path = reference.Replace('\\', '/').TrimStart('/');
+        var path = reference.Replace('\\', '/').TrimStart('/').Normalize(NormalizationForm.FormC);
         while (path.StartsWith("./", StringComparison.Ordinal))
             path = path[2..];
 
@@ -308,21 +314,36 @@ public class ItemImport(
             .Where(i => i.Title != "")
             .Select(i => new { i.CollectionId, i.Title, i.DateText })
             .ToListAsync(cancellationToken);
-        return existing.Select(i => (i.CollectionId, i.Title.Trim().ToLowerInvariant(), (i.DateText ?? "").ToLowerInvariant())).ToHashSet();
+        return existing.Select(i => (i.CollectionId, Key(i.Title.Trim()), Key(i.DateText ?? ""))).ToHashSet();
     }
+
+    /// <summary>What two titles or dates must have in common to be the same: composed (NFC) and in lower case.</summary>
+    private static string Key(string text) => text.Normalize(NormalizationForm.FormC).ToLowerInvariant();
 
     private static string Shorten(string value) => value.Length <= 80 ? value : value[..80] + "…";
 
-    /// <summary>Imports the rows that are in order. A file that is no longer what the dry run saw is left out and counted.</summary>
-    public async Task<ImportResult> RunAsync(ImportPlan plan, IImportSource? source, string sheetName, CancellationToken cancellationToken)
+    /// <summary>
+    /// Imports the rows that are in order. A file that is no longer what the dry run saw is left out and counted.
+    /// <paramref name="stopBetweenItems"/> is looked at only before each item, never inside one: a request that is closed would
+    /// otherwise leave the item being made without its photos, and the next run would call it "already there". Pass the
+    /// token of the application shutting down, not that of the request.
+    /// </summary>
+    public async Task<ImportResult> RunAsync(ImportPlan plan, IImportSource? source, string sheetName, CancellationToken stopBetweenItems = default)
     {
+        var cancellationToken = CancellationToken.None;
+        var stopped = false;
         var items = 0;
         var files = 0;
         var failed = 0;
         var tags = new Dictionary<string, Tag>(StringComparer.Ordinal);
         foreach (var row in plan.Ready)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            if (stopBetweenItems.IsCancellationRequested)
+            {
+                stopped = true;
+                break;
+            }
+
             // Everything tracked is looked after at every save, which gets slow with thousands of items.
             if (items > 0 && items % 100 == 0)
             {
@@ -387,7 +408,7 @@ public class ItemImport(
 
         audit.Record(AuditAction.ItemsImported, sheetName);
         await db.SaveChangesAsync(cancellationToken);
-        return new ImportResult(items, files, failed);
+        return new ImportResult(items, files, failed, stopped);
     }
 
     /// <summary>The message for a cell, in the reader's language. The column and the value are shown beside it, never built into it.</summary>
@@ -414,6 +435,7 @@ public class ItemImport(
         { LeftOut: { } leftOut } => leftOut switch
         {
             ImportLeftOut.ItemAlreadyThere => localizer["An item with this title and date is already in this collection."],
+            ImportLeftOut.ItemAlreadyThereWithoutFiles => localizer.Plural("An item with this title and date is already in this collection, but {0, plural, one {# file of this row is} other {# files of this row are}} not in it. An earlier import may have been cut short. Open the item and add the files.", int.Parse(issue.Detail!, CultureInfo.InvariantCulture)),
             ImportLeftOut.SameAsEarlierRow => localizer["The same title and date as row {0}, in the same collection.", issue.Detail!],
             ImportLeftOut.FileAlreadyThere => localizer["The archive already has this file: {0}", issue.Detail!],
             ImportLeftOut.FileInEarlierRow => localizer["The same file as in row {0}.", issue.Detail!],
