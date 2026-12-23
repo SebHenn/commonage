@@ -64,7 +64,7 @@ COMMONAGE_LOGIN_KEY=<the third value>
 
 COMMONAGE_DOMAIN=archive.example.org
 COMPOSE_FILE=compose.yaml:compose.production.yaml
-COMMONAGE_VERSION=0.8
+COMMONAGE_VERSION=0.11
 ```
 
 `COMMONAGE_LOGIN_KEY` encrypts the keys in the database that keep people logged in and that protect their authenticator
@@ -72,8 +72,8 @@ apps. Without it, a stolen copy of the database, such as a backup, would be enou
 `.env` somewhere safe, apart from the backups**, for example in a password manager: a restore needs the same key, or everyone
 has to log in again and set up their authenticator apps again ([operations.md](operations.md#login-keys)).
 
-`COMMONAGE_VERSION=0.8` follows the bug-fix releases of 0.8 (0.8.1, 0.8.2, ...) whenever you update; a new minor
-version such as 0.9 only comes when you change this line, or with `scripts/update.sh`.
+`COMMONAGE_VERSION=0.11` follows the bug-fix releases of 0.11 (0.11.1, 0.11.2, ...) whenever you update; a new minor
+version such as 0.12 only comes when you change this line, or with `scripts/update.sh`.
 
 The `COMPOSE_FILE` line adds `compose.production.yaml`, so every `docker compose` command, and the backup scripts,
 use the production setup: HTTPS through Caddy, automatic restarts, and no ports open except 80 and 443. (On Windows
@@ -110,7 +110,7 @@ night with cron, keep a week of them, and copy them off the server. For example,
 
 ```cron
 # 03:00 every night: back up, keep the newest 7, copy to the backup server.
-0 3 * * * cd /home/archive/commonage && scripts/backup.sh /srv/backups >> /srv/backups/backup.log 2>&1 && ls -1d /srv/backups/commonage-* | head -n -7 | xargs -r rm -rf && rsync -a --delete /srv/backups/ backup@backup.example.org:commonage/
+0 3 * * * cd /home/archive/commonage && scripts/backup.sh /srv/backups >> /srv/backups/backup.log 2>&1 && ls -1d /srv/backups/commonage-* | head -n -7 | xargs -r rm -rf && rsync -a --delete --exclude='.partial-*' /srv/backups/ backup@backup.example.org:commonage/
 ```
 
 **Test a restore** on another machine before you rely on the backups, and again every few months:
@@ -127,8 +127,8 @@ Read the release notes in `CHANGELOG.md`, then:
 
 ```sh
 scripts/update.sh                    # the newest release
-scripts/update.sh 0.4                # or the newest 0.4.x
-scripts/update.sh 0.4 /srv/backups   # with the backup in another folder
+scripts/update.sh 0.11               # or the newest 0.11.x
+scripts/update.sh 0.11 /srv/backups   # with the backup in another folder
 ```
 
 It checks that there is room, makes a backup, switches to the new version and waits until the app answers; the app
@@ -147,7 +147,7 @@ scripts/backup.sh
 git fetch --tags && git checkout v0.11.0
 ```
 
-Add a login key to `.env` as described above, set `COMMONAGE_VERSION=0.8`, then run `docker compose pull` and `docker compose up -d`.
+Add a login key to `.env` as described above, set `COMMONAGE_VERSION=0.11`, then run `docker compose pull` and `docker compose up -d`.
 
 ## Keeping an eye on it
 

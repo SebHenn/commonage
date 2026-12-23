@@ -342,8 +342,10 @@ scripts/backup.sh                    # writes backups/commonage-<date>-<time>/
 scripts/backup.sh /mnt/usb-disk      # or into another folder
 ```
 
-Each backup folder holds `database.dump` (`pg_dump`), `media.tar` (all originals and previews, but not the zoom pictures, which are made again) and `SHA256SUMS`.
-The app can keep running during a backup. The database is saved first, so a photo uploaded meanwhile may be in
+Each backup folder holds `database.dump` (`pg_dump`), `media.tar` (all originals and previews, but not the zoom pictures, which are made again, nor the staging folder of imports) and `SHA256SUMS`.
+A backup is written to a hidden `.partial-commonage-...` folder and renamed only after the dump and the archive have been read back, so a failed
+backup leaves no `commonage-*` folder that could take the place of a good one. The app can keep running during a backup; files that
+change while it is read (an upload arriving) are not an error. The database is saved first, so a photo uploaded meanwhile may be in
 `media.tar` without being in the database, which does no harm.
 
 **Keep backups somewhere else.** A backup on the same disk is lost with the disk. Copy each one to another disk or
@@ -361,8 +363,9 @@ To restore, for example on a new server with a fresh checkout and your `.env`:
 scripts/restore.sh backups/commonage-20261101-143532
 ```
 
-It checks the checksums, asks you to type `restore`, stops the app, replaces the database and all files, and starts
-the app again. Logins and setup links from before the backup keep working, as long as `.env` has the same `COMMONAGE_LOGIN_KEY`
+It checks the checksums, asks you to type `restore`, stops the app, reads the backup in full (the files into a folder next
+to the current ones, the database under another name) and only then replaces the database and all files, and starts the app
+again. If the backup cannot be read (a dump from a newer PostgreSQL, a damaged file, a full disk), the archive is left as it was. Logins and setup links from before the backup keep working, as long as `.env` has the same `COMMONAGE_LOGIN_KEY`
 (see [Login keys](#login-keys)): a backup does not contain it, on purpose. Restore into the same or a newer version
 of Commonage; the app upgrades the database when it starts. This is also how to move an archive to a new server: back
 up, copy the folder, restore. Addresses of items, accounts and logins all stay the same. After a restore the backup date

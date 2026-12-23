@@ -290,12 +290,19 @@ if [ "${1:-}" = --after-checkout ]; then
     fi
 
     echo "Backing up..."
-    if ! sh scripts/backup.sh "$backups"; then
+    # The backup says where it put itself: the newest folder could be one that a nightly backup is writing at the same time.
+    backup_path_file=$(mktemp)
+    if ! COMMONAGE_BACKUP_PATH_FILE="$backup_path_file" sh scripts/backup.sh "$backups"; then
+        rm -f "$backup_path_file"
         guard=0
         go_back_without_restoring_and_restart
         stop_update "the backup failed. Nothing was changed."
     fi
-    backup=$(ls -dt "$backups"/commonage-* | head -n 1)
+    backup=$(cat "$backup_path_file" 2>/dev/null || true)
+    rm -f "$backup_path_file"
+    # The backup script of an earlier release, which this one still runs for the backup, does not say where it wrote.
+    [ -n "$backup" ] || backup=$(ls -dt "$backups"/commonage-* | head -n 1)
+    [ -d "$backup" ] || { guard=0; go_back_without_restoring_and_restart; stop_update "the backup was not found afterwards. Nothing was changed."; }
     [ "$major_change" != 1 ] || write_marker "$backup" "$old_major" "$new_major" "$previous_ref" "$new_ref"
 
     echo "Getting $new_ref..."
@@ -416,7 +423,7 @@ echo "Updating from $previous_ref to $new_ref. Read its notes in CHANGELOG.md fi
 mkdir -p "$backups"
 docker compose up -d --wait db >/dev/null 2>&1 || die "the database does not start."
 database_bytes=$(docker compose exec -T db psql --username=commonage --dbname=commonage -Atc "select pg_database_size('commonage')" | tr -d '\r')
-media_kilobytes=$(docker compose run --rm --no-deps -T --entrypoint du web -sk --exclude=/app/App_Data/media/tiles /app/App_Data 2>/dev/null | cut -f 1)
+media_kilobytes=$(docker compose run --rm --no-deps -T --entrypoint du web -sk --exclude=/app/App_Data/media/tiles --exclude=/app/App_Data/media/import-staging /app/App_Data 2>/dev/null | cut -f 1)
 free_kilobytes=$(df -Pk "$backups" | awk 'NR == 2 { print $4 }')
 # Room for the backup, plus a gigabyte for the new image and for the app to keep working.
 needed_kilobytes=$(( database_bytes / 1024 + ${media_kilobytes:-0} + 1048576 ))

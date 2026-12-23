@@ -4,8 +4,15 @@
 #   COMPOSE_FILE=compose.yaml:compose.production.yaml
 #
 # See docs/deployment.md.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   caddy:
+    logging: *logging
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     environment:
@@ -23,9 +30,9 @@ services:
       - web
 
   web:
-    # The published, attested image instead of building on the server. COMMONAGE_VERSION "0.4" follows bug-fix
-    # releases of 0.4 with "docker compose pull"; a changed version of Commonage sets COMMONAGE_IMAGE to its own image.
-    image: ${COMMONAGE_IMAGE:-ghcr.io/sebhenn/commonage}:${COMMONAGE_VERSION:-0.4}
+    # The published, attested image instead of building on the server. COMMONAGE_VERSION "0.11" follows bug-fix
+    # releases of 0.11 with "docker compose pull"; a changed version of Commonage sets COMMONAGE_IMAGE to its own image.
+    image: ${COMMONAGE_IMAGE:-ghcr.io/sebhenn/commonage}:${COMMONAGE_VERSION:-0.11}
     build: !reset null
     restart: unless-stopped
     environment:

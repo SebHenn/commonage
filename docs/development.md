@@ -301,7 +301,9 @@ warning on each update and updates are merged by hand until a new token is store
 ## Releasing
 
 1. In a pull request: raise `<Version>` in `Directory.Build.props`, give the `CHANGELOG.md` entry its date, and
-   update the version in docs/deployment.md (`git checkout vX.Y.Z`). Check Bootstrap, jQuery, jQuery Validation and OpenSeadragon in
+   update the version in docs/deployment.md (`git checkout vX.Y.Z`, `COMMONAGE_VERSION`, the `update.sh` examples), the default in
+   `compose.production.yaml` and the newest minor in `SUPPORT.md`; add the previous minor to the `update-from` matrix in
+   `.github/workflows/ci.yml`. `scripts/check-versions.sh` (the `version-check` job) fails if any of them is missed. Check Bootstrap, jQuery, jQuery Validation and OpenSeadragon in
    `wwwroot/lib` for security releases (Dependabot does not see them). OpenSeadragon stays on 5.0.1 until a newer release
    no longer adds a `<style>` element, which the content security policy refuses (6.x does).
 2. After merging, tag the merge commit on `main` and push the tag. Do this soon: bug-fix releases are how security fixes
