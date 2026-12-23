@@ -3,7 +3,9 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
-## Unreleased
+## 0.11.0 (2026-12-23)
+
+No picture regeneration is needed. Nothing changes in the data or the export.
 
 - **The bin: several at once.** Tick items, photos, stories or people in the bin and restore them together, or delete them for good. Deleting first shows how many and which ones (the first five names) and waits for a click on "Delete for good". "Select all" and a count of what is ticked appear with JavaScript; without it the boxes and buttons still work.
 
