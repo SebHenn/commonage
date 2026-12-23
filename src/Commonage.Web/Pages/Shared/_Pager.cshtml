@@ -1,18 +1,37 @@
 @model IPagination
-@* Previous and next links keep every other query value, so filters stay applied while paging. *@
+@* Previous and next links keep every other query value, so filters stay applied while paging. Numbers let a long list be jumped through. *@
 @if (Model.TotalPages > 1)
 {
+    string PageHref(int number) => Context.Request.WithQueryValue(QueryUrls.PageKey, number == 1 ? null : number.ToString());
+    var shown = Enumerable.Range(1, Model.TotalPages)
+        .Where(number => number == 1 || number == Model.TotalPages || Math.Abs(number - Model.Page) <= 2)
+        .ToList();
+    var previous = 0;
     <nav aria-label="@T["Pages"]" class="d-flex flex-wrap gap-2 align-items-center justify-content-center my-4">
         @if (Model.Page > 1)
         {
-            <a class="btn btn-outline-secondary" rel="prev"
-               href="@Context.Request.WithQueryValue(QueryUrls.PageKey, Model.Page == 2 ? null : (Model.Page - 1).ToString())">@T["Previous"]</a>
+            <a class="btn btn-outline-secondary" rel="prev" href="@PageHref(Model.Page - 1)">@T["Previous"]</a>
         }
-        <span class="px-2">@T["Page {0} of {1}", Model.Page, Model.TotalPages]</span>
+        @foreach (var number in shown)
+        {
+            @* A gap in the numbers is shown as dots, which carry no meaning for a screen reader. *@
+            if (number - previous > 1)
+            {
+                <span aria-hidden="true">…</span>
+            }
+            previous = number;
+            if (number == Model.Page)
+            {
+                <span class="px-2" aria-current="page">@T["Page {0} of {1}", Model.Page, Model.TotalPages]</span>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary" href="@PageHref(number)" aria-label="@T["Page {0} of {1}", number, Model.TotalPages]">@number</a>
+            }
+        }
         @if (Model.Page < Model.TotalPages)
         {
-            <a class="btn btn-outline-secondary" rel="next"
-               href="@Context.Request.WithQueryValue(QueryUrls.PageKey, (Model.Page + 1).ToString())">@T["Next"]</a>
+            <a class="btn btn-outline-secondary" rel="next" href="@PageHref(Model.Page + 1)">@T["Next"]</a>
         }
     </nav>
 }

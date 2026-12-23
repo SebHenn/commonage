@@ -1336,6 +1336,7 @@
   <data name="Zoom into the photo" xml:space="preserve"><value>Zoom into the photo</value></data>
   <data name="Zoom out" xml:space="preserve"><value>Zoom out</value></data>
   <data name="Zoom pictures" xml:space="preserve"><value>Zoom pictures</value></data>
+  <data name="Zoom: {0}" xml:space="preserve"><value>Zoom: {0}</value></data>
   <data name="accessed {0}" xml:space="preserve"><value>accessed {0}</value></data>
   <data name="may be named publicly" xml:space="preserve"><value>may be named publicly</value></data>
   <data name="not to be named publicly" xml:space="preserve"><value>not to be named publicly</value></data>

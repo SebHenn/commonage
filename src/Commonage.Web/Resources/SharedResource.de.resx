@@ -1413,4 +1413,5 @@
   <data name="On this page" xml:space="preserve"><value>Auf dieser Seite</value></data>
   <data name="From" xml:space="preserve"><value>Von</value></data>
   <data name="To" xml:space="preserve"><value>Bis</value></data>
+  <data name="Zoom: {0}" xml:space="preserve"><value>Zoom: {0}</value></data>
 </root>

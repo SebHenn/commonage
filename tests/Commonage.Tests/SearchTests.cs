@@ -86,6 +86,19 @@ public partial class SearchTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_long_list_has_numbered_links_to_the_last_page_and_near_the_current_one()
+    {
+        var collectionId = await SeedAsync(Enumerable.Range(1, 125).Select(n => Item($"Photo {n}")).ToArray());
+        using var visitor = app.CreateClient();
+
+        var firstPage = await visitor.GetStringAsync($"/search?collection={collectionId}");
+
+        Assert.Contains($"href=\"/search?collection={collectionId}&amp;p=6\"", firstPage);
+        Assert.Contains($"href=\"/search?collection={collectionId}&amp;p=3\"", firstPage);
+        Assert.DoesNotContain($"href=\"/search?collection={collectionId}&amp;p=4\"", firstPage);
+    }
+
+    [Fact]
     public async Task Long_result_lists_are_split_into_pages_that_keep_the_filters()
     {
         var collectionId = await SeedAsync(Enumerable.Range(1, 30).Select(n => Item($"Photo {n}")).ToArray());
