@@ -109,13 +109,48 @@ keys=$(docker compose exec -T db psql --username=commonage --dbname=commonage -A
 # Zoom pictures are made again from the previews, so the backup leaves them out. A stand-in file proves it.
 docker compose run --rm --no-deps -T --entrypoint sh web -c 'mkdir -p /app/App_Data/media/tiles/0123456789abcdef0123456789abcdef/1 && echo tile > /app/App_Data/media/tiles/0123456789abcdef0123456789abcdef/1/1-0-0.jpg'     || fail "could not place a stand-in zoom picture"
 
-echo "Backing up..."
-sh scripts/backup.sh "$work/backups"
-backup=$(ls -d "$work"/backups/commonage-*)
+# The staging folder of imports (another archive's export, with personal data) and a half-sent upload stay out of backups.
+docker compose run --rm --no-deps -T --entrypoint sh web -c 'mkdir -p /app/App_Data/media/import-staging && echo secret > /app/App_Data/media/import-staging/other-archive.zip && echo half > /app/App_Data/media/originals-test.uploading' \
+    || fail "could not place the stand-in import and upload files"
+
+echo "A backup that fails leaves nothing behind..."
+# A path in the form of PATH (on Windows, $work is C:/...).
+shim=$(mktemp -d)
+trap 'rm -rf "$shim"; cleanup' EXIT
+real_docker=$(command -v docker)
+printf '#!/bin/sh\ncase "$*" in *pg_dump*) echo "simulated pg_dump failure" >&2; exit 1 ;; esac\nexec "%s" "$@"\n' "$real_docker" > "$shim/docker"
+chmod +x "$shim/docker"
+if PATH="$shim:$PATH" sh scripts/backup.sh "$work/failing" >/dev/null 2>&1; then fail "a backup with a failing pg_dump was reported as made"; fi
+[ -z "$(ls -A "$work/failing" 2>/dev/null)" ] || fail "a failed backup left something behind: $(ls -A "$work/failing")"
+
+echo "Backing up, while the running app keeps writing into the media folder..."
+docker compose run --rm --no-deps -T --entrypoint sh web -c \
+    'i=0; while [ $i -lt 300 ]; do touch /app/App_Data/media/probe-$i; rm -f /app/App_Data/media/probe-$i; i=$((i+1)); sleep 0.05; done' >/dev/null 2>&1 &
+writer=$!
+COMMONAGE_BACKUP_PATH_FILE="$work/backup-path" sh scripts/backup.sh "$work/backups" || fail "the backup failed while the app was writing"
+wait "$writer" || true
+backup=$(cat "$work/backup-path")
+[ "$backup" = "$(ls -d "$work"/backups/commonage-*)" ] || fail "the backup did not name its own folder ($backup)"
+[ -z "$(ls -A "$work/backups" | grep -v '^commonage-')" ] || fail "the backup left a partial folder: $(ls -A "$work/backups")"
 tar -tf - < "$backup/media.tar" | grep -q 'media/tiles' && fail "the backup holds zoom pictures"
+tar -tf - < "$backup/media.tar" | grep -q 'import-staging' && fail "the backup holds the import staging folder"
+tar -tf - < "$backup/media.tar" | grep -q '\.uploading' && fail "the backup holds an upload that was not finished"
 tar -tf - < "$backup/media.tar" | grep -q 'media/' || fail "the backup holds no media at all"
 MSYS_NO_PATHCONV=1 docker compose run --rm --no-deps -T --entrypoint cat web /app/App_Data/last-backup | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' \
     || fail "the backup did not record its date for the app"
+
+echo "Restoring a damaged backup leaves the archive as it is..."
+damaged="$work/damaged"
+mkdir -p "$damaged"
+cp "$backup/media.tar" "$damaged/media.tar"
+head -c 2000 "$backup/database.dump" > "$damaged/database.dump"
+(cd "$damaged" && if command -v sha256sum >/dev/null 2>&1; then sha256sum database.dump media.tar; else shasum -a 256 database.dump media.tar; fi > SHA256SUMS)
+if sh scripts/restore.sh --yes "$damaged" >/dev/null 2>&1; then fail "a damaged backup was reported as restored"; fi
+wait_for_app
+curl -fsS "$base/items/$item" | grep -q "The mill in the flood" || fail "the archive changed although the backup could not be restored"
+curl -fsS -o "$work/preview-check.jpg" "$base/media/$file/preview" || fail "the files changed although the backup could not be restored"
+docker compose exec -T db psql --username=commonage --dbname=postgres -Atc "select count(*) from pg_database where datname = 'commonage_restore'" | tr -d '\r' | grep -qx 0 \
+    || fail "the half-restored database was left behind"
 
 echo "Deleting the archive completely..."
 docker compose down --volumes >/dev/null 2>&1

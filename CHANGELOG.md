@@ -3,6 +3,16 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
+## Unreleased
+
+### Safer backups and restores
+
+- **A failed backup leaves nothing behind.** It is written to a hidden folder and renamed once the dump and the file archive have been read back, so a half-made folder can no longer push a good backup out of the nightly rotation. A file that changes while the archive is read (an upload, the health check) no longer makes the backup fail.
+- **A restore keeps the archive until the backup has been read.** The database is restored under another name and the files are unpacked next to the current ones; only then are they switched. A damaged backup or a full disk leaves the archive as it was.
+- **Smaller backups.** The staging folder of imports (another archive's export, which can hold personal data) and unfinished uploads are left out.
+- **Container logs are capped** (10 MB, five files each), so they cannot fill the disk. Run `docker compose up -d` once after updating.
+- **The install guide names the current version** (it said 0.8), and a new check fails the build when the version in the guide, `compose.production.yaml`, `SUPPORT.md` or the upgrade tests falls behind. The upgrade from 0.10 is tested again.
+
 ## 0.11.0 (2026-12-23)
 
 No picture regeneration is needed. Nothing changes in the data or the export.

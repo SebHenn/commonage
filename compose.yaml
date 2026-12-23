@@ -1,6 +1,14 @@
 # Development setup. Copy .env.example to .env first; the password lives only in .env.
+# Docker keeps container logs without limit by default, and a full disk also stops the database.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
+    logging: *logging
     # Pinned by digest; Dependabot updates it.
     image: postgres:19-alpine@sha256:8b0ff4cdf221f0c53d7fcda681d3b461be725c492cd881c5ec9c0ad25023f188
     environment:
@@ -18,6 +26,7 @@ services:
       retries: 10
 
   web:
+    logging: *logging
     build: .
     # The app reads files that strangers send in. It needs none of the rights a container has by default, and nothing in
     # it may gain any.
