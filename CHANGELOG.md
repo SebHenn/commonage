@@ -13,6 +13,9 @@ version may change things that need attention when updating, and these notes say
 - **Password fields.** A "Show password" box under every password field (with JavaScript) lets people check what they typed.
 - **Stories in the menu.** Visitors see "Stories" in the main menu once a story is published.
 - **Settings and activity log.** Settings begins with links to its sections. The activity log can be narrowed down by date ("From", "To").
+- **Long lists.** Page links show numbers (first, last and those near the current page), so a long list can be jumped through.
+- **Manage-archive page.** Contributions waiting for review are shown above the item list, as a notice that needs attention.
+- **Zoom buttons** are named after their photo for screen readers.
 - **Clearer pages.** The manage-archive page has a heading before its first-steps box; the management menu is one scrolling row on a phone instead of five rows; the language menu scrolls when it is taller than the screen; the current menu entry and the decade bars stay visible in Windows high-contrast mode; the page height follows the phone's address bar. The link for setting up an authenticator app is called "Set up an authenticator app". A hint says what "Unpublish" does, and that moving a photo without JavaScript needs saved changes first.
 
 ## 0.10.0 (2026-12-23)

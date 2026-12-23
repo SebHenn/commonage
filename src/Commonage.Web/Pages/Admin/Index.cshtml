@@ -14,6 +14,13 @@
     <partial name="_ArchiveHealthNotices" model="Model.Health" />
 }
 
+@if (Model.WaitingCount > 0 && Model.Status != ItemStatus.Submitted)
+{
+    <div class="alert alert-warning" role="status">
+        <a asp-page="/Admin/Index" asp-route-status="@ItemStatus.Submitted" class="alert-link">@T["Contributions waiting for review: {0}", Model.WaitingCount]</a>
+    </div>
+}
+
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
     <h2 class="h1 me-auto mb-0">@T["Items"]</h2>
     @if (Model.HasCollections)
@@ -31,13 +38,6 @@
 {
     @* The filters and the bulk actions come first, which is a long way by keyboard. *@
     <p><a href="#item-list">@T["Skip to the list"]</a></p>
-}
-
-@if (Model.WaitingCount > 0 && Model.Status != ItemStatus.Submitted)
-{
-    <div class="alert alert-info" role="status">
-        <a asp-page="/Admin/Index" asp-route-status="@ItemStatus.Submitted" class="alert-link">@T["Contributions waiting for review: {0}", Model.WaitingCount]</a>
-    </div>
 }
 
 @if (!Model.HasFilters && (Model.OpenNotes > 0 || Model.NeedTranscription > 0 || Model.HelpWanted > 0 || Model.ReviewShown + Model.ReviewHidden > 0))

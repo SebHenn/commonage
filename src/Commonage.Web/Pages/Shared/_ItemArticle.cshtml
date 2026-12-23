@@ -108,7 +108,7 @@
                     @if (zoom is not null && zoom.TryGetValue(file.Id, out var zoomInfo))
                     {
                         @* Shown by site.js: without it, the picture and "Open at full size" are all there is. *@
-                        <button type="button" hidden class="btn btn-outline-primary btn-sm mt-2 d-print-none" data-zoom="@zoomInfo" data-zoom-label="@alt">@T["Zoom"]</button>
+                        <button type="button" hidden class="btn btn-outline-primary btn-sm mt-2 d-print-none" data-zoom="@zoomInfo" data-zoom-label="@alt" aria-label="@T["Zoom: {0}", alt]">@T["Zoom"]</button>
                     }
                     @if (count > 1 || file.Caption is not null)
                     {
