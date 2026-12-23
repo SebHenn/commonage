@@ -44,6 +44,13 @@ public class LoginTwoFactorModel(
             return Page();
 
         var (code, isRecoveryCode) = TwoFactor.Read(Input.Code);
+        // The sign-in with a recovery code does not look at the lockout or count a wrong code, so that is done here.
+        if (isRecoveryCode && await signIn.UserManager.IsLockedOutAsync(user))
+        {
+            ModelState.AddModelError("Input.Code", localizer["Too many failed attempts. Please try again in a few minutes."]);
+            return Page();
+        }
+
         var result = isRecoveryCode
             ? await signIn.TwoFactorRecoveryCodeSignInAsync(code)
             : await signIn.TwoFactorAuthenticatorSignInAsync(code, isPersistent: false, rememberClient: false);
@@ -56,6 +63,12 @@ public class LoginTwoFactorModel(
             }
             await StaffProfiles.RecordLoginAsync(db, clock, user.Id, HttpContext.RequestAborted);
             return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/Admin");
+        }
+
+        if (isRecoveryCode && !result.IsLockedOut)
+        {
+            await signIn.UserManager.AccessFailedAsync(user);
+            result = await signIn.UserManager.IsLockedOutAsync(user) ? Microsoft.AspNetCore.Identity.SignInResult.LockedOut : result;
         }
 
         ModelState.AddModelError("Input.Code",

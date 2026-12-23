@@ -188,6 +188,28 @@ public class StoryEditTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_new_part_goes_last_even_when_a_purged_item_left_a_gap_in_the_numbering()
+    {
+        var (archive, curator, _) = await StartAsync(app);
+        await using (archive)
+        using (curator)
+        {
+            var id = await CreateAsync(curator);
+            await archive.WithDbAsync(async db =>
+            {
+                // Positions 0 and 5: the parts between were removed with purged items, which does not renumber the rest.
+                db.StoryBlocks.Add(new StoryBlock { StoryId = id, Position = 0, Kind = StoryBlockKind.Text, Text = "first" });
+                db.StoryBlocks.Add(new StoryBlock { StoryId = id, Position = 5, Kind = StoryBlockKind.Text, Text = "last" });
+                return await db.SaveChangesAsync();
+            });
+
+            await AddTextAsync(curator, id, "new");
+
+            Assert.Equal(["first", "last", "new"], (await BlocksAsync(archive, id)).Select(b => b.Text));
+        }
+    }
+
+    [Fact]
     public async Task A_part_moves_earlier_and_later_and_stays_put_at_the_ends()
     {
         var (archive, curator, _) = await StartAsync(app);

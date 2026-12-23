@@ -260,4 +260,17 @@ public class ArchiveHealthTests(CommonageAppFactory app) : IDisposable
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
         Assert.Contains("Too many attempts", await last.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task The_second_login_step_shares_the_limit_of_the_first()
+    {
+        await using var strict = app.WithWebHostBuilder(b => b.UseSetting("Login:MaxAttemptsPerHour", "2"));
+        using var visitor = strict.CreateClient();
+
+        var statuses = new List<HttpStatusCode>();
+        for (var i = 0; i < 3; i++)
+            statuses.Add((await Browser.SendFormAsync(visitor, "/Account/LoginTwoFactor", new() { ["Input.Code"] = "AAAAA-BBBBB" })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[2]);
+    }
 }

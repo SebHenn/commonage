@@ -28,6 +28,13 @@ version may change things that need attention when updating, and these notes say
 
 - **A span with two ends is read as one.** "May to June 1953", "June-August 1953", "12.-14. March 1953", "1.3.1953 - 5.3.1953", "1950s to 1960s", "1950/51" and "Winter 1946/47" now mean from the start of the first to the end of the second. Before, one end was silently dropped ("June-August 1953" was August only). Two dates that cannot be put together are refused instead. Check items whose date was typed in such a form: opening and saving one reads it again.
 
+### Smaller fixes
+
+- **The second login step has the same limit per address** as the password, and a wrong recovery code now counts towards the lockout like a wrong password (it did not before).
+- **The limits per address count an IPv6 network** (its /64), not each address.
+- **A new part of a story goes last** even after an item in it was deleted for good (it could land in the middle).
+- The image sets `VIPS_BLOCK_UNTRUSTED=1`, so the picture library keeps its loaders for untrusted files only.
+
 ## 0.11.0 (2026-12-23)
 
 No picture regeneration is needed. Nothing changes in the data or the export.

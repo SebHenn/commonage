@@ -1,3 +1,5 @@
+using System.Net;
+using Commonage.Web.Contributions;
 using Commonage.Web.Search;
 
 namespace Commonage.Tests;
@@ -27,5 +29,15 @@ public class PrefixQueryTests
     public void Returns_null_without_words(string? text)
     {
         Assert.Null(ItemSearch.ToPrefixQuery(text));
+    }
+
+    [Theory]
+    [InlineData("203.0.113.7", "203.0.113.7")]
+    [InlineData("::ffff:203.0.113.7", "203.0.113.7")]
+    [InlineData("2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:db8:1:2::/64")]
+    public void A_limit_counts_an_address_and_for_IPv6_its_whole_network(string address, string key)
+    {
+        Assert.Equal(key, SpamProtection.ClientKey(IPAddress.Parse(address)));
+        Assert.Equal(key, SpamProtection.ClientKey(IPAddress.Parse(address.Replace("dddd", "eeee"))));
     }
 }

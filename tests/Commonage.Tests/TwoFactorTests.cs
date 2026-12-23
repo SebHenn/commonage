@@ -135,6 +135,23 @@ public partial class TwoFactorTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task Wrong_recovery_codes_count_towards_the_lockout()
+    {
+        var (client, _, email, password, _, _) = await CuratorWithAppAsync();
+        client.Dispose();
+
+        // The sign-in with a recovery code used to neither count a wrong code nor look at the lockout.
+        for (var i = 0; i < 5; i++)
+        {
+            using var guesser = app.CreateClient();
+            await LogInWithCodeAsync(guesser, email, password, $"AAAAA-{i:D5}");
+        }
+
+        var lockedUntil = await app.WithDbAsync(db => db.Users.Where(u => u.Email == email).Select(u => u.LockoutEnd).SingleAsync());
+        Assert.True(lockedUntil > DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
     public async Task The_secret_and_the_recovery_codes_are_encrypted_in_the_database()
     {
         var (client, id, _, _, key, codes) = await CuratorWithAppAsync();
