@@ -33,7 +33,14 @@ public class ActivityModel(CommonageDbContext db) : PageModel
     [BindProperty(SupportsGet = true, Name = "q")]
     public string? Text { get; set; }
 
-    public bool IsFiltered => !string.IsNullOrEmpty(Who) || What is not null || !string.IsNullOrWhiteSpace(Text);
+    /// <summary>The first and the last day to show, both included, as days of the archive's time zone. A browser sends a date input as yyyy-MM-dd, and nothing when it is empty.</summary>
+    [BindProperty(SupportsGet = true, Name = "from")]
+    public DateOnly? From { get; set; }
+
+    [BindProperty(SupportsGet = true, Name = "to")]
+    public DateOnly? To { get; set; }
+
+    public bool IsFiltered => !string.IsNullOrEmpty(Who) || What is not null || !string.IsNullOrWhiteSpace(Text) || From is not null || To is not null;
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -56,6 +63,16 @@ public class ActivityModel(CommonageDbContext db) : PageModel
         {
             var actions = Enum.GetValues<AuditAction>().Where(a => AuditText.KindOf(a) == kind).ToList();
             entries = entries.Where(e => actions.Contains(e.Action));
+        }
+        if (From is { } from)
+        {
+            var start = Dates.StartOfDayUtc(from);
+            entries = entries.Where(e => e.At >= start);
+        }
+        if (To is { } to)
+        {
+            var end = Dates.StartOfDayUtc(to.AddDays(1));
+            entries = entries.Where(e => e.At < end);
         }
         if (Text?.Trim() is { Length: > 0 } text)
         {

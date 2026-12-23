@@ -301,6 +301,9 @@ main:focus {
   align-items: stretch;
   min-width: 10rem;
   max-inline-size: calc(100vw - 2rem);
+  /* Many languages on a short or sideways phone: the list scrolls instead of running off the screen. */
+  max-block-size: 70dvh;
+  overflow-y: auto;
   padding: .25rem;
   background-color: var(--commonage-surface);
   border: 1px solid var(--commonage-border);
@@ -320,7 +323,7 @@ main:focus {
 
 /* Fingers need more room than a mouse pointer. */
 @media (pointer: coarse) {
-  .tag-link, .btn-sm, .language-button, .admin-nav .nav-link, .language-picker summary {
+  .tag-link, .btn-sm, .language-button, .admin-nav .nav-link, .language-picker summary, .decade-row {
     min-height: 2.75rem;
   }
 
@@ -590,6 +593,20 @@ main:focus {
 .admin-nav .nav-link[aria-current] {
   background-color: var(--bs-nav-pills-link-active-bg);
   color: var(--bs-nav-pills-link-active-color);
+}
+
+/* Fifteen links wrapped onto five rows push the page out of sight on a phone: one row that scrolls instead. */
+@media (max-width: 575.98px) {
+  .admin-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .admin-nav .nav-link {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 .settings-logo {
@@ -1138,5 +1155,22 @@ footer a {
     block-size: 100%;
     border: 0;
     border-radius: 0;
+  }
+}
+
+/* The page fills the visible height on a phone, whose address bar comes and goes. */
+.min-vh-100 {
+  min-block-size: 100dvh !important;
+}
+
+/* Windows High Contrast drops background colours, so what they alone showed needs a line. */
+@media (forced-colors: active) {
+  .admin-nav .nav-link[aria-current] {
+    border: 2px solid CanvasText;
+    text-decoration: underline;
+  }
+
+  .decade-bar {
+    border: 1px solid CanvasText;
   }
 }

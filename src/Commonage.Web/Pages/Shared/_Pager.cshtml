@@ -8,7 +8,7 @@
             <a class="btn btn-outline-secondary" rel="prev"
                href="@Context.Request.WithQueryValue(QueryUrls.PageKey, Model.Page == 2 ? null : (Model.Page - 1).ToString())">@T["Previous"]</a>
         }
-        <span class="px-2" aria-current="page">@T["Page {0} of {1}", Model.Page, Model.TotalPages]</span>
+        <span class="px-2">@T["Page {0} of {1}", Model.Page, Model.TotalPages]</span>
         @if (Model.Page < Model.TotalPages)
         {
             <a class="btn btn-outline-secondary" rel="next"

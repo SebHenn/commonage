@@ -37,6 +37,21 @@ public class BehaviourTests(BrowserFixture app)
     }
 
     [Fact]
+    public async Task A_password_can_be_shown_while_typing_it_and_is_hidden_again()
+    {
+        var page = await app.NewPageAsync();
+        await page.GotoAsync("/Account/Login");
+
+        await page.FillAsync("[name='Input.Password']", "typed-by-hand");
+        Assert.Equal("password", await page.GetAttributeAsync("[name='Input.Password']", "type"));
+        await page.CheckAsync("main form input[type=checkbox]");
+        Assert.Equal("text", await page.GetAttributeAsync("[name='Input.Password']", "type"));
+        await page.UncheckAsync("main form input[type=checkbox]");
+
+        Assert.Equal("password", await page.GetAttributeAsync("[name='Input.Password']", "type"));
+    }
+
+    [Fact]
     public async Task What_visitors_get_and_the_public_from_date_are_chosen_on_the_item_and_kept()
     {
         var page = await app.LogInAsync();

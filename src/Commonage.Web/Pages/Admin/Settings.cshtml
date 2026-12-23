@@ -6,10 +6,20 @@
 
 <h1>@ViewData["Title"]</h1>
 
+<nav aria-label="@T["On this page"]" class="mb-4">
+    <ul class="list-inline">
+        <li class="list-inline-item"><a href="#your-archive">@T["Your archive"]</a></li>
+        <li class="list-inline-item"><a href="#about-pages">@T["Pages about your archive"]</a></li>
+        <li class="list-inline-item"><a href="#language-visibility">@T["Language, time and visibility"]</a></li>
+        <li class="list-inline-item"><a href="#logging-in">@T["Logging in"]</a></li>
+        <li class="list-inline-item"><a href="#retention">@T["How long records are kept"]</a></li>
+    </ul>
+</nav>
+
 <form method="post" enctype="multipart/form-data" class="col-lg-8" data-warn-unsaved="@(ModelState.IsValid ? "" : "dirty")" data-send-once>
     <partial name="_ErrorSummary" />
 
-    <fieldset class="mb-4">
+    <fieldset class="mb-4" id="your-archive">
         <legend class="h4">@T["Your archive"]</legend>
         <div class="mb-3">
             <label asp-for="Input.Name" class="form-label"></label>
@@ -56,7 +66,7 @@
         </div>
     </fieldset>
 
-    <fieldset class="mb-4">
+    <fieldset class="mb-4" id="about-pages">
         <legend class="h4">@T["Pages about your archive"]</legend>
         <p class="form-text">@T["Plain text. Web and email addresses become links. A page you leave empty is not shown."]</p>
         <div class="mb-3">
@@ -92,7 +102,7 @@
         </div>
     </fieldset>
 
-    <fieldset class="mb-4">
+    <fieldset class="mb-4" id="language-visibility">
         <legend class="h4">@T["Language, time and visibility"]</legend>
         <div class="mb-3">
             <label asp-for="Input.DefaultLanguage" class="form-label"></label>
@@ -204,7 +214,7 @@
         </div>
     </fieldset>
 
-    <fieldset class="mb-4">
+    <fieldset class="mb-4" id="retention">
         <legend class="h4">@T["How long records are kept"]</legend>
         <p class="form-text mt-0">@T["Data protection laws such as the GDPR ask that personal data is kept no longer than it is needed. Backups keep older copies until they are replaced."]</p>
         <div class="mb-3 col-md-6">
@@ -231,6 +241,21 @@
             <span asp-validation-for="Input.RejectedKeptMonths" class="text-danger"></span>
             <div id="rejected-kept-help" class="form-text">@T["They hold the contributor's name and email address, and material that will not be published. Afterwards they go to the bin, and are deleted for good 30 days later."]</div>
         </div>
+        @if (Model.RetentionWarnings.Count > 0)
+        {
+            <div class="alert alert-warning" role="alert" id="retention-warning">
+                <ul class="mb-2">
+                    @foreach (var warning in Model.RetentionWarnings)
+                    {
+                        <li>@warning</li>
+                    }
+                </ul>
+                <div class="form-check">
+                    <input asp-for="Input.ConfirmShorterRetention" class="form-check-input" />
+                    <label asp-for="Input.ConfirmShorterRetention" class="form-check-label">@T["Yes, delete them at the next clean-up"]</label>
+                </div>
+            </div>
+        }
     </fieldset>
 
     <button type="submit" class="btn btn-primary">@T["Save"]</button>

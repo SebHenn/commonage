@@ -313,3 +313,32 @@ window.addEventListener('beforeunload', event => {
         }
     }
 }
+
+// Show password: typing one blind on a phone is where most people fail. One box per form shows or hides all its password fields.
+// The label is an attribute of <body>, so it comes in the reader's language. Without this script nothing changes.
+{
+    const label = document.body.dataset.showPassword;
+    let count = 0;
+    for (const form of document.querySelectorAll('form')) {
+        const fields = [...form.querySelectorAll('input[type=password]')];
+        if (!label || fields.length === 0)
+            continue;
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = `show-password-${count++}`;
+        box.className = 'form-check-input';
+        const text = document.createElement('label');
+        text.htmlFor = box.id;
+        text.className = 'form-check-label';
+        text.textContent = label;
+        const row = document.createElement('div');
+        row.className = 'form-check mb-3';
+        row.append(box, text);
+        const last = fields.at(-1);
+        (last.closest('.mb-3') ?? last).after(row);
+        box.addEventListener('change', () => {
+            for (const field of fields)
+                field.type = box.checked ? 'text' : 'password';
+        });
+    }
+}

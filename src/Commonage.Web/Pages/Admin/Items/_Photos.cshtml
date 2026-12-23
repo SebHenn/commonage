@@ -11,6 +11,7 @@
         }
     </div>
     <p id="photo-moved" class="visually-hidden" role="status"></p>
+    <noscript><p class="form-text">@T["Moving or turning a photo reloads the page. Save your changes first, or a caption you have typed is lost."]</p></noscript>
     <div data-photos-present hidden="@(Model.MediaFiles.Count == 0)">
         <p id="alt-help" class="form-text">@T["For people who cannot see the photo: who and what is in it, in a sentence. Saved together with the item."]</p>
         <p id="caption-help" class="form-text">@T["Everyone reads the caption under the photo, for example: Page 2, or The bakery from across the road. Words in it are not searched, so what matters for finding the item belongs in the description."]</p>

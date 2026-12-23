@@ -51,8 +51,8 @@ public class LoginModel(SignInManager<IdentityUser> signInManager, CommonageDbCo
             && await signInManager.UserManager.CheckPasswordAsync(user, Input.Password);
         ModelState.AddModelError(string.Empty,
             disabled ? localizer["This account is disabled. Please ask an admin."]
-            : result.IsLockedOut ? localizer["Too many failed attempts. Please try again in a few minutes."]
-            : localizer["The email address or password is incorrect."]);
+            // The same words whether or not the address belongs to an account: only an account can be locked.
+            : localizer["The email address or password is incorrect, or there were too many failed attempts. Please try again in a few minutes."]);
         return Page();
     }
 }

@@ -6,6 +6,8 @@
     ViewData["Title"] = T["Manage archive"];
 }
 
+<h1 class="visually-hidden">@ViewData["Title"]</h1>
+
 @if (User.IsInRole(Commonage.Web.Identity.Roles.Admin))
 {
     <partial name="_GettingStarted" model="Model.GettingStarted" />
@@ -13,7 +15,7 @@
 }
 
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <h1 class="me-auto mb-0">@T["Items"]</h1>
+    <h2 class="h1 me-auto mb-0">@T["Items"]</h2>
     @if (Model.HasCollections)
     {
         @if (mayManage)

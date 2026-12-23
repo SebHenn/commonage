@@ -16,6 +16,7 @@
     string? Current(params string[] pages) => currentPage != "/Items/Tell" && pages.Any(p => currentPage.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? "page" : null;
     // Not asked on the error page, which must also appear when the database cannot be reached.
     var showPeople = !compactHeader && currentPage != "/Error" && await Commonage.Web.Data.VisiblePeople.AnyAsync(Database, Context.RequestAborted);
+    var showStories = !compactHeader && currentPage != "/Error" && await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AnyAsync(Database.VisibleStories, Context.RequestAborted);
 }
 <!DOCTYPE html>
 <html lang="@culture.Name" dir="@(rightToLeft ? "rtl" : "ltr")">
@@ -81,7 +82,7 @@
     }
     <noscript><link rel="stylesheet" href="~/css/nojs.css" asp-append-version="true" /></noscript>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-show-password="@T["Show password"]">
     <a href="#main" class="visually-hidden-focusable position-absolute top-0 start-0 z-3 m-2 p-2 bg-white border rounded">@T["Skip to content"]</a>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom site-navbar" aria-label="@T["Main menu"]">
@@ -107,6 +108,12 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-page="/People/Index" aria-current="@Current("/People")">@T["People"]</a>
+                            </li>
+                        }
+                        @if (showStories)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/Stories/Index" aria-current="@Current("/Stories")">@T["Stories"]</a>
                             </li>
                         }
                     </ul>

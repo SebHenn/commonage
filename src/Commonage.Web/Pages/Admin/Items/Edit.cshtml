@@ -356,6 +356,14 @@
                 break;
         }
     </div>
+    @if (Model.CurrentStatus == ItemStatus.Published && mayManage)
+    {
+        <p class="form-text mt-2">@T["Unpublish takes this item off the public site at once. It stays here as a draft."]</p>
+    }
+    else if (Model.CurrentStatus == ItemStatus.Draft)
+    {
+        <p class="form-text mt-2">@T["A draft can only be seen by curators."]</p>
+    }
 </form>
 
 @if (Model.ItemId is not null && Model.CurrentStatus != ItemStatus.Submitted && !Model.IsUntitled)
