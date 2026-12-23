@@ -54,6 +54,10 @@ public class ActivityFilterTests(CommonageAppFactory app)
             Assert.Equal(["Mill Street flood"], await ShownAsync(admin, "?q=mill+street"));
             Assert.Equal(["Mill Street flood"], await ShownAsync(admin, $"?who={Uri.EscapeDataString(CommonageAppFactory.AdminEmail)}&what=Items"));
             Assert.Empty(await ShownAsync(admin, "?q=%25"));
+            var today = DateTime.UtcNow.Date;
+            Assert.Equal(Subjects, await ShownAsync(admin, $"?from={today.AddDays(-1):yyyy-MM-dd}&to={today.AddDays(1):yyyy-MM-dd}"));
+            Assert.Empty(await ShownAsync(admin, $"?from={today.AddDays(1):yyyy-MM-dd}"));
+            Assert.Empty(await ShownAsync(admin, $"?to={today.AddDays(-2):yyyy-MM-dd}"));
             Assert.Contains("No entries match.", await admin.GetStringAsync("/Admin/Activity?q=nothing+like+this"));
         }
     }

@@ -106,9 +106,9 @@ public class AccessibilityTests(BrowserFixture app)
         Assert.Equal("rtl", await page.GetAttributeAsync("html", "dir"));
         var brand = await page.Locator(".navbar-brand").BoundingBoxAsync();
         Assert.True(brand!.X + brand.Width > 390 / 2);
-        // The text of the screen reads from the right as well, and nothing of it hangs out past the left edge.
+        // The text of the screen reads from the right as well, and nothing of it hangs out past the left edge. The menu row scrolls on purpose.
         Assert.Equal("rtl", await page.EvaluateAsync<string>("getComputedStyle(document.querySelector('main h1')).direction"));
-        var outside = await page.EvaluateAsync<int>("[...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().left < -1).length");
+        var outside = await page.EvaluateAsync<int>("[...document.querySelectorAll('main *')].filter(e => !e.closest('.admin-nav') && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().left < -1).length");
         Assert.Equal(0, outside);
     }
 

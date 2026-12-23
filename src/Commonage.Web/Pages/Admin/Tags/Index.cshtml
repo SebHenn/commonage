@@ -61,7 +61,8 @@ else
 
 @if (Model.UnusedCount > 0)
 {
-    <form method="post" asp-page-handler="DeleteUnused" class="mt-4">
+    <form method="post" asp-page-handler="DeleteUnused" class="mt-4"
+          data-confirm="@T.Plural("{0, plural, one {Delete the unused tag for good? This cannot be undone.} other {Delete the # unused tags for good? This cannot be undone.}}", Model.UnusedCount)">
         <p>@T.Plural("{0, plural, one {One tag is not on any item, not even one in the bin.} other {# tags are not on any item, not even one in the bin.}}", Model.UnusedCount)</p>
         <button type="submit" class="btn btn-outline-danger">@T.Plural("{0, plural, one {Delete the unused tag} other {Delete the # unused tags}}", Model.UnusedCount)</button>
     </form>

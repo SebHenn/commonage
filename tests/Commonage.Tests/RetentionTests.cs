@@ -21,7 +21,7 @@ public class RetentionTests(CommonageAppFactory app)
         return admin;
     }
 
-    private static Task<HttpResponseMessage> SaveSettingsAsync(HttpClient admin, Dictionary<string, string> fields)
+    private static Task<HttpResponseMessage> SaveSettingsAsync(HttpClient admin, Dictionary<string, string> fields, bool confirmed = true)
     {
         var all = new Dictionary<string, string>
         {
@@ -29,6 +29,8 @@ public class RetentionTests(CommonageAppFactory app)
             ["Input.AllowSearchEngines"] = "true",
             ["Input.UseStandardColor"] = "true",
         };
+        if (confirmed)
+            all["Input.ConfirmShorterRetention"] = "true";
         foreach (var (key, value) in fields)
             all[key] = value;
         return Browser.PostFormAsync(admin, "/Admin/Settings", all);
@@ -98,6 +100,24 @@ public class RetentionTests(CommonageAppFactory app)
 
         Assert.Contains("It stays hidden, and goes to the bin in 6 months.", await rejected.Content.ReadAsStringAsync());
         Assert.Contains("This one goes to the bin on", await admin.GetStringAsync(page));
+    }
+
+    [Fact]
+    public async Task A_shorter_time_is_only_saved_after_the_page_has_said_what_it_removes()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        using var admin = await AdminAsync(archive);
+        var oldContribution = await archive.CreateContributionAsync(ItemStatus.Rejected);
+        await SetAsideAtAsync(archive, oldContribution.Id, DateTime.UtcNow.AddMonths(-12));
+
+        var held = await SaveSettingsAsync(admin, new() { ["Input.RejectedKeptMonths"] = "6" }, confirmed: false);
+
+        Assert.Contains("deletes records at the next clean-up", await held.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(6, await archive.WithDbAsync(db => db.ArchiveSettings.AsNoTracking().Select(s => s.RejectedKeptMonths).ToListAsync()));
+
+        await SaveSettingsAsync(admin, new() { ["Input.RejectedKeptMonths"] = "6" });
+
+        Assert.Equal(6, (await SettingsAsync(archive)).RejectedKeptMonths);
     }
 
     /// <summary>An archive that moves elsewhere keeps its times, and each contribution keeps when its time started.</summary>

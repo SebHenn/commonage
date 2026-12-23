@@ -138,7 +138,13 @@ public class SettingsModel(
         /// <summary>0 keeps them until a curator deletes them. Null leaves the setting as it is.</summary>
         [Display(Name = "Keep rejected and withdrawn contributions")]
         public int? RejectedKeptMonths { get; set; }
+
+        /// <summary>Ticked once the page has said what a shorter time removes. Never stored.</summary>
+        public bool ConfirmShorterRetention { get; set; }
     }
+
+    /// <summary>What a shorter time would remove, told to the person who chose it. Empty when nothing needs confirming.</summary>
+    public IReadOnlyList<string> RetentionWarnings { get; private set; } = [];
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -228,6 +234,14 @@ public class SettingsModel(
                 accent = Input.AccentColor!.ToLowerInvariant();
         }
 
+        // Before the logo is stored, so a held post leaves no file behind.
+        if (ModelState.IsValid && !Input.ConfirmShorterRetention)
+        {
+            RetentionWarnings = await ShorterRetentionWarningsAsync(settings, cancellationToken);
+            if (RetentionWarnings.Count > 0)
+                ModelState.AddModelError("Input.ConfirmShorterRetention", localizer["A shorter time deletes records at the next clean-up. Please read what it removes, and tick the box to go on."]);
+        }
+
         Guid? newLogo = null;
         if (ModelState.IsValid && Logo is not null && !Input.RemoveLogo)
         {
@@ -315,6 +329,27 @@ public class SettingsModel(
         await db.SaveChangesAsync(cancellationToken);
         profile.Forget();
         return RedirectToPage("/Admin/Index");
+    }
+
+    /// <summary>A time that is shorter than the one in force removes records that are kept today.</summary>
+    private async Task<IReadOnlyList<string>> ShorterRetentionWarningsAsync(ArchiveSettings settings, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var warnings = new List<string>();
+        if (Input.ActivityLogKeptYears is { } years && years != 0 && (settings.ActivityLogKeptYears is null || years < settings.ActivityLogKeptYears))
+        {
+            var cutoff = now.AddYears(-years);
+            var count = await db.AuditEntries.CountAsync(e => e.At < cutoff, cancellationToken);
+            warnings.Add(localizer.Plural("{0, plural, =0 {No activity log entry is older than this.} one {# activity log entry is older than this and will be deleted for good.} other {# activity log entries are older than this and will be deleted for good.}}", count));
+        }
+        if (Input.RejectedKeptMonths is { } months && months != 0 && (settings.RejectedKeptMonths is null || months < settings.RejectedKeptMonths))
+        {
+            var cutoff = now.AddMonths(-months);
+            var count = await db.ArchiveItems
+                .CountAsync(i => (i.Status == ItemStatus.Rejected || i.Status == ItemStatus.Withdrawn) && i.RejectedOrWithdrawnAt <= cutoff, cancellationToken);
+            warnings.Add(localizer.Plural("{0, plural, =0 {No rejected or withdrawn contribution is older than this.} one {# rejected or withdrawn contribution is older than this. It goes to the bin, with the contributor's name and email address, and is deleted for good 30 days later.} other {# rejected or withdrawn contributions are older than this. They go to the bin, with the contributors' names and email addresses, and are deleted for good 30 days later.}}", count));
+        }
+        return warnings;
     }
 
     private string DefaultPrivacy => string.Join("\n\n", PrivacyText.Paragraphs(localizer));
