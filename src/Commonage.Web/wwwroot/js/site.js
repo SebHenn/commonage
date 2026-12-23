@@ -342,3 +342,40 @@ window.addEventListener('beforeunload', event => {
         });
     }
 }
+
+// The bin: each section has a bar with "Select all", how many are ticked, and buttons that need a choice first.
+// Without this script the boxes and buttons still work: the server answers an empty choice with a message.
+for (const bar of document.querySelectorAll('form[data-bulk]')) {
+    const boxes = [...document.querySelectorAll(`input[type=checkbox][data-bulk-item="${bar.dataset.bulk}"]`)];
+    const all = bar.querySelector('[data-bulk-all]');
+    const count = bar.querySelector('[data-bulk-count]');
+    const buttons = [...bar.querySelectorAll('[data-bulk-action]')];
+    const language = document.documentElement.lang || undefined;
+    // The text is an ICU plural, as the page holds it: {0, plural, one {# selected} other {# selected}}.
+    const say = number => (bar.dataset.countText ?? '').replace(/\{\d+, plural,((?:\s*[=\w]+\s*\{[^{}]*\})+)\s*\}/g, (_, branches) => {
+        const found = {};
+        for (const branch of branches.matchAll(/([=\w]+)\s*\{([^{}]*)\}/g))
+            found[branch[1]] = branch[2];
+        const chosen = found[`=${number}`] ?? found[new Intl.PluralRules(language).select(number)] ?? found.other ?? '';
+        return chosen.replaceAll('#', number.toLocaleString(language));
+    });
+    const update = () => {
+        const ticked = boxes.filter(box => box.checked).length;
+        count.textContent = ticked > 0 ? say(ticked) : '';
+        for (const button of buttons)
+            button.disabled = ticked === 0;
+        if (all) {
+            all.checked = ticked === boxes.length;
+            all.indeterminate = ticked > 0 && ticked < boxes.length;
+        }
+    };
+    all?.closest('[data-bulk-all-row]')?.removeAttribute('hidden');
+    all?.addEventListener('change', () => {
+        for (const box of boxes)
+            box.checked = all.checked;
+        update();
+    });
+    for (const box of boxes)
+        box.addEventListener('change', update);
+    update();
+}

@@ -1414,4 +1414,31 @@
   <data name="From" xml:space="preserve"><value>Von</value></data>
   <data name="To" xml:space="preserve"><value>Bis</value></data>
   <data name="Zoom: {0}" xml:space="preserve"><value>Zoom: {0}</value></data>
+  <data name="Choose at least one first." xml:space="preserve"><value>Wählen Sie zuerst mindestens einen Eintrag aus.</value></data>
+  <data name="Delete selected for good" xml:space="preserve"><value>Ausgewählte endgültig löschen</value></data>
+  <data name="Delete {0, plural, one {# item} other {# items}} for good?" xml:space="preserve"><value>{0, plural, one {# Eintrag} other {# Einträge}} endgültig löschen?</value></data>
+  <data name="Delete {0, plural, one {# person} other {# people}} for good?" xml:space="preserve"><value>{0, plural, one {# Person} other {# Personen}} endgültig löschen?</value></data>
+  <data name="Delete {0, plural, one {# photo} other {# photos}} for good?" xml:space="preserve"><value>{0, plural, one {# Foto} other {# Fotos}} endgültig löschen?</value></data>
+  <data name="Delete {0, plural, one {# story} other {# stories}} for good?" xml:space="preserve"><value>{0, plural, one {# Geschichte} other {# Geschichten}} endgültig löschen?</value></data>
+  <data name="Restore selected" xml:space="preserve"><value>Ausgewählte wiederherstellen</value></data>
+  <data name="Select" xml:space="preserve"><value>Auswählen</value></data>
+  <data name="Select all" xml:space="preserve"><value>Alle auswählen</value></data>
+  <data name="Select {0}" xml:space="preserve"><value>{0} auswählen</value></data>
+  <data name="The photos and their original files are deleted. This cannot be undone." xml:space="preserve"><value>Die Fotos und ihre Originaldateien werden gelöscht. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="The stories and all their parts are deleted. This cannot be undone. The items in them stay in the archive." xml:space="preserve"><value>Die Geschichten und alle ihre Teile werden gelöscht. Das lässt sich nicht rückgängig machen. Die Einträge darin bleiben im Archiv.</value></data>
+  <data name="Their other names and their links to items are deleted. This cannot be undone. The items stay in the archive." xml:space="preserve"><value>Ihre weiteren Namen und ihre Verknüpfungen mit Einträgen werden gelöscht. Das lässt sich nicht rückgängig machen. Die Einträge bleiben im Archiv.</value></data>
+  <data name="Their photos and original files are deleted too. This cannot be undone." xml:space="preserve"><value>Ihre Fotos und Originaldateien werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}" xml:space="preserve"><value>{0, plural, one {# Eintrag ist endgültig gelöscht.} other {# Einträge sind endgültig gelöscht.}}</value></data>
+  <data name="{0, plural, one {# item is restored and public again.} other {# items are restored. Those that were published are public again.}}" xml:space="preserve"><value>{0, plural, one {# Eintrag ist wiederhergestellt und wieder öffentlich.} other {# Einträge sind wiederhergestellt. Die veröffentlichten sind wieder öffentlich.}}</value></data>
+  <data name="{0, plural, one {# item is restored.} other {# items are restored.}}" xml:space="preserve"><value>{0, plural, one {# Eintrag ist wiederhergestellt.} other {# Einträge sind wiederhergestellt.}}</value></data>
+  <data name="{0, plural, one {# person is deleted for good.} other {# people are deleted for good.}}" xml:space="preserve"><value>{0, plural, one {# Person ist endgültig gelöscht.} other {# Personen sind endgültig gelöscht.}}</value></data>
+  <data name="{0, plural, one {# person is restored and visible to visitors again, where an item of theirs is public.} other {# people are restored. Those who were visible to visitors are visible again, where an item of theirs is public.}}" xml:space="preserve"><value>{0, plural, one {# Person ist wiederhergestellt und für Besucher wieder sichtbar, wo ein Eintrag von ihr öffentlich ist.} other {# Personen sind wiederhergestellt. Die für Besucher sichtbaren sind wieder sichtbar, wo ein Eintrag von ihnen öffentlich ist.}}</value></data>
+  <data name="{0, plural, one {# person is restored.} other {# people are restored.}}" xml:space="preserve"><value>{0, plural, one {# Person ist wiederhergestellt.} other {# Personen sind wiederhergestellt.}}</value></data>
+  <data name="{0, plural, one {# photo is deleted for good.} other {# photos are deleted for good.}}" xml:space="preserve"><value>{0, plural, one {# Foto ist endgültig gelöscht.} other {# Fotos sind endgültig gelöscht.}}</value></data>
+  <data name="{0, plural, one {# photo is restored.} other {# photos are restored.}}" xml:space="preserve"><value>{0, plural, one {# Foto ist wiederhergestellt.} other {# Fotos sind wiederhergestellt.}}</value></data>
+  <data name="{0, plural, one {# selected} other {# selected}}" xml:space="preserve"><value>{0, plural, one {# ausgewählt} other {# ausgewählt}}</value></data>
+  <data name="{0, plural, one {# story is deleted for good.} other {# stories are deleted for good.}}" xml:space="preserve"><value>{0, plural, one {# Geschichte ist endgültig gelöscht.} other {# Geschichten sind endgültig gelöscht.}}</value></data>
+  <data name="{0, plural, one {# story is restored and public again.} other {# stories are restored. Those that were published are public again.}}" xml:space="preserve"><value>{0, plural, one {# Geschichte ist wiederhergestellt und wieder öffentlich.} other {# Geschichten sind wiederhergestellt. Die veröffentlichten sind wieder öffentlich.}}</value></data>
+  <data name="{0, plural, one {# story is restored.} other {# stories are restored.}}" xml:space="preserve"><value>{0, plural, one {# Geschichte ist wiederhergestellt.} other {# Geschichten sind wiederhergestellt.}}</value></data>
+  <data name="{0, plural, one {And # more.} other {And # more.}}" xml:space="preserve"><value>{0, plural, one {Und # weiterer.} other {Und # weitere.}}</value></data>
 </root>

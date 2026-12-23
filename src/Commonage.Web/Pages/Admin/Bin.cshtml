@@ -5,6 +5,49 @@
     ViewData["Title"] = T["Bin"];
 }
 
+@if (Model.Pending is { } pending)
+{
+    var title = pending.Kind switch
+    {
+        BinModel.ItemsKind => T.Plural("Delete {0, plural, one {# item} other {# items}} for good?", pending.Count),
+        BinModel.PhotosKind => T.Plural("Delete {0, plural, one {# photo} other {# photos}} for good?", pending.Count),
+        BinModel.StoriesKind => T.Plural("Delete {0, plural, one {# story} other {# stories}} for good?", pending.Count),
+        _ => T.Plural("Delete {0, plural, one {# person} other {# people}} for good?", pending.Count),
+    };
+    var consequence = pending.Kind switch
+    {
+        BinModel.ItemsKind => T["Their photos and original files are deleted too. This cannot be undone."],
+        BinModel.PhotosKind => T["The photos and their original files are deleted. This cannot be undone."],
+        BinModel.StoriesKind => T["The stories and all their parts are deleted. This cannot be undone. The items in them stay in the archive."],
+        _ => T["Their other names and their links to items are deleted. This cannot be undone. The items stay in the archive."],
+    };
+    <div class="col-lg-8">
+        <h1 tabindex="-1" data-focus-on-load>@title</h1>
+        <p role="alert">@consequence</p>
+        <ul>
+            @foreach (var name in pending.Names)
+            {
+                <li class="text-break"><bdi>@name</bdi></li>
+            }
+        </ul>
+        @if (pending.Count > pending.Names.Count)
+        {
+            <p>@T.Plural("{0, plural, one {And # more.} other {And # more.}}", pending.Count - pending.Names.Count)</p>
+        }
+        <form method="post" asp-page-handler="DeleteSelected" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="kind" value="@pending.Kind" />
+            @foreach (var id in pending.Ids)
+            {
+                <input type="hidden" name="ids" value="@id" />
+            }
+            <input type="hidden" name="confirmed" value="true" />
+            <button type="submit" class="btn btn-danger">@T["Delete for good"]</button>
+            <a asp-page="/Admin/Bin" class="btn btn-outline-secondary">@T["Cancel"]</a>
+        </form>
+    </div>
+    return;
+}
+
 <h1>@ViewData["Title"]</h1>
 <p class="col-lg-8">@T.Plural("Deleted items, photos, stories and people stay here for {0, plural, one {# day} other {# days}}, hidden from everyone but curators. You can restore them until then. After that they are deleted for good, with their original files.", ArchiveBin.RetentionDays)</p>
 
@@ -21,6 +64,7 @@
         {
             <p class="text-muted small">@T["Showing the newest {0}.", BinModel.MaxShown]</p>
         }
+        <partial name="_BinBar" model="@("items")" />
         <div class="row g-3">
             @foreach (var item in Model.Items)
             {
@@ -31,6 +75,10 @@
                             <img src="/admin/media/@photo.Id/thumbnail" class="card-img-top media-thumbnail" alt="" loading="lazy" />
                         }
                         <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" form="bin-items-form" name="ids" value="@item.Id" id="bin-items-@item.Id" class="form-check-input" data-bulk-item="items" aria-label="@T["Select {0}", ArchiveItem.ShownTitle(T, item.Title)]" />
+                                <label for="bin-items-@item.Id" class="form-check-label small">@T["Select"]</label>
+                            </div>
                             <h3 class="h6">@ArchiveItem.ShownTitle(T, item.Title)</h3>
                             <p class="small text-muted mb-2">
                                 @item.Collection.Title · <partial name="_StatusBadge" model="item.Status" /><br />
@@ -62,6 +110,7 @@
         {
             <p class="text-muted small">@T["Showing the newest {0}.", BinModel.MaxShown]</p>
         }
+        <partial name="_BinBar" model="@("photos")" />
         <div class="row g-3">
             @foreach (var file in Model.Photos)
             {
@@ -72,6 +121,10 @@
                             <img src="/admin/media/@file.Id/thumbnail" class="card-img-top media-thumbnail" alt="" loading="lazy" />
                         }
                         <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" form="bin-photos-form" name="ids" value="@file.Id" id="bin-photos-@file.Id" class="form-check-input" data-bulk-item="photos" aria-label="@T["Select {0}", file.OriginalFileName]" />
+                                <label for="bin-photos-@file.Id" class="form-check-label small">@T["Select"]</label>
+                            </div>
                             <h3 class="h6 text-break">@file.OriginalFileName</h3>
                             <p class="small text-muted mb-2">
                                 @T["From: {0}", ArchiveItem.ShownTitle(T, file.ArchiveItem.Title)]<br />
@@ -103,12 +156,17 @@
         {
             <p class="text-muted small">@T["Showing the newest {0}.", BinModel.MaxShown]</p>
         }
+        <partial name="_BinBar" model="@("stories")" />
         <div class="row g-3">
             @foreach (var story in Model.Stories)
             {
                 <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100">
                         <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" form="bin-stories-form" name="ids" value="@story.Id" id="bin-stories-@story.Id" class="form-check-input" data-bulk-item="stories" aria-label="@T["Select {0}", story.Title]" />
+                                <label for="bin-stories-@story.Id" class="form-check-label small">@T["Select"]</label>
+                            </div>
                             <h3 class="h6 text-break">@story.Title</h3>
                             <p class="small text-muted mb-2">
                                 @(story.Status == StoryStatus.Published ? T["Published"] : T["Draft"]) · @T.Plural("{0, plural, one {# part} other {# parts}}", story.BlockCount)<br />
@@ -140,12 +198,17 @@
         {
             <p class="text-muted small">@T["Showing the newest {0}.", BinModel.MaxShown]</p>
         }
+        <partial name="_BinBar" model="@("people")" />
         <div class="row g-3">
             @foreach (var person in Model.People)
             {
                 <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100">
                         <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" form="bin-people-form" name="ids" value="@person.Id" id="bin-people-@person.Id" class="form-check-input" data-bulk-item="people" aria-label="@T["Select {0}", person.Name]" />
+                                <label for="bin-people-@person.Id" class="form-check-label small">@T["Select"]</label>
+                            </div>
                             <h3 class="h6 text-break"><bdi>@person.Name</bdi></h3>
                             <p class="small text-muted mb-2">
                                 <partial name="/Pages/Admin/People/_DisclosureBadge.cshtml" model="person.Disclosure" /><br />
