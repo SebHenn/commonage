@@ -5,7 +5,7 @@ For the people who look after what an archive holds. You need no technical knowl
 ## Describing a photo
 
 - **Title:** a few words that would help someone find it again: "Flood in Mill Street", not "Photo 12".
-- **Date:** as precisely as you know it, and no more. "circa 1950" and "1950s" are fine. The form shows how it understood
+- **Date:** as precisely as you know it, and no more. "circa 1950" and "1950s" are fine, and so are spans such as "May to June 1953", "12.–14. March 1953" or "1950/51". The form shows how it understood
   what you typed. Leave it empty rather than guess. It understands the languages of the material, which an admin sets under
   "Settings", and yours.
 - **Description:** who and what can be seen, where and when, how you know, and how the photo came to the archive. If you

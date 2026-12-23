@@ -19,6 +19,10 @@ version may change things that need attention when updating, and these notes say
 - **Deleting from the bin** removes the item first and its original files only after that worked. An item restored while the clean-up was deleting it keeps its files, and one that fails to delete no longer keeps the rest of the bin from being emptied.
 - **Files with umlauts in a ZIP** are found whichever way the ZIP tool wrote the name (UTF-8, the Windows code page, or letters and dots as separate characters), and titles that differ only in how an umlaut is written count as the same item.
 
+### Dates
+
+- **A span with two ends is read as one.** "May to June 1953", "June-August 1953", "12.-14. March 1953", "1.3.1953 - 5.3.1953", "1950s to 1960s", "1950/51" and "Winter 1946/47" now mean from the start of the first to the end of the second. Before, one end was silently dropped ("June-August 1953" was August only). Two dates that cannot be put together are refused instead. Check items whose date was typed in such a form: opening and saving one reads it again.
+
 ## 0.11.0 (2026-12-23)
 
 No picture regeneration is needed. Nothing changes in the data or the export.

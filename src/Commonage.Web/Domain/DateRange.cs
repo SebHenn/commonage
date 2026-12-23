@@ -28,15 +28,51 @@ public readonly partial record struct DateRange(DateOnly? From, DateOnly? To)
         var years = Year().Matches(s).Select(m => int.Parse(m.Value)).Distinct().ToList();
 
         DateOnly from, to;
-        bool dayOrMonth = false;
-        if (years.Count >= 2)
+        bool dayOrMonth;
+        bool twoEndpoints = false;
+        if (TrySplit(s, words) is { } parts)
+        {
+            // "May to June 1953", "12.-14. March 1953", "1.3.1953 - 5.3.1953", "1950s to 1960s": from the start of the first
+            // to the end of the second. Two dates that cannot be put together are rejected, not read as one of them.
+            if (!TryEnds(parts.Left, parts.Right, words, out from, out to, out dayOrMonth))
+                return false;
+            twoEndpoints = true;
+        }
+        else if (years.Count >= 2)
         {
             // "1950-1955", "between 1950 and 1955", "zwischen 1950 und 1955"
             from = new DateOnly(years.Min(), 1, 1);
             to = new DateOnly(years.Max(), 12, 31);
+            dayOrMonth = false;
         }
+        else if (!TryPoint(s, years, words, out from, out to, out dayOrMonth))
+        {
+            return false;
+        }
+
+        if (words.Approximately.IsMatch(s))
+        {
+            var margin = dayOrMonth ? 1 : ApproximateYears;
+            (from, to) = (from.AddYears(-margin), to.AddYears(margin));
+        }
+
+        // Open-ended forms only make sense with a single point in time, not with a range of years.
+        range = twoEndpoints || years.Count >= 2 ? new(from, to)
+            : words.Before.IsMatch(s) ? new(null, from.AddDays(-1))
+            : words.Until.IsMatch(s) ? new(null, to)
+            : words.After.IsMatch(s) ? new(to.AddDays(1), null)
+            : words.Since.IsMatch(s) ? new(from, null)
+            : new(from, to);
+        return true;
+    }
+
+    /// <summary>One date that is not a range: a day, a month, a decade, a year or a century.</summary>
+    private static bool TryPoint(string s, List<int> years, DateLanguages.DateWords words, out DateOnly from, out DateOnly to, out bool dayOrMonth)
+    {
+        from = to = default;
+        dayOrMonth = false;
         // A day or month that does not exist, such as 31.02.1953, is a typo. It is rejected rather than read as a year.
-        else if (FindDay(s, words) is { } d)
+        if (FindDay(s, words) is { } d)
         {
             if (!TryCreate(d.Year, d.Month, d.Day, out var day))
                 return false;
@@ -67,19 +103,68 @@ public readonly partial record struct DateRange(DateOnly? From, DateOnly? To)
             return false;
         }
 
-        if (words.Approximately.IsMatch(s))
+        return true;
+    }
+
+    private static bool TryPoint(string s, DateLanguages.DateWords words, out DateOnly from, out DateOnly to, out bool dayOrMonth) =>
+        TryPoint(s, Year().Matches(s).Select(m => int.Parse(m.Value)).Distinct().ToList(), words, out from, out to, out dayOrMonth);
+
+    /// <summary>
+    /// Two dates joined by "-", "/", "to", "bis", "and" or "und", when both sides hold something that looks like a date. Text with a
+    /// day or month in ISO form (1953-03-12, 1910-12) is one date, and so is "1950-51" and "1946/47": two years, the second shortened.
+    /// </summary>
+    private static (string Left, string Right)? TrySplit(string s, DateLanguages.DateWords words)
+    {
+        // "1950/51", "1950-51", "Winter 1946/47": the second year written short. A 1 to 12 after "-" is a month (1910-12 is December 1910,
+        // see above), so only 13 and up, or any number after "/", is read as a year.
+        if (ShortYear().Match(s) is { Success: true } shortYear)
         {
-            var margin = dayOrMonth ? 1 : ApproximateYears;
-            (from, to) = (from.AddYears(-margin), to.AddYears(margin));
+            var first = int.Parse(shortYear.Groups[1].Value);
+            var second = int.Parse(shortYear.Groups[3].Value);
+            var century = first / 100 * 100;
+            // The second year must come after the first: 1950-51 and 1999/00 do, 1953-13 does not (and is no month either).
+            var full = second > first % 100 ? century + second : first % 100 >= 95 && second <= 5 && shortYear.Groups[2].Value == "/" ? century + 100 + second : 0;
+            if (full > 0 && (shortYear.Groups[2].Value == "/" || second > 12))
+                return (s[..shortYear.Index] + first, full + s[(shortYear.Index + shortYear.Length)..]);
         }
 
-        // Open-ended forms only make sense with a single point in time, not with a range of years.
-        range = years.Count >= 2 ? new(from, to)
-            : words.Before.IsMatch(s) ? new(null, from.AddDays(-1))
-            : words.Until.IsMatch(s) ? new(null, to)
-            : words.After.IsMatch(s) ? new(to.AddDays(1), null)
-            : words.Since.IsMatch(s) ? new(from, null)
-            : new(from, to);
+        if (IsoDate().IsMatch(s) || IsoMonth().IsMatch(s) || NumericMonth().IsMatch(s))
+            return null;
+
+        foreach (Match separator in RangeSeparator().Matches(s))
+        {
+            var (left, right) = (s[..separator.Index].Trim(), s[(separator.Index + separator.Length)..].Trim());
+            if (LooksLikeDate(left, words) && LooksLikeDate(right, words))
+                return (left, right);
+        }
+
+        return null;
+    }
+
+    private static bool LooksLikeDate(string part, DateLanguages.DateWords words) =>
+        part.Any(char.IsDigit) || MonthWord().Matches(part).Any(w => words.MonthNumber(w.Value) is not null);
+
+    /// <summary>The earliest day of the two and the latest, with what the first leaves out taken from the second.</summary>
+    private static bool TryEnds(string left, string right, DateLanguages.DateWords words, out DateOnly from, out DateOnly to, out bool dayOrMonth)
+    {
+        from = to = default;
+        dayOrMonth = false;
+        var leftYear = Year().Match(left);
+        var rightYear = Year().Match(right);
+
+        // "12.-14. March 1953": the day alone takes its month and year from the end.
+        if (DayOnly().IsMatch(left) && FindDay(right, words) is { } end)
+            left = $"{end.Year}-{end.Month}-{DayOnly().Match(left).Groups[1].Value}";
+        // "May to June 1953", "March 1953 to June": the year of the one that has it.
+        else if (!leftYear.Success && rightYear.Success)
+            left = $"{left} {rightYear.Value}";
+        else if (leftYear.Success && !rightYear.Success)
+            right = $"{right} {leftYear.Value}";
+
+        if (!TryPoint(left, words, out var leftFrom, out var leftTo, out var leftDay) || !TryPoint(right, words, out var rightFrom, out var rightTo, out var rightDay))
+            return false;
+        // Written the wrong way round ("1953-1950") it still means the span between them, as it always has.
+        (from, to, dayOrMonth) = (leftFrom < rightFrom ? leftFrom : rightFrom, leftTo > rightTo ? leftTo : rightTo, leftDay && rightDay);
         return true;
     }
 
@@ -154,4 +239,17 @@ public readonly partial record struct DateRange(DateOnly? From, DateOnly? To)
 
     [GeneratedRegex(@"(?<![\d.])(\d{1,2})[./]([12]\d{3})(?!\d)")]
     private static partial Regex NumericMonth();
+
+    // Two dates with "-", "/" or a word between them. "bis" and "to" are also "until", which only counts with a date on both sides.
+    [GeneratedRegex(@"\s*[-/]\s*|\s+(?:bis|to|und|and)\s+")]
+    private static partial Regex RangeSeparator();
+
+    [GeneratedRegex(@"(?<!\d)([12]\d{3})\s*([-/])\s*(\d{2})(?!\d)")]
+    private static partial Regex ShortYear();
+
+    [GeneratedRegex(@"^\s*(\d{1,2})\.?\s*$")]
+    private static partial Regex DayOnly();
+
+    [GeneratedRegex(@"\p{L}+")]
+    private static partial Regex MonthWord();
 }
