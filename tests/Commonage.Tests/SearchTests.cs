@@ -45,6 +45,27 @@ public partial class SearchTests(CommonageAppFactory app)
         Assert.Equal(System.Net.HttpStatusCode.OK, broken.StatusCode);
     }
 
+    [Theory]
+    [InlineData("H.Schmidt", "Schmidt")]
+    [InlineData("H.Schmidt", "H.Schmidt")]
+    [InlineData("St.Georg", "Georg")]
+    [InlineData("Haus/Hof", "Hof")]
+    [InlineData("Haus/Hof", "Haus/Hof")]
+    [InlineData("K.u.K. Bahnhof", "Bahnhof")]
+    [InlineData("Ernte 1930-1955", "1955")]
+    [InlineData("Ernte 1930-1955", "1930-1955")]
+    [InlineData("Fest am 12.03.1953", "1953")]
+    public async Task Words_joined_by_a_dot_a_slash_or_a_number_range_are_found_by_each_word_and_as_typed(string title, string search)
+    {
+        var word = UniqueWord();
+        await SeedAsync(Item($"{title} {word}"));
+        using var visitor = app.CreateClient();
+
+        var results = await visitor.GetStringAsync($"/search?q={Uri.EscapeDataString(search)}+{word}");
+
+        Assert.Contains("Items found: 1", results);
+    }
+
     [Fact]
     public async Task Search_ignores_accents_in_both_directions()
     {

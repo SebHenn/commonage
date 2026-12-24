@@ -50,6 +50,13 @@ public class CommonageDbContext(DbContextOptions<CommonageDbContext> options, Ti
     /// </summary>
     public const string FoldFunction = "commonage_fold";
 
+    /// <summary>
+    /// The text of an item or a PDF as the search index reads it: folded as above, and with the dot, the slash and a hyphen before a
+    /// digit turned into spaces. PostgreSQL's parser keeps "H.Schmidt", "Haus/Hof", "12.03.1953" and "-1955" as single words, which
+    /// no search for a part of them (or for the same text) can match, because the query splits at those characters.
+    /// </summary>
+    public const string IndexTextFunction = "commonage_index_text";
+
     /// <summary>Items the public may see. Every public page must start from this query.</summary>
     public IQueryable<ArchiveItem> VisibleItems => ArchiveItems.Where(Visibility.Item(Today));
 
@@ -203,9 +210,9 @@ public class CommonageDbContext(DbContextOptions<CommonageDbContext> options, Ti
             item.HasMany(i => i.Tags).WithMany(t => t.Items);
             // Kept on one line: line breaks would differ between Windows and Linux checkouts and look like a model change.
             item.Property<NpgsqlTsVector>(SearchVector).HasComputedColumnSql(
-                $"""setweight(to_tsvector('{SearchConfiguration}', {FoldFunction}(coalesce("Title", ''))), 'A') || """ +
-                $"""setweight(to_tsvector('{SearchConfiguration}', {FoldFunction}(coalesce("TagNames", '') || ' ' || coalesce("DateText", ''))), 'B') || """ +
-                $"""setweight(to_tsvector('{SearchConfiguration}', {FoldFunction}(coalesce("Description", ''))), 'C')""",
+                $"""setweight(to_tsvector('{SearchConfiguration}', {IndexTextFunction}(coalesce("Title", ''))), 'A') || """ +
+                $"""setweight(to_tsvector('{SearchConfiguration}', {IndexTextFunction}(coalesce("TagNames", '') || ' ' || coalesce("DateText", ''))), 'B') || """ +
+                $"""setweight(to_tsvector('{SearchConfiguration}', {IndexTextFunction}(coalesce("Description", ''))), 'C')""",
                 stored: true);
             item.HasIndex(SearchVector).HasMethod("GIN");
             item.HasOne(i => i.Collection)
@@ -261,7 +268,7 @@ public class CommonageDbContext(DbContextOptions<CommonageDbContext> options, Ti
                 .OnDelete(DeleteBehavior.Cascade);
             // The least weight: what a document says counts for less than what a curator wrote about it.
             text.Property<NpgsqlTsVector>(SearchVector).HasComputedColumnSql(
-                $"""setweight(to_tsvector('{SearchConfiguration}', {FoldFunction}(coalesce("Text", ''))), 'D')""",
+                $"""setweight(to_tsvector('{SearchConfiguration}', {IndexTextFunction}(coalesce("Text", ''))), 'D')""",
                 stored: true);
             text.HasIndex(SearchVector).HasMethod("GIN");
         });

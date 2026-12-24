@@ -14,6 +14,7 @@ version may change things that need attention when updating, and these notes say
 
 ### Search
 
+- **Words joined by a dot, a slash or a number range are found.** "Schmidt" now finds "H.Schmidt", "Hof" finds "Haus/Hof", "1955" finds "1930-1955" and "1953" finds "12.03.1953"; before, neither a part nor the text as typed matched. The search index is rebuilt once at the first start after the update, which takes a moment on a large archive.
 - **A day written out is searched as that day.** "12. März 1953" and "March 12, 1953" used to search the whole month or only the year plus stray words; they now find what is dated that day.
 - **Names with rare characters.** Letters outside the basic Unicode plane (such as 𠮷 in a Japanese name) are kept whole in a search, so the full name is found, and a long search text that is cut in the middle of one no longer causes an error.
 

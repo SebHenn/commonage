@@ -106,11 +106,13 @@ is `Domain/DateRange.cs` and has its own unit tests in `DateRangeTests`.
 Search ignores accents by passing documents and search text through the database function `commonage_fold`
 (see `Data/AccentFolding.cs`). A migration creates it from built-in PostgreSQL functions; at startup the app
 switches it to the `unaccent` extension if the server has it, and logs a warning if not. `AccentFoldingTests`
-checks both versions with text in several languages and scripts. To see which search words PostgreSQL makes of
-a text:
+checks both versions with text in several languages and scripts. The search columns read the text through
+`commonage_index_text`, which is `commonage_fold` with the dot, the slash and a hyphen before a digit turned into spaces
+(PostgreSQL otherwise keeps "H.Schmidt" or "12.03.1953" as one word that no search can match; `SearchTests` pins it). To see
+which search words PostgreSQL makes of a text:
 
 ```sh
-docker compose exec db psql -U commonage -c "select to_tsvector('simple', commonage_fold('Die Mühle an der Mühlenstraße'))"
+docker compose exec db psql -U commonage -c "select to_tsvector('simple', commonage_index_text('Die Mühle an der Mühlenstraße'))"
 ```
 
 ## Contributions
