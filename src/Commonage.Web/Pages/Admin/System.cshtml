@@ -13,6 +13,7 @@
         ArchiveHealthChecks.Storage => T["Media folder"],
         ArchiveHealthChecks.Disk => T["Disk space"],
         ArchiveHealthChecks.Backup => T["Backup"],
+        ArchiveHealthChecks.Cleanup => T["Clean-up"],
         _ => name,
     };
 
@@ -23,6 +24,7 @@
         (ArchiveHealthChecks.Storage, _) => T["The media folder cannot be written to, or the newest original is missing from it. Is the media volume mounted?"],
         (ArchiveHealthChecks.Disk, _) => T["The disk is filling up, or uploads have already stopped."],
         (ArchiveHealthChecks.Backup, _) => T["There has been no backup for too long, or none yet."],
+        (ArchiveHealthChecks.Cleanup, _) => T["The last round of deleting what has expired failed. The log of the app says why. It tries again every few hours."],
         _ => status.ToString(),
     };
 

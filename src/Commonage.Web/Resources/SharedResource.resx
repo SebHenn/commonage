@@ -174,6 +174,7 @@
   <data name="Choose your password" xml:space="preserve"><value>Choose your password</value></data>
   <data name="Choose: {0}" xml:space="preserve"><value>Choose: {0}</value></data>
   <data name="Cite this item" xml:space="preserve"><value>Cite this item</value></data>
+  <data name="Clean-up" xml:space="preserve"><value>Clean-up</value></data>
   <data name="Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="Clear filters" xml:space="preserve"><value>Clear filters</value></data>
   <data name="Clear this draft" xml:space="preserve"><value>Clear this draft</value></data>
@@ -1017,6 +1018,7 @@
   <data name="The items themselves are not changed." xml:space="preserve"><value>The items themselves are not changed.</value></data>
   <data name="The keys that keep people logged in are stored in the database without encryption, so a copy of the database, such as a backup, could be used to log in. Whoever runs the server should set COMMONAGE_LOGIN_KEY, as docs/deployment.md describes." xml:space="preserve"><value>The keys that keep people logged in are stored in the database without encryption, so a copy of the database, such as a backup, could be used to log in. Whoever runs the server should set COMMONAGE_LOGIN_KEY, as docs/deployment.md describes.</value></data>
   <data name="The language most items are described in. Item pages tell browsers and screen readers which language their text is in, so that it is read aloud correctly, and dates written in it are understood." xml:space="preserve"><value>The language most items are described in. Item pages tell browsers and screen readers which language their text is in, so that it is read aloud correctly, and dates written in it are understood.</value></data>
+  <data name="The last round of deleting what has expired failed. The log of the app says why. It tries again every few hours." xml:space="preserve"><value>The last round of deleting what has expired failed. The log of the app says why. It tries again every few hours.</value></data>
   <data name="The log names the accounts that changed something. Older entries are deleted, and the log notes that it was shortened." xml:space="preserve"><value>The log names the accounts that changed something. Older entries are deleted, and the log notes that it was shortened.</value></data>
   <data name="The logo must be a JPEG, PNG, TIFF, WebP, AVIF or GIF image of at most {0} MB." xml:space="preserve"><value>The logo must be a JPEG, PNG, TIFF, WebP, AVIF or GIF image of at most {0} MB.</value></data>
   <data name="The media folder cannot be written to, or the newest original is missing from it. Is the media volume mounted?" xml:space="preserve"><value>The media folder cannot be written to, or the newest original is missing from it. Is the media volume mounted?</value></data>

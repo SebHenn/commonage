@@ -1,3 +1,4 @@
+using Commonage.Web.Operations;
 using Commonage.Web.Audit;
 using Commonage.Web.Domain;
 using Commonage.Web.Media;
@@ -106,7 +107,7 @@ public class ArchiveBin(CommonageDbContext db, MediaUploadService uploads, Audit
 /// At startup and then a few times a day: moves rejected and withdrawn contributions to the bin and shortens the activity
 /// log, if the archive keeps them for a set time (<see cref="ArchiveRetention"/>), then empties what has expired from the bin.
 /// </summary>
-public class ArchiveBinPurger(IServiceScopeFactory scopeFactory, ILogger<ArchiveBinPurger> logger) : BackgroundService
+public class ArchiveBinPurger(IServiceScopeFactory scopeFactory, ILogger<ArchiveBinPurger> logger, BackgroundJobs jobs) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(6);
 
@@ -119,21 +120,25 @@ public class ArchiveBinPurger(IServiceScopeFactory scopeFactory, ILogger<Archive
             {
                 using var scope = scopeFactory.CreateScope();
                 await scope.ServiceProvider.GetRequiredService<ArchiveRetention>().ApplyAsync(stoppingToken);
+                jobs.Succeeded(BackgroundJobs.Retention);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 // The next round tries again; nothing is lost by waiting.
                 logger.LogError(exception, "Could not apply the times the archive keeps records.");
+                jobs.Failed(BackgroundJobs.Retention);
             }
 
             try
             {
                 using var scope = scopeFactory.CreateScope();
                 await scope.ServiceProvider.GetRequiredService<ArchiveBin>().PurgeExpiredAsync(stoppingToken);
+                jobs.Succeeded(BackgroundJobs.BinPurge);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
                 logger.LogError(exception, "Could not empty the bin.");
+                jobs.Failed(BackgroundJobs.BinPurge);
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));

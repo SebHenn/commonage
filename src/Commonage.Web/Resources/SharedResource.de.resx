@@ -56,6 +56,8 @@
   <data name="Authenticator app" xml:space="preserve"><value>Authenticator-App</value></data>
   <data name="Back to the item" xml:space="preserve"><value>Zurück zum Eintrag</value></data>
   <data name="Backup" xml:space="preserve"><value>Sicherung</value></data>
+  <data name="Clean-up" xml:space="preserve"><value>Aufräumen</value></data>
+  <data name="The last round of deleting what has expired failed. The log of the app says why. It tries again every few hours." xml:space="preserve"><value>Die letzte Runde zum Löschen von Abgelaufenem ist fehlgeschlagen. Das Protokoll der App sagt warum. Es wird alle paar Stunden erneut versucht.</value></data>
   <data name="Backups and keys" xml:space="preserve"><value>Sicherungen und Schlüssel</value></data>
   <data name="Changed the order of the collections" xml:space="preserve"><value>Reihenfolge der Sammlungen geändert</value></data>
   <data name="Changed the tag" xml:space="preserve"><value>Schlagwort geändert</value></data>
