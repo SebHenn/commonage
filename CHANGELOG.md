@@ -3,7 +3,9 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
-## Unreleased
+## 0.12.0 (2026-12-24)
+
+No picture regeneration is needed. The first start after the update rebuilds the search index once (a moment on a large archive), and the export is unchanged.
 
 ### Requests for removal
 
