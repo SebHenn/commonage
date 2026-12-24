@@ -174,8 +174,13 @@ public class IndexModel(
         }
 
         var fingerprint = SendingFingerprints.Of(SendingKey, link.Id, [Input.Title, Input.Date, Input.Description, Input.Rights.ToString(), Input.RightsHolder, Input.Reuse.ToString()], Files);
-        if (await AlreadySentAsync(fingerprint) is { } reference)
-            return Sent(token, reference);
+        // One at a time per form: a resend must not start storing the missing photos while the first send is still storing them.
+        using var gate = await SendingGate.EnterAsync(fingerprint, CancellationToken.None);
+        if (await AlreadySentAsync(fingerprint) is { } earlier)
+        {
+            await StoreMissingFilesAsync(earlier.ItemId);
+            return Sent(token, earlier.Reference);
+        }
 
         // Nobody can offer what they do not know to be theirs.
         var reuse = Input.Rights == RightsStatement.Unknown ? null : Input.Reuse;
@@ -225,7 +230,7 @@ public class IndexModel(
             // Sent twice at the same moment, and the other one got there first.
             db.ChangeTracker.Clear();
             if (await AlreadySentAsync(fingerprint) is { } sameMoment)
-                return Sent(token, sameMoment);
+                return Sent(token, sameMoment.Reference);
             throw;
         }
 
@@ -254,15 +259,53 @@ public class IndexModel(
             : RedirectToPage("Thanks", new { token, reference });
     }
 
-    /// <summary>The reference of the same form sent earlier, also when that contribution is in the bin by now.</summary>
-    private async Task<string?> AlreadySentAsync(string? fingerprint) =>
-        fingerprint is null
-            ? null
-            : await db.Contributions
-                .IgnoreQueryFilters()
-                .Where(c => c.SendingFingerprint == fingerprint)
-                .Select(c => c.ReferenceCode)
-                .FirstOrDefaultAsync(CancellationToken.None);
+    /// <summary>The same form sent earlier (also when that contribution is in the bin by now): its reference and its item.</summary>
+    private async Task<(string Reference, int ItemId)?> AlreadySentAsync(string? fingerprint)
+    {
+        if (fingerprint is null)
+            return null;
+        var found = await db.Contributions
+            .IgnoreQueryFilters()
+            .Where(c => c.SendingFingerprint == fingerprint)
+            .Select(c => new { c.ReferenceCode, c.ArchiveItemId })
+            .FirstOrDefaultAsync(CancellationToken.None);
+        return found is null ? null : (found.ReferenceCode!, found.ArchiveItemId);
+    }
+
+    /// <summary>
+    /// A send that was cut off after the item was saved but before its last photo (the process stopped) leaves the item
+    /// without them, and the fingerprint is still there. The form sent again has the same photos (the fingerprint holds their
+    /// names and sizes), so whatever the item does not have yet is stored now, and the person is not told it worked when
+    /// part of it never arrived.
+    /// </summary>
+    private async Task StoreMissingFilesAsync(int itemId)
+    {
+        // Only while the contribution still waits for a curator: once it is reviewed or published, what it holds is theirs to
+        // decide, and the form (whose fingerprint does not hold the photos' contents) must not add to it.
+        if (Files.Count == 0 || await db.ArchiveItems.FirstOrDefaultAsync(i => i.Id == itemId && i.Status == ItemStatus.Submitted, CancellationToken.None) is not { } item)
+            return;
+
+        // What the item has, with the bin, because a photo thrown away on purpose is not to come back.
+        var stored = (await db.MediaFiles.IgnoreQueryFilters().Where(f => f.ArchiveItemId == itemId).Select(f => f.Sha256).ToListAsync(CancellationToken.None))
+            .GroupBy(sha => sha).ToDictionary(g => g.Key, g => g.Count());
+        // Never more than the form has, so a resend cannot grow the item past what was sent.
+        var room = Files.Count - stored.Values.Sum();
+        foreach (var file in Files)
+        {
+            if (room <= 0)
+                break;
+            var examined = await uploads.ExamineAsync(file, documents: false, CancellationToken.None);
+            if (examined.Error != UploadError.None)
+                continue;
+            if (stored.TryGetValue(examined.Sha256!, out var left) && left > 0)
+                stored[examined.Sha256!] = left - 1;
+            else
+            {
+                await uploads.StoreAsync(item, file, examined, CancellationToken.None);
+                room--;
+            }
+        }
+    }
 
     /// <summary>Shown next to the consent checkbox and stored with the contribution, in the contributor's language.</summary>
     public string ConsentStatement => localizer[
@@ -296,5 +339,31 @@ public class IndexModel(
     {
         var typed = ContributionLink.AsTyped(token);
         return db.ContributionLinks.FirstOrDefaultAsync(l => (l.Token == token || l.Token == typed) && l.IsActive);
+    }
+}
+
+/// <summary>One send of a form at a time, by its fingerprint. A fixed set of locks, so nothing is kept for forms that are done.</summary>
+internal static class SendingGate
+{
+    private static readonly SemaphoreSlim[] Gates = Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+
+    public static async Task<IDisposable> EnterAsync(string? fingerprint, CancellationToken cancellationToken)
+    {
+        if (fingerprint is null)
+            return NoGate.Instance;
+        var gate = Gates[(int)(Convert.ToUInt32(fingerprint[..8], 16) % Gates.Length)];
+        await gate.WaitAsync(cancellationToken);
+        return new Release(gate);
+    }
+
+    private sealed class Release(SemaphoreSlim gate) : IDisposable
+    {
+        public void Dispose() => gate.Release();
+    }
+
+    private sealed class NoGate : IDisposable
+    {
+        public static readonly NoGate Instance = new();
+        public void Dispose() { }
     }
 }
