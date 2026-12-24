@@ -5,6 +5,10 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Requests for removal
+
+- **The Contributors page searches more places.** Besides contributors, credit and notes it now also finds a name in item titles and descriptions, photo captions and alternative texts, earlier versions of a text, stories, biographies and the message of a visitor's note (the bin included); the handbook's checklist for removal requests uses it.
+
 ### Background work
 
 - **A failing clean-up is shown.** When the deleting of what has expired (the times records are kept, the bin) fails, the System page and `/health` say "Needs attention" until a round works. It was only written to the log before.

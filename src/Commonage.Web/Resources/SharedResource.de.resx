@@ -188,7 +188,7 @@
   <data name="Request to take it down" xml:space="preserve"><value>Bitte um Entfernung</value></data>
   <data name="Restore last tested" xml:space="preserve"><value>Wiederherstellung zuletzt getestet</value></data>
   <data name="Search ignores accents with" xml:space="preserve"><value>Die Suche ignoriert Akzente mit</value></data>
-  <data name="Sent through “Do you know more about this?”. Remove the name and email address, or delete the note, under “Notes from visitors”." xml:space="preserve"><value>Über „Wissen Sie mehr darüber?“ gesendet. Name und E-Mail-Adresse entfernen oder den Hinweis löschen können Sie unter „Hinweise von Besuchern“.</value></data>
+  <data name="Sent through “Do you know more about this?”, with this name, email address or message. Remove the name and email address, or delete the note, under “Notes from visitors”." xml:space="preserve"><value>Über „Wissen Sie mehr darüber?“ gesendet, mit diesem Namen, dieser E-Mail-Adresse oder Nachricht. Name und E-Mail-Adresse entfernen oder den Hinweis löschen können Sie unter „Hinweise von Besuchern“.</value></data>
   <data name="Set up on a new phone" xml:space="preserve"><value>Auf einem neuen Handy einrichten</value></data>
   <data name="Several languages, none of them most" xml:space="preserve"><value>Mehrere Sprachen, keine überwiegt</value></data>
   <data name="Show" xml:space="preserve"><value>Anzeigen</value></data>
@@ -471,7 +471,8 @@
   <data name="In copyright: ask before reusing" xml:space="preserve"><value>Urheberrechtlich geschützt: vor einer Weiterverwendung fragen</value></data>
   <data name="In copyright: free for non-commercial use" xml:space="preserve"><value>Urheberrechtlich geschützt: frei für nicht kommerzielle Nutzung</value></data>
   <data name="In the bin" xml:space="preserve"><value>Im Papierkorb</value></data>
-  <data name="In the rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item." xml:space="preserve"><value>Bei diesen Einträgen unter Rechteinhaber, Nennung, „Erhalten von“ oder internen Notizen. Korrigieren oder entfernen Sie den Text beim Eintrag.</value></data>
+  <data name="In the title, description, photo captions and alternative texts, earlier versions of a text, rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item. Earlier versions go with the item when it is deleted for good." xml:space="preserve"><value>Bei diesen Einträgen im Titel, in der Beschreibung, in Bildunterschriften und Alternativtexten, in früheren Fassungen eines Textes, unter Rechteinhaber, Nennung, „Erhalten von“ oder in internen Notizen. Korrigieren oder entfernen Sie den Text beim Eintrag. Frühere Fassungen verschwinden mit dem Eintrag, wenn er endgültig gelöscht wird.</value></data>
+  <data name="In the title, summary, text parts or captions of these stories. Correct or remove the text on the story." xml:space="preserve"><value>Bei diesen Geschichten im Titel, in der Zusammenfassung, in Textteilen oder Bildunterschriften. Korrigieren oder entfernen Sie den Text bei der Geschichte.</value></data>
   <data name="Include the names of contributors, photographers and authors, and contributors' email addresses" xml:space="preserve"><value>Namen von Einsendenden, Fotografen und Autoren sowie die E-Mail-Adressen der Einsendenden einbeziehen</value></data>
   <data name="Internal notes" xml:space="preserve"><value>Interne Notizen</value></data>
   <data name="Introduction" xml:space="preserve"><value>Einleitung</value></data>
@@ -1182,7 +1183,7 @@
   <data name="Died" xml:space="preserve"><value>Gestorben</value></data>
   <data name="Has died: visitors may see them" xml:space="preserve"><value>Verstorben: Besucher dürfen sie sehen</value></data>
   <data name="In another script" xml:space="preserve"><value>In einer anderen Schrift</value></data>
-  <data name="In the name, another name or the note for curators of these people. Correct or remove the text on the person." xml:space="preserve"><value>Im Namen, in einem weiteren Namen oder in der Notiz für Kuratoren dieser Personen. Korrigieren oder entfernen Sie den Text bei der Person.</value></data>
+  <data name="In the name, another name, the biography or the note for curators of these people. Correct or remove the text on the person." xml:space="preserve"><value>Im Namen, in einem weiteren Namen, in der Lebensbeschreibung oder in der Notiz für Kuratoren dieser Personen. Korrigieren oder entfernen Sie den Text bei der Person.</value></data>
   <data name="Language (optional)" xml:space="preserve"><value>Sprache (optional)</value></data>
   <data name="Linked the person to an item" xml:space="preserve"><value>Die Person mit einem Eintrag verknüpft</value></data>
   <data name="Made people from tags" xml:space="preserve"><value>Personen aus Schlagwörtern angelegt</value></data>

@@ -359,10 +359,11 @@ only in the picture.
 3. For someone who is only in a photo, there is no contribution to find: search for the item, and unpublish or delete it.
 4. If the person is also in **People**, deal with that entry too: open it, move it to the bin, then use **Delete for good** under
    "Bin" → "People". Their other names and links go with it. This does not wait for the 30 days.
-5. Check what is left. A name can also be in the **title** of an item (search for it in the item list and in the activity log, which
-   shows titles), in the description, or in **earlier texts** (the list under each item's form keeps what a title or description
-   said before). Change the item, and for earlier texts delete the item or ask the person who runs the server if one cannot
-   be removed any other way.
+5. Check what is left. The same **Contributors** search also lists, by place, the items with the name in their title, description,
+   photo captions, alternative texts or **earlier texts** (the list under each item's form keeps what a title or description said
+   before), the stories and people (biographies) that mention it, and the notes from visitors with it in their message. Change
+   each one; an earlier text goes only when the item is deleted for good. The activity log shows titles too, but never names of
+   contributors.
 6. Tell the person what you did. Mention that backups keep older copies until they are replaced.
 
 Everything you do here is written to the activity log, without the person's name.

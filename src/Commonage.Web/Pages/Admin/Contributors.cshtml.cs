@@ -29,7 +29,12 @@ public class ContributorsModel(CommonageDbContext db) : PageModel
     /// <summary>People whose name, other names or note for curators contain the text.</summary>
     public IReadOnlyList<PersonHit> People { get; private set; } = [];
 
+    /// <summary>Stories with the text in their title, summary, parts or captions.</summary>
+    public IReadOnlyList<StoryHit> Stories { get; private set; } = [];
+
     public record PersonHit(int Id, string Name, bool InBin);
+
+    public record StoryHit(int Id, string Title, bool InBin);
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -55,7 +60,7 @@ public class ContributorsModel(CommonageDbContext db) : PageModel
             .IgnoreQueryFilters()
             .AsNoTracking()
             .Include(n => n.ArchiveItem)
-            .Where(n => EF.Functions.ILike(n.Name!, pattern) || EF.Functions.ILike(n.Email!, pattern))
+            .Where(n => EF.Functions.ILike(n.Name!, pattern) || EF.Functions.ILike(n.Email!, pattern) || EF.Functions.ILike(n.Message, pattern))
             .OrderByDescending(n => n.ReceivedAt)
             .Take(MaxResults)
             .ToListAsync(cancellationToken);
@@ -66,6 +71,7 @@ public class ContributorsModel(CommonageDbContext db) : PageModel
             .AsNoTracking()
             .Where(p => EF.Functions.ILike(p.Name, pattern)
                 || EF.Functions.ILike(p.CuratorNote!, pattern)
+                || EF.Functions.ILike(p.Biography!, pattern)
                 || db.PersonNames.IgnoreQueryFilters().Any(n => n.PersonId == p.Id && EF.Functions.ILike(n.Name, pattern)))
             .OrderBy(p => p.SortName ?? p.Name).ThenBy(p => p.Id)
             .Take(MaxResults)
@@ -78,9 +84,26 @@ public class ContributorsModel(CommonageDbContext db) : PageModel
             .Where(i => EF.Functions.ILike(i.RightsHolder!, pattern)
                 || EF.Functions.ILike(i.Credit!, pattern)
                 || EF.Functions.ILike(i.ReceivedFrom!, pattern)
-                || EF.Functions.ILike(i.InternalNotes!, pattern))
+                || EF.Functions.ILike(i.InternalNotes!, pattern)
+                || EF.Functions.ILike(i.Title, pattern)
+                || EF.Functions.ILike(i.Description!, pattern)
+                // Photos in the bin included, and what a field said before it was changed.
+                || db.MediaFiles.IgnoreQueryFilters().Any(f => f.ArchiveItemId == i.Id
+                    && (EF.Functions.ILike(f.Caption!, pattern) || EF.Functions.ILike(f.AltText!, pattern)))
+                || db.ItemRevisions.Any(r => r.ArchiveItemId == i.Id && EF.Functions.ILike(r.OldValue!, pattern)))
             .OrderByDescending(i => i.UpdatedAt)
             .Take(MaxResults)
+            .ToListAsync(cancellationToken);
+
+        Stories = await db.Stories
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(s => EF.Functions.ILike(s.Title, pattern)
+                || EF.Functions.ILike(s.Summary!, pattern)
+                || db.StoryBlocks.Any(b => b.StoryId == s.Id && (EF.Functions.ILike(b.Text!, pattern) || EF.Functions.ILike(b.Caption!, pattern))))
+            .OrderByDescending(s => s.UpdatedAt)
+            .Take(MaxResults)
+            .Select(s => new StoryHit(s.Id, s.Title, s.DeletedAt != null))
             .ToListAsync(cancellationToken);
     }
 }
