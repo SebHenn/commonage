@@ -280,21 +280,30 @@ public class IndexModel(
     /// </summary>
     private async Task StoreMissingFilesAsync(int itemId)
     {
-        if (Files.Count == 0 || await db.ArchiveItems.FirstOrDefaultAsync(i => i.Id == itemId, CancellationToken.None) is not { } item)
+        // Only while the contribution still waits for a curator: once it is reviewed or published, what it holds is theirs to
+        // decide, and the form (whose fingerprint does not hold the photos' contents) must not add to it.
+        if (Files.Count == 0 || await db.ArchiveItems.FirstOrDefaultAsync(i => i.Id == itemId && i.Status == ItemStatus.Submitted, CancellationToken.None) is not { } item)
             return;
 
         // What the item has, with the bin, because a photo thrown away on purpose is not to come back.
         var stored = (await db.MediaFiles.IgnoreQueryFilters().Where(f => f.ArchiveItemId == itemId).Select(f => f.Sha256).ToListAsync(CancellationToken.None))
             .GroupBy(sha => sha).ToDictionary(g => g.Key, g => g.Count());
+        // Never more than the form has, so a resend cannot grow the item past what was sent.
+        var room = Files.Count - stored.Values.Sum();
         foreach (var file in Files)
         {
+            if (room <= 0)
+                break;
             var examined = await uploads.ExamineAsync(file, documents: false, CancellationToken.None);
             if (examined.Error != UploadError.None)
                 continue;
             if (stored.TryGetValue(examined.Sha256!, out var left) && left > 0)
                 stored[examined.Sha256!] = left - 1;
             else
+            {
                 await uploads.StoreAsync(item, file, examined, CancellationToken.None);
+                room--;
+            }
         }
     }
 
