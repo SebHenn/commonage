@@ -55,6 +55,7 @@ public static class AccentFolding
                     UPDATE "ArchiveItems" SET "Title" = "Title";
                     UPDATE "People" SET "Name" = "Name";
                     UPDATE "PersonNames" SET "Name" = "Name";
+                    UPDATE "ItemFileTexts" SET "Text" = "Text";
                 END
                 $do$
                 """, cancellationToken);

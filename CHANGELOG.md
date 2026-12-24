@@ -5,6 +5,12 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+### Background work
+
+- **A restored item's PDF text is searchable again** (it was left out when the PDF was read while the item was in the bin).
+- **Photos that wait for their previews are picked up again** every ten minutes when nothing else is to do, instead of at the next start only (a short database outage could drop them).
+- **Search of PDF text after the accent setting changes.** Archives whose database got the unaccent extension later re-index the PDF text once.
+
 ### Search
 
 - **A day written out is searched as that day.** "12. März 1953" and "March 12, 1953" used to search the whole month or only the year plus stray words; they now find what is dated that day.

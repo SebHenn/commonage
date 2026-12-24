@@ -81,6 +81,9 @@ public class BinModel(
         item.RestoreFromBin(clock.GetUtcNow().UtcDateTime);
         audit.Record(AuditAction.ItemRestored, item.Title, item);
         await db.SaveChangesAsync(cancellationToken);
+        // A PDF that was read while the item was in the bin has its text left out of the search until now.
+        await FileTextIndex.RebuildAsync(db, item.Id, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
 
         TempData["Message"] = item.Status == ItemStatus.Published
             ? localizer["The item is restored and public again."].Value
@@ -211,13 +214,19 @@ public class BinModel(
         switch (kind)
         {
             case ItemsKind:
+                var restoredItems = new List<int>();
                 foreach (var item in await db.BinnedItems.Where(i => chosen.Contains(i.Id)).ToListAsync(cancellationToken))
                 {
                     item.RestoreFromBin(now);
                     audit.Record(AuditAction.ItemRestored, item.Title, item);
                     restored++;
+                    restoredItems.Add(item.Id);
                     visible += item.Status == ItemStatus.Published ? 1 : 0;
                 }
+                // Saved first, because the text of an item in the bin is not looked at.
+                await db.SaveChangesAsync(cancellationToken);
+                foreach (var itemId in restoredItems)
+                    await FileTextIndex.RebuildAsync(db, itemId, cancellationToken);
                 break;
             case PhotosKind:
                 var pdfOf = new HashSet<int>();
