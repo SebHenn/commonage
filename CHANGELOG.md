@@ -3,6 +3,10 @@
 All notable changes to Commonage. Versions follow [Semantic Versioning](https://semver.org/); before 1.0, a minor
 version may change things that need attention when updating, and these notes say so.
 
+## Unreleased
+
+- **The System page shows stored files that no photo owns.** A crash, or a file that could not be removed after its photo was deleted for good, can leave an original on the disk, and so in every later backup. Files older than a week that no photo owns, not even one in the bin, are counted with their size, and an admin can delete them after a confirmation. Nothing is deleted on its own, because after a restore from an older backup good originals look the same.
+
 ## 0.12.0 (2026-12-24)
 
 No picture regeneration is needed. The first start after the update rebuilds the search index once (a moment on a large archive), and the export is unchanged.

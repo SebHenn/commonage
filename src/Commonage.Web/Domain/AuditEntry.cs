@@ -93,6 +93,7 @@ public enum AuditAction
     PersonTagsConverted,
     PeopleImported,
     TilesRetried,
+    UnclaimedFilesDeleted,
 }
 
 /// <summary>
