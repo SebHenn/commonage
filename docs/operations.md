@@ -160,6 +160,12 @@ starts with the records off. The verbs are `Identify`, `ListMetadataFormats`, `L
 page and resumption tokens that the archive signs (a restart of the archive with a new key ring makes older tokens invalid, which a
 harvester answers by starting again). Each address has 1200 requests an hour.
 
+A record's date is the day of the item's last edit, or the day it became public. Some changes do not move it, so a harvester that
+only asks for what changed since its last visit does not see them: a renamed or merged tag or collection, a photo added or
+removed or becoming ready, a changed media level, a contributor allowing sharing, a person becoming deceased, and switching the
+setting on. A harvester should fetch everything again now and then (the full list without a "from" date); the curator handbook says
+so too.
+
 ### Zoom pictures
 
 For viewers that zoom into a photo, the archive can cut each photo into small square tiles of 512 pixels at several

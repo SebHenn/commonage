@@ -72,6 +72,7 @@ public class MediaProcessor(
     PdfTools pdf,
     ArchiveHealth health,
     TilingState tiling,
+    TimeProvider clock,
     IOptions<UploadOptions> options,
     ILogger<MediaProcessor> logger) : BackgroundService
 {
@@ -91,6 +92,7 @@ public class MediaProcessor(
         var lastUpgraded = 0;
         var lastTiled = 0;
         var swept = false;
+        var lookedForUnfinished = clock.GetUtcNow();
         while (!stoppingToken.IsCancellationRequested)
         {
             if (queue.ShouldLookAgain())
@@ -131,6 +133,13 @@ public class MediaProcessor(
                             await queue.WaitAsync(PauseForTiles, stoppingToken);
                             break;
                         default:
+                            // A file taken from the queue while the database was away would otherwise wait for the next start.
+                            if (clock.GetUtcNow() - lookedForUnfinished >= LookAgainForTiles)
+                            {
+                                lookedForUnfinished = clock.GetUtcNow();
+                                await RequeueUnfinishedAsync(stoppingToken);
+                            }
+
                             // Nothing to do. Publishing an item does not wake this loop, so it looks again now and then.
                             if (!await queue.WaitAsync(LookAgainForTiles, stoppingToken))
                                 lastTiled = 0;
@@ -141,7 +150,7 @@ public class MediaProcessor(
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
                 // An exception that leaves this method stops the whole app. No single file is worth that, and neither is
-                // a database that is away for a moment: the files still waiting are picked up at the next start.
+                // a database that is away for a moment: the files still waiting are picked up when nothing else is to do, and at the next start.
                 logger.LogError(exception, "Making previews failed unexpectedly. The archive carries on with the next file.");
                 await Task.Delay(RestAfterFailure, stoppingToken);
             }

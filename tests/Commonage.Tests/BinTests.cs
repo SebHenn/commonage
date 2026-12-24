@@ -204,6 +204,23 @@ public class BinTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_pdf_read_while_its_item_was_in_the_bin_is_searchable_once_the_item_is_restored()
+    {
+        var (item, file, curator) = await PublishedItemWithPhotoAsync();
+        using (curator)
+        {
+            await Browser.PostFormAsync(curator, $"{ItemPage(item)}?handler=Delete", new(), ItemPage(item));
+            // The background reading finished meanwhile: its text is on the file, but the item's search text skipped it.
+            await app.WithDbAsync(db => db.MediaFiles.IgnoreQueryFilters().Where(f => f.Id == file.Id).ExecuteUpdateAsync(set => set
+                .SetProperty(f => f.ContentType, "application/pdf").SetProperty(f => f.Status, ProcessingStatus.Ready).SetProperty(f => f.ExtractedText, "minutes of the harbour meeting")));
+
+            await Browser.PostFormAsync(curator, $"/Admin/Bin?handler=RestoreItem&id={item.Id}", new(), "/Admin/Bin");
+
+            Assert.Equal("minutes of the harbour meeting", await app.WithDbAsync(db => db.ItemFileTexts.Where(t => t.ArchiveItemId == item.Id).Select(t => t.Text).SingleAsync()));
+        }
+    }
+
+    [Fact]
     public async Task A_visitor_cannot_open_the_bin()
     {
         using var visitor = app.CreateClient();

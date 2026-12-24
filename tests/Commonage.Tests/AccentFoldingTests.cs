@@ -30,13 +30,18 @@ public class AccentFoldingTests(CommonageAppFactory app)
         await using var db = await CreateMigratedDatabaseAsync();
         await SeedLanguageSamplesAsync(db);
         // The ligature ﬁ is one of the letters only unaccent spells out.
-        await SeedAsync(db, "ﬁshing boats");
+        await SeedAsync(db, "ﬁshing boats", "Minutes");
+        // The same letter in the text of a PDF.
+        var minutes = await db.ArchiveItems.SingleAsync(i => i.Title == "Minutes");
+        db.ItemFileTexts.Add(new ItemFileText { ArchiveItemId = minutes.Id, Text = "the ﬁshing quota" });
+        await db.SaveChangesAsync();
         Assert.Empty(await SearchAsync(db, "fishing"));
 
         Assert.True(await AccentFolding.TryUseUnaccentAsync(db, NullLogger.Instance));
 
         Assert.True(await HasUnaccentAsync(db));
-        Assert.Equal(["ﬁshing boats"], await SearchAsync(db, "fishing"));
+        // "Minutes" has the letter only in the text of its PDF.
+        Assert.Equal(["ﬁshing boats", "Minutes"], await SearchAsync(db, "fishing"));
         await AssertLanguageSamplesAreFoundAsync(db);
         Assert.True(await AccentFolding.TryUseUnaccentAsync(db, NullLogger.Instance));
     }

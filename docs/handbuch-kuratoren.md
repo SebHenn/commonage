@@ -179,7 +179,7 @@ Unter **Einstellungen** kann ein Admin „Bibliotheken und Forschungsportale dü
 `https://archiv.beispiel.org`) und eine E-Mail-Adresse, die **veröffentlicht** wird, jedem gezeigt, der danach fragt, und von den
 Portalen gespeichert. Nehmen Sie daher das Postfach der Gruppe, nicht das einer Person. Ein Portal holt dann unter `/oai` Titel,
 Beschreibung, Datum, Urheber, Rechte und Schlagwörter veröffentlichter Objekte ab, je 100, und fragt später nach dem, was sich
-geändert hat. Es bekommt, was der Feed „Neues in …“ ohnehin zeigt: nichts Unveröffentlichtes, nichts mit Sperrfrist oder im
+geändert hat. Manche Änderungen sieht es so nicht (ein umbenanntes Schlagwort oder eine umbenannte Sammlung, hinzugefügte oder entfernte Fotos, eine geänderte Medienstufe); ein Portal sollte deshalb ab und zu alles neu abholen. Sagen Sie es dessen Betreiber, wenn es darauf ankommt. Es bekommt, was der Feed „Neues in …“ ohnehin zeigt: nichts Unveröffentlichtes, nichts mit Sperrfrist oder im
 Papierkorb und kein Objekt, dessen Einsender nicht einer Weitergabe über diese Website hinaus zugestimmt hat.
 
 Was ein Portal einmal abgeholt hat, bleibt dort. Wenn Sie ein Objekt herausnehmen oder ein Einsender widerruft, bietet das Archiv
