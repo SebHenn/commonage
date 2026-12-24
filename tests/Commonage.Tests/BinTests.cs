@@ -182,6 +182,41 @@ public class BinTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_personal_data_search_also_finds_a_name_in_texts_captions_stories_biographies_notes_and_earlier_versions()
+    {
+        var name = TestData.Unique("Aunt Margarete");
+        var (captioned, file, curator) = await PublishedItemWithPhotoAsync();
+        using (curator)
+        {
+            var now = DateTime.UtcNow;
+            var edited = await app.CreateContributionAsync(ItemStatus.Draft);
+            var noted = await app.CreateContributionAsync(ItemStatus.Draft);
+            var storyTitle = TestData.Unique("Story about people");
+            var personName = TestData.Unique("Someone else");
+            await app.WithDbAsync(async db =>
+            {
+                (await db.MediaFiles.IgnoreQueryFilters().SingleAsync(f => f.Id == file.Id)).Caption = $"Our {name} at the mill";
+                db.ItemRevisions.Add(new ItemRevision { ArchiveItemId = edited.Id, At = now, Field = RevisionField.Description, OldValue = $"Taken by {name}" });
+                db.VisitorNotes.Add(new VisitorNote { ArchiveItemId = noted.Id, Message = $"That is {name}, I am sure", ReceivedAt = now });
+                var story = new Story { Title = storyTitle };
+                story.MoveToBin(now);
+                story.Blocks.Add(new StoryBlock { Kind = StoryBlockKind.Text, Text = $"{name} came in 1950" });
+                db.Stories.Add(story);
+                db.People.Add(new Person { Name = personName, Biography = $"Sister of {name}", CreatedAt = now, UpdatedAt = now });
+                return await db.SaveChangesAsync();
+            });
+
+            var found = await curator.GetStringAsync($"/Admin/Contributors?q={Uri.EscapeDataString(name)}");
+
+            Assert.Contains(captioned.Title, found);
+            Assert.Contains(edited.Title, found);
+            Assert.Contains(noted.Title, found);
+            Assert.Contains(storyTitle, found);
+            Assert.Contains(personName, found);
+        }
+    }
+
+    [Fact]
     public async Task An_item_restored_while_the_purge_was_about_to_delete_it_keeps_its_files()
     {
         var (item, file, curator) = await PublishedItemWithPhotoAsync();

@@ -390,10 +390,11 @@ darauf zu sehen ist.
 4. Steht die Person auch unter **Personen**, kümmern Sie sich auch um diesen Eintrag: Öffnen Sie ihn, legen Sie ihn in den
    Papierkorb und wählen Sie dann unter „Papierkorb“ → „Personen“ **Endgültig löschen**. Ihre anderen Namen und Verknüpfungen
    gehen mit. Das wartet nicht die 30 Tage ab.
-5. Prüfen Sie, was bleibt. Ein Name kann auch im **Titel** eines Eintrags stehen (suchen Sie in der Eintragsliste und im
-   Aktivitätsprotokoll, das Titel zeigt), in der Beschreibung oder in **früheren Texten** (die Liste unter dem Formular jedes
-   Eintrags hält fest, was ein Titel oder eine Beschreibung vorher sagte). Ändern Sie den Eintrag; lässt sich ein früherer Text
-   nicht anders entfernen, löschen Sie den Eintrag oder fragen Sie die Person, die den Server betreut.
+5. Prüfen Sie, was bleibt. Dieselbe Suche unter **Einsendende** listet nach Orten auch die Einträge, die den Namen in Titel,
+   Beschreibung, Bildunterschriften, Alternativtexten oder **früheren Texten** haben (die Liste unter dem Formular jedes Eintrags
+   hält fest, was ein Titel oder eine Beschreibung vorher sagte), die Geschichten und Personen (Lebensbeschreibungen), die ihn
+   erwähnen, und die Hinweise von Besuchern mit ihm in der Nachricht. Ändern Sie jedes davon; ein früherer Text verschwindet erst,
+   wenn der Eintrag endgültig gelöscht wird. Das Aktivitätsprotokoll zeigt auch Titel, aber nie Namen von Einsendenden.
 6. Sagen Sie der Person, was Sie getan haben. Erwähnen Sie, dass Sicherungen ältere Kopien enthalten, bis sie ersetzt werden.
 
 Alles, was Sie hier tun, steht im Aktivitätsprotokoll, ohne den Namen der Person.

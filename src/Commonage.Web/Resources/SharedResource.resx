@@ -418,8 +418,9 @@
   <data name="In copyright: free for non-commercial use" xml:space="preserve"><value>In copyright: free for non-commercial use</value></data>
   <data name="In the app, add an account and scan this code." xml:space="preserve"><value>In the app, add an account and scan this code.</value></data>
   <data name="In the bin" xml:space="preserve"><value>In the bin</value></data>
-  <data name="In the name, another name or the note for curators of these people. Correct or remove the text on the person." xml:space="preserve"><value>In the name, another name or the note for curators of these people. Correct or remove the text on the person.</value></data>
-  <data name="In the rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item." xml:space="preserve"><value>In the rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item.</value></data>
+  <data name="In the name, another name, the biography or the note for curators of these people. Correct or remove the text on the person." xml:space="preserve"><value>In the name, another name, the biography or the note for curators of these people. Correct or remove the text on the person.</value></data>
+  <data name="In the title, description, photo captions and alternative texts, earlier versions of a text, rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item. Earlier versions go with the item when it is deleted for good." xml:space="preserve"><value>In the title, description, photo captions and alternative texts, earlier versions of a text, rights holder, credit, received from or internal notes of these items. Correct or remove the text on the item. Earlier versions go with the item when it is deleted for good.</value></data>
+  <data name="In the title, summary, text parts or captions of these stories. Correct or remove the text on the story." xml:space="preserve"><value>In the title, summary, text parts or captions of these stories. Correct or remove the text on the story.</value></data>
   <data name="Include the names of contributors, photographers and authors, and contributors' email addresses" xml:space="preserve"><value>Include the names of contributors, photographers and authors, and contributors' email addresses</value></data>
   <data name="Install an authenticator app on your phone, if you have none yet. Many work, for example Aegis, 2FAS, Google Authenticator or Microsoft Authenticator." xml:space="preserve"><value>Install an authenticator app on your phone, if you have none yet. Many work, for example Aegis, 2FAS, Google Authenticator or Microsoft Authenticator.</value></data>
   <data name="Internal notes" xml:space="preserve"><value>Internal notes</value></data>
@@ -860,7 +861,7 @@
   <data name="Sending…" xml:space="preserve"><value>Sending…</value></data>
   <data name="Sent in" xml:space="preserve"><value>Sent in</value></data>
   <data name="Sent in by" xml:space="preserve"><value>Sent in by</value></data>
-  <data name="Sent through “Do you know more about this?”. Remove the name and email address, or delete the note, under “Notes from visitors”." xml:space="preserve"><value>Sent through “Do you know more about this?”. Remove the name and email address, or delete the note, under “Notes from visitors”.</value></data>
+  <data name="Sent through “Do you know more about this?”, with this name, email address or message. Remove the name and email address, or delete the note, under “Notes from visitors”." xml:space="preserve"><value>Sent through “Do you know more about this?”, with this name, email address or message. Remove the name and email address, or delete the note, under “Notes from visitors”.</value></data>
   <data name="Separated by semicolons or commas." xml:space="preserve"><value>Separated by semicolons or commas.</value></data>
   <data name="Set the date" xml:space="preserve"><value>Set the date</value></data>
   <data name="Set the date of many at once" xml:space="preserve"><value>Set the date of many at once</value></data>
