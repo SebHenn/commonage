@@ -122,7 +122,7 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<NpgsqlTsVector>("SearchVector")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("tsvector")
-                        .HasComputedColumnSql("setweight(to_tsvector('simple', commonage_fold(coalesce(\"Title\", ''))), 'A') || setweight(to_tsvector('simple', commonage_fold(coalesce(\"TagNames\", '') || ' ' || coalesce(\"DateText\", ''))), 'B') || setweight(to_tsvector('simple', commonage_fold(coalesce(\"Description\", ''))), 'C')", true);
+                        .HasComputedColumnSql("setweight(to_tsvector('simple', commonage_index_text(coalesce(\"Title\", ''))), 'A') || setweight(to_tsvector('simple', commonage_index_text(coalesce(\"TagNames\", '') || ' ' || coalesce(\"DateText\", ''))), 'B') || setweight(to_tsvector('simple', commonage_index_text(coalesce(\"Description\", ''))), 'C')", true);
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -477,7 +477,7 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<NpgsqlTsVector>("SearchVector")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("tsvector")
-                        .HasComputedColumnSql("setweight(to_tsvector('simple', commonage_fold(coalesce(\"Text\", ''))), 'D')", true);
+                        .HasComputedColumnSql("setweight(to_tsvector('simple', commonage_index_text(coalesce(\"Text\", ''))), 'D')", true);
 
                     b.Property<string>("Text")
                         .IsRequired()
