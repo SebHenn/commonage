@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Threading.RateLimiting;
 using Commonage.Web.Forms;
@@ -49,6 +51,23 @@ public static class SpamProtection
     }
 
     /// <summary>Limits how often one IP address can send in contributions and try to log in. Only those POSTs count.</summary>
+    /// <summary>
+    /// Who a limit counts: the address, and for IPv6 the /64 it belongs to, because an ordinary connection holds a whole /64 and
+    /// could otherwise use a new address for every try. An IPv4 address inside an IPv6 one counts as the IPv4 address.
+    /// </summary>
+    public static string ClientKey(IPAddress? address)
+    {
+        if (address is null)
+            return "";
+        if (address.IsIPv4MappedToIPv6)
+            address = address.MapToIPv4();
+        if (address.AddressFamily != AddressFamily.InterNetworkV6)
+            return address.ToString();
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return new IPAddress(bytes) + "/64";
+    }
+
     public static IServiceCollection AddRateLimits(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
         {
@@ -59,7 +78,7 @@ public static class SpamProtection
                 if (context.Request.Path.StartsWithSegments(DateCheck.Path))
                 {
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "date check " + context.Connection.RemoteIpAddress,
+                        "date check " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 3000, Window = TimeSpan.FromHours(1) });
                 }
 
@@ -67,7 +86,7 @@ public static class SpamProtection
                 if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) && IsThanksPage(context.Request.Path))
                 {
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "thanks " + context.Connection.RemoteIpAddress,
+                        "thanks " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromHours(1) });
                 }
 
@@ -75,7 +94,7 @@ public static class SpamProtection
                 if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path.StartsWithSegments(OaiPmh.Path))
                 {
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "oai " + context.Connection.RemoteIpAddress,
+                        "oai " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 1200, Window = TimeSpan.FromHours(1) });
                 }
 
@@ -87,7 +106,7 @@ public static class SpamProtection
                 {
                     var limit = context.RequestServices.GetRequiredService<IOptions<ContributionOptions>>().Value.MaxSubmissionsPerHour;
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "tell " + context.Connection.RemoteIpAddress,
+                        "tell " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromHours(1) });
                 }
 
@@ -95,15 +114,16 @@ public static class SpamProtection
                 {
                     var limit = context.RequestServices.GetRequiredService<IOptions<ContributionOptions>>().Value.MaxSubmissionsPerHour;
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "contribute " + context.Connection.RemoteIpAddress,
+                        "contribute " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromHours(1) });
                 }
 
-                if (context.Request.Path.StartsWithSegments("/Account/Login"))
+                // The second step of the login too: the code (or a recovery code) can be guessed as the password can.
+                if (context.Request.Path.StartsWithSegments("/Account/Login") || (HttpMethods.IsPost(context.Request.Method) && context.Request.Path.StartsWithSegments("/Account/LoginTwoFactor")))
                 {
                     var limit = context.RequestServices.GetRequiredService<IOptions<LoginOptions>>().Value.MaxAttemptsPerHour;
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        "login " + context.Connection.RemoteIpAddress,
+                        "login " + ClientKey(context.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromHours(1) });
                 }
 

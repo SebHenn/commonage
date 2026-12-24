@@ -200,12 +200,16 @@ public partial class EditModel(CommonageDbContext db, AuditLog audit, IStringLoc
             return await ShowAsync(story, cancellationToken);
         }
 
-        var block = new StoryBlock { StoryId = id, Kind = StoryBlockKind.Text, Text = words, Position = await db.StoryBlocks.CountAsync(b => b.StoryId == id, cancellationToken) };
+        var block = new StoryBlock { StoryId = id, Kind = StoryBlockKind.Text, Text = words, Position = await NextPositionAsync(id, cancellationToken) };
         db.StoryBlocks.Add(block);
         audit.Record(AuditAction.StoryChanged, story.Title, story: story);
         await db.SaveChangesAsync(cancellationToken);
         return BackToBlock(id, block.Id);
     }
+
+    /// <summary>After the last part, whatever the parts are numbered: purging an item removes its part without renumbering the rest.</summary>
+    private async Task<int> NextPositionAsync(int storyId, CancellationToken cancellationToken) =>
+        (await db.StoryBlocks.Where(b => b.StoryId == storyId).MaxAsync(b => (int?)b.Position, cancellationToken) ?? -1) + 1;
 
     /// <summary>Adds an item by its number or by the address of its page, on the website or under /Admin.</summary>
     public async Task<IActionResult> OnPostAddItemAsync(int id, string? item, string? caption, CancellationToken cancellationToken)
@@ -246,7 +250,7 @@ public partial class EditModel(CommonageDbContext db, AuditLog audit, IStringLoc
             Kind = StoryBlockKind.Item,
             ArchiveItemId = found.Id,
             Caption = cleanCaption,
-            Position = await db.StoryBlocks.CountAsync(b => b.StoryId == id, cancellationToken),
+            Position = await NextPositionAsync(id, cancellationToken),
         };
         db.StoryBlocks.Add(block);
         audit.Record(AuditAction.StoryItemAdded, story.Title, await db.ArchiveItems.FindAsync([found.Id], cancellationToken), story);
