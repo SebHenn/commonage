@@ -109,7 +109,7 @@ server updated and its access limited is what protects against that.
 - **The limits per address count an IPv6 network, not each address**: the /64 an address belongs to (`SpamProtection.ClientKey`),
   as an ordinary connection holds a whole /64. Someone with a larger network still has more tries than the limits say. The
   lockout of each account still holds.
-- **`/health` tells anyone whether the archive needs attention** (a nearly full disk, an overdue backup), though not which.
+- **`/health` tells anyone whether the archive needs attention** (a nearly full disk, an overdue backup, a failed clean-up), though not which.
 - **Images are decoded by libvips**, a large C library. Keep the Docker image up to date by installing each new
   release ([deployment.md](deployment.md)) to get its security fixes.
 - **The activity log and rejected or withdrawn contributions are kept indefinitely** unless an admin sets a time under
