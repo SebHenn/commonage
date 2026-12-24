@@ -185,6 +185,18 @@
     </section>
 }
 
+@if (Model.UnclaimedCount > 0)
+{
+    <section class="mb-5" aria-labelledby="unclaimed-heading">
+        <h2 id="unclaimed-heading" class="h4">@T["Files no photo owns"]</h2>
+        <p class="col-lg-8">@T.Plural("{0, plural, one {# stored file belongs to no photo, not even one in the bin.} other {# stored files belong to no photo, not even one in the bin.}} They take {1}, and {2, plural, =0 {none of them is an original} one {# of them is an original} other {# of them are originals}}. Files from the last week are not counted.", Model.UnclaimedCount, Sizes.Of(T, Model.UnclaimedBytes), Model.UnclaimedOriginals)</p>
+        <p class="col-lg-8 text-muted">@T["This can happen after a crash. It also looks like this if the database was restored from an older backup than the files; then the files are still wanted. Delete them only if you know they are left over."]</p>
+        <form method="post" asp-page-handler="DeleteUnclaimed" class="mb-3" data-confirm="@T["Delete these files for good? They are not in the bin and cannot be brought back."]">
+            <button type="submit" class="btn btn-outline-danger">@T["Delete these files"]</button>
+        </form>
+    </section>
+}
+
 <section class="mb-5" aria-labelledby="software-heading">
     <h2 id="software-heading" class="h4">@T["Software"]</h2>
     <dl class="row">

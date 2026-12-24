@@ -25,6 +25,7 @@ public class SystemModel(
     ArchiveHealth health,
     HealthCheckService healthChecks,
     MediaProcessingQueue previews,
+    IFileStorage storage,
     TilingState tiling,
     LoginKeyStatus loginKeys,
     AuditLog audit,
@@ -67,6 +68,13 @@ public class SystemModel(
     public IReadOnlyList<FailedPreview> Failed { get; private set; } = [];
     public int FailedCount { get; private set; }
     public int WaitingCount { get; private set; }
+
+    /// <summary>Files on the disk that no photo owns, and how much room they take. Originals among them are never removed by the app on its own.</summary>
+    public int UnclaimedCount { get; private set; }
+    public int UnclaimedOriginals { get; private set; }
+    public long UnclaimedBytes { get; private set; }
+
+    private const string UnclaimedCacheKey = "system:unclaimed-files";
 
     /// <summary>Zoom pictures: shown only while they are switched on or some exist.</summary>
     public bool ShowTiles { get; private set; }
@@ -124,6 +132,16 @@ public class SystemModel(
             .ToListAsync(cancellationToken);
         WaitingCount = await db.MediaFiles.AsNoTracking().CountAsync(f => f.Status == ProcessingStatus.Pending, cancellationToken);
 
+        // Walking every folder takes a moment on a large archive, so the answer is kept for a quarter of an hour.
+        var unclaimed = await cache.GetOrCreateAsync(UnclaimedCacheKey, entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
+            return UnclaimedFiles.FindAsync(db, storage, now, cancellationToken);
+        }) ?? [];
+        UnclaimedCount = unclaimed.Count;
+        UnclaimedOriginals = unclaimed.Count(f => f.IsOriginal);
+        UnclaimedBytes = unclaimed.Sum(f => f.Bytes);
+
         var settings = await db.ArchiveSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new ArchiveSettings();
         var offered = settings.OfferIiif;
         var anyTiles = await db.MediaFiles.IgnoreQueryFilters().AnyAsync(f => f.TilesPresent, cancellationToken);
@@ -162,6 +180,34 @@ public class SystemModel(
             return null;
         var withPictures = added * Math.Max(1.0, (double)StorageBytes / OriginalsBytes);
         return (days, free / (withPictures / days) / 30.4);
+    }
+
+    public async Task<IActionResult> OnPostDeleteUnclaimedAsync(CancellationToken cancellationToken)
+    {
+        // Looked up again, never taken from the form: only what no photo owns right now can go.
+        var unclaimed = await UnclaimedFiles.FindAsync(db, storage, clock.GetUtcNow().UtcDateTime, cancellationToken);
+        var deleted = 0;
+        foreach (var file in unclaimed)
+        {
+            try
+            {
+                storage.Delete(file.Key);
+                deleted++;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Left for the next look; the page lists it again.
+            }
+        }
+        cache.Remove(UnclaimedCacheKey);
+        if (deleted > 0)
+        {
+            audit.Record(AuditAction.UnclaimedFilesDeleted, null);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        TempData["Message"] = localizer.Plural("{0, plural, =0 {No files were deleted.} one {One file was deleted.} other {# files were deleted.}}", deleted);
+        return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostRetryTilesAsync(CancellationToken cancellationToken)

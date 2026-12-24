@@ -1,8 +1,12 @@
 using System.Net;
 using Commonage.Web;
 using Commonage.Web.Domain;
+using Commonage.Web.Media;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Commonage.Tests;
 
@@ -109,5 +113,39 @@ public class SystemPageTests(CommonageAppFactory app)
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(ProcessingStatus.Ready, await archive.WithDbAsync(db => db.MediaFiles.Where(f => f.Id == fileId).Select(f => f.Status).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task A_stored_file_no_photo_owns_is_listed_and_goes_only_after_confirmation()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        using var admin = archive.CreateClient();
+        await Browser.LogInAsCuratorAsync(admin);
+        var fileId = await UploadAndWaitAsync(archive, admin, "kept.jpg");
+        var binnedId = await UploadAndWaitAsync(archive, admin, "binned.jpg");
+        await archive.WithDbAsync(db => db.MediaFiles.Where(f => f.Id == binnedId).ExecuteUpdateAsync(s => s.SetProperty(f => f.DeletedAt, DateTime.UtcNow)));
+        var owned = await archive.WithDbAsync(db => db.MediaFiles.IgnoreQueryFilters().AsNoTracking().Where(f => f.Id == fileId || f.Id == binnedId).ToListAsync());
+        Assert.DoesNotContain("Files no photo owns", await admin.GetStringAsync("/Admin/System"));
+        var storage = archive.Services.GetRequiredService<IFileStorage>();
+        var root = archive.Services.GetRequiredService<IConfiguration>()["Storage:RootPath"]!;
+        var leftOver = $"originals/{Guid.NewGuid():N}";
+        var recent = $"originals/{Guid.NewGuid():N}";
+        foreach (var key in new[] { leftOver, recent })
+            await storage.SaveAsync(key, new MemoryStream([1, 2, 3]));
+        // Old enough to count, so only who owns them keeps the live and the binned photo's originals safe.
+        foreach (var key in owned.Select(f => f.OriginalKey).Append(leftOver))
+            File.SetLastWriteTimeUtc(Path.Combine(root, key), DateTime.UtcNow.AddDays(-8));
+        archive.Services.GetRequiredService<IMemoryCache>().Remove("system:unclaimed-files");
+
+        Assert.Contains("1 stored file belongs to no photo", await admin.GetStringAsync("/Admin/System"));
+
+        var url = "/Admin/System?handler=DeleteUnclaimed";
+        await Browser.PostFormAsync(admin, url, new() { ["confirm-question"] = "Delete?" }, "/Admin/System");
+        Assert.True(storage.Exists(leftOver));
+
+        await Browser.PostFormAsync(admin, url, new() { ["confirm-question"] = "Delete?", ["confirmed"] = "true" }, "/Admin/System");
+        Assert.False(storage.Exists(leftOver));
+        Assert.True(storage.Exists(recent), "A file from the last week may belong to an upload still being saved.");
+        Assert.All(owned, f => Assert.True(storage.Exists(f.OriginalKey)));
     }
 }

@@ -27,6 +27,9 @@ public interface IFileStorage
     /// <summary>The names of the folders under <c>tiles/</c>, one per photo that has or had zoom pictures.</summary>
     IEnumerable<string> ListTileFolders() => [];
 
+    /// <summary>The files directly in one of the folders the app writes to, such as <c>originals</c>, with their size and last change.</summary>
+    IEnumerable<StoredFile> ListFiles(string folder) => [];
+
     bool Exists(string key)
     {
         try
@@ -40,6 +43,9 @@ public interface IFileStorage
         }
     }
 }
+
+/// <summary>A file in the storage: its key, size and when it was last written.</summary>
+public record StoredFile(string Key, long Bytes, DateTime ModifiedUtc);
 
 /// <summary>Stores files in a directory on the server, which should be a persistent volume in Docker.</summary>
 public partial class LocalFileStorage(string rootPath) : IFileStorage
@@ -115,6 +121,18 @@ public partial class LocalFileStorage(string rootPath) : IFileStorage
     {
         var tiles = Path.Combine(_root, "tiles");
         return Directory.Exists(tiles) ? Directory.EnumerateDirectories(tiles).Select(d => Path.GetFileName(d)).ToList() : [];
+    }
+
+    public IEnumerable<StoredFile> ListFiles(string folder)
+    {
+        var path = Resolve(folder + "/x");
+        var directory = Path.GetDirectoryName(path)!;
+        if (!Directory.Exists(directory))
+            return [];
+        return new DirectoryInfo(directory).EnumerateFiles()
+            .Where(f => f.LinkTarget is null)
+            .Select(f => new StoredFile($"{folder}/{f.Name}", f.Length, f.LastWriteTimeUtc))
+            .ToList();
     }
 
     private string Resolve(string key)
