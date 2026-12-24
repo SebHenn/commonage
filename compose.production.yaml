@@ -30,9 +30,9 @@ services:
       - web
 
   web:
-    # The published, attested image instead of building on the server. COMMONAGE_VERSION "0.11" follows bug-fix
-    # releases of 0.11 with "docker compose pull"; a changed version of Commonage sets COMMONAGE_IMAGE to its own image.
-    image: ${COMMONAGE_IMAGE:-ghcr.io/sebhenn/commonage}:${COMMONAGE_VERSION:-0.11}
+    # The published, attested image instead of building on the server. COMMONAGE_VERSION "0.12" follows bug-fix
+    # releases of 0.12 with "docker compose pull"; a changed version of Commonage sets COMMONAGE_IMAGE to its own image.
+    image: ${COMMONAGE_IMAGE:-ghcr.io/sebhenn/commonage}:${COMMONAGE_VERSION:-0.12}
     build: !reset null
     restart: unless-stopped
     environment:
