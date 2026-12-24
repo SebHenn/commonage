@@ -21,11 +21,17 @@ namespace Commonage.Web.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Calls commonage_fold when it runs, so the later switch to the unaccent extension still applies.
+            // Calls commonage_fold when it runs, so the later switch to the unaccent extension still applies. The schema is written
+            // out: pg_restore runs with an empty search path, and a generated column that uses this function is computed while
+            // the table is restored.
             migrationBuilder.Sql("""
-                CREATE FUNCTION commonage_index_text(text) RETURNS text LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
-                    SELECT regexp_replace(commonage_fold($1), '[./]|-(?=[0-9])', ' ', 'g')
-                $$;
+                DO $do$
+                BEGIN
+                    EXECUTE format(
+                        'CREATE FUNCTION commonage_index_text(text) RETURNS text LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS %L',
+                        format($f$SELECT regexp_replace(%I.commonage_fold($1), '[./]|-(?=[0-9])', ' ', 'g')$f$, current_schema()));
+                END
+                $do$;
                 """);
             Replace(migrationBuilder, ItemsWithSplitting, TextsWithSplitting);
         }
