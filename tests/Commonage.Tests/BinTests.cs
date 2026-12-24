@@ -199,6 +199,7 @@ public class BinTests(CommonageAppFactory app)
                 db.ItemRevisions.Add(new ItemRevision { ArchiveItemId = edited.Id, At = now, Field = RevisionField.Description, OldValue = $"Taken by {name}" });
                 db.VisitorNotes.Add(new VisitorNote { ArchiveItemId = noted.Id, Message = $"That is {name}, I am sure", ReceivedAt = now });
                 var story = new Story { Title = storyTitle };
+                story.MoveToBin(now);
                 story.Blocks.Add(new StoryBlock { Kind = StoryBlockKind.Text, Text = $"{name} came in 1950" });
                 db.Stories.Add(story);
                 db.People.Add(new Person { Name = personName, Biography = $"Sister of {name}", CreatedAt = now, UpdatedAt = now });
