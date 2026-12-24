@@ -7,6 +7,7 @@ version may change things that need attention when updating, and these notes say
 
 ### Background work
 
+- **A failing clean-up is shown.** When the deleting of what has expired (the times records are kept, the bin) fails, the System page and `/health` say "Needs attention" until a round works. It was only written to the log before.
 - **A restored item's PDF text is searchable again** (it was left out when the PDF was read while the item was in the bin).
 - **Photos that wait for their previews are picked up again** every ten minutes when nothing else is to do, instead of at the next start only (a short database outage could drop them).
 - **Search of PDF text after the accent setting changes.** Archives whose database got the unaccent extension later re-index the PDF text once.

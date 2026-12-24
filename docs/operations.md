@@ -196,7 +196,7 @@ for their material to be removed.
 
 "Manage archive" → "System" (admins) shows in one place what whoever runs the server should keep an eye on:
 
-- **The checks behind `/health`**: the database, the media folder, free disk space and the last backup, each "All right",
+- **The checks behind `/health`**: the database, the media folder, free disk space, the last backup and the clean-up (the times records are kept, and emptying the bin: it shows when the last round failed, until one works), each "All right",
   "Needs attention" or "Not working".
 - **Disk**: free space, how much the media folder and the database take up, what was added in the last 30 days, and how
   long the free space lasts at the pace of the last 90 days. The media folder is measured at most every 15 minutes, because
@@ -215,7 +215,7 @@ for their material to be removed.
 | Answer | HTTP status | When |
 |---|---|---|
 | `Healthy` | 200 | Everything is all right. |
-| `Degraded` | 200 | The disk is filling up or uploads have stopped, or the last backup is older than `Backups__WarnAfterDays` (3 days), or there has been none. The archive itself still works. |
+| `Degraded` | 200 | The disk is filling up or uploads have stopped, or the last backup is older than `Backups__WarnAfterDays` (3 days), or there has been none, or the last round of the clean-up failed (the log says why; it tries again every six hours and is checked afresh after a restart). The archive itself still works. |
 | `Unhealthy` | 503 | The database cannot be reached, the media folder cannot be written to, or the newest original is missing from it. |
 
 **`Degraded` still answers with 200**, so `scripts/update.sh` does not roll back an update because of an old backup, and an

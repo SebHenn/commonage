@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 
 namespace Commonage.Tests;
@@ -259,6 +260,22 @@ public class ArchiveHealthTests(CommonageAppFactory app) : IDisposable
 
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
         Assert.Contains("Too many attempts", await last.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task A_failed_round_of_the_clean_up_shows_as_degraded_until_one_works()
+    {
+        await using var own = app.WithWebHostBuilder(_ => { });
+        var jobs = own.Services.GetRequiredService<BackgroundJobs>();
+        var checks = own.Services.GetRequiredService<HealthCheckService>();
+        async Task<HealthStatus> CleanupAsync() => (await checks.CheckHealthAsync(r => r.Name == ArchiveHealthChecks.Cleanup)).Status;
+
+        jobs.Failed(BackgroundJobs.BinPurge);
+        var failing = await CleanupAsync();
+        jobs.Succeeded(BackgroundJobs.BinPurge);
+        var mended = await CleanupAsync();
+
+        Assert.Equal((HealthStatus.Degraded, HealthStatus.Healthy), (failing, mended));
     }
 
     [Fact]

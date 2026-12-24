@@ -99,6 +99,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SupportedLanguages>();
 builder.Services.AddSingleton<ArchiveProfile>();
 builder.Services.AddSingleton<LogoImages>();
+builder.Services.AddSingleton<BackgroundJobs>();
 builder.Services.AddHostedService<ArchiveBinPurger>();
 
 // Free disk space and the age of the last backup: admins see them, and a nearly full disk stops uploads.

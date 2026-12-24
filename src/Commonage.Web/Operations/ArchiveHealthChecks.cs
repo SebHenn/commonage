@@ -17,13 +17,15 @@ public static class ArchiveHealthChecks
     public const string Storage = "storage";
     public const string Disk = "disk";
     public const string Backup = "backup";
+    public const string Cleanup = "cleanup";
 
     public static IHealthChecksBuilder AddArchiveHealthChecks(this IServiceCollection services) =>
         services.AddHealthChecks()
             .AddDbContextCheck<CommonageDbContext>(Database)
             .AddCheck<StorageHealthCheck>(Storage)
             .AddCheck<DiskHealthCheck>(Disk)
-            .AddCheck<BackupHealthCheck>(Backup);
+            .AddCheck<BackupHealthCheck>(Backup)
+            .AddCheck<CleanupHealthCheck>(Cleanup);
 
     public const string Path = "/health";
 
@@ -100,5 +102,17 @@ public class BackupHealthCheck(ArchiveHealth health) : IHealthCheck
         Task.FromResult(
             health.LastBackupAt is null ? HealthCheckResult.Degraded("There has been no backup.")
             : health.BackupIsOverdue ? HealthCheckResult.Degraded("The last backup is too old.")
+            : HealthCheckResult.Healthy());
+}
+
+/// <summary>
+/// Degraded while the last round of the clean-up failed: the times records are kept (a promised deletion of personal details)
+/// or emptying the bin. Failures were only written to the log, which nobody who runs a small archive reads.
+/// </summary>
+public class CleanupHealthCheck(BackgroundJobs jobs) : IHealthCheck
+{
+    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
+        Task.FromResult(jobs.HasFailed(BackgroundJobs.Retention) || jobs.HasFailed(BackgroundJobs.BinPurge)
+            ? HealthCheckResult.Degraded("The last round of the clean-up failed.")
             : HealthCheckResult.Healthy());
 }
