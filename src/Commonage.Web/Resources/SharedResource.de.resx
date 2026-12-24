@@ -1453,4 +1453,10 @@
   <data name="Delete these files" xml:space="preserve"><value>Diese Dateien löschen</value></data>
   <data name="{0, plural, =0 {No files were deleted.} one {One file was deleted.} other {# files were deleted.}}" xml:space="preserve"><value>{0, plural, =0 {Es wurden keine Dateien gelöscht.} one {Eine Datei wurde gelöscht.} other {# Dateien wurden gelöscht.}}</value></data>
   <data name="Deleted stored files that no photo owned any more" xml:space="preserve"><value>Gespeicherte Dateien gelöscht, die zu keinem Foto mehr gehörten</value></data>
+  <data name="Dates to look at" xml:space="preserve"><value>Daten zum Prüfen</value></data>
+  <data name="{0, plural, one {# item has days stored that differ from what its date text means now.} other {# items have days stored that differ from what their date text means now.}} Search and the timeline use the stored days. Opening the item and saving it reads the text again." xml:space="preserve"><value>{0, plural, one {# Eintrag hat Tage gespeichert, die von dem abweichen, was sein Datumstext heute bedeutet.} other {# Einträge haben Tage gespeichert, die von dem abweichen, was ihr Datumstext heute bedeutet.}} Suche und Zeitleiste verwenden die gespeicherten Tage. Wenn Sie den Eintrag öffnen und speichern, wird der Text neu gelesen.</value></data>
+  <data name="Dates taken over from an export can differ on purpose, when the archive that wrote it knew better." xml:space="preserve"><value>Aus einem Export übernommene Daten können mit Absicht abweichen, wenn das Archiv, das ihn geschrieben hat, es genauer wusste.</value></data>
+  <data name="Items whose stored days differ" xml:space="preserve"><value>Einträge mit abweichenden gespeicherten Tagen</value></data>
+  <data name="Stored: {0}" xml:space="preserve"><value>Gespeichert: {0}</value></data>
+  <data name="From the text: {0}" xml:space="preserve"><value>Aus dem Text: {0}</value></data>
 </root>
