@@ -260,6 +260,26 @@ public class ContributionTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_send_cut_off_before_its_last_photo_is_completed_by_sending_it_again()
+    {
+        var token = await CreateLinkAsync();
+        using var visitor = app.CreateClient();
+        var fields = ValidFields("Cut off halfway");
+        fields["SendingKey"] = Guid.NewGuid().ToString("N");
+        await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", fields, ("one.jpg", Photo), ("two.jpg", Photo));
+        // What the stopped process left: the item and its first photo, but not the second.
+        await WithDbAsync(db => db.MediaFiles.Where(f => f.OriginalFileName == "two.jpg" && f.ArchiveItem.Contribution!.ContributionLink!.Token == token).ExecuteDeleteAsync());
+
+        var again = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", fields, ("one.jpg", Photo), ("two.jpg", Photo));
+        var thirdTime = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", fields, ("one.jpg", Photo), ("two.jpg", Photo));
+
+        Assert.Equal(1, await CountContributionsAsync(token));
+        Assert.Equal(["one.jpg", "two.jpg"], await WithDbAsync(db => db.MediaFiles.Where(f => f.ArchiveItem.Contribution!.ContributionLink!.Token == token).OrderBy(f => f.Position).Select(f => f.OriginalFileName).ToListAsync()));
+        Assert.Contains("Thank you", await again.Content.ReadAsStringAsync());
+        Assert.Contains("Thank you", await thirdTime.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Sent_twice_at_the_same_moment_it_still_arrives_once()
     {
         var token = await CreateLinkAsync();
