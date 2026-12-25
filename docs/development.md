@@ -263,6 +263,14 @@ Without JavaScript, `css/nojs.css` shows what would otherwise stay folded away.
   release), also makes a backup with that release and restores it into the new version at the end. CI runs it for each earlier
   minor in the `update-from` job.
 
+A mutation run on the visibility rules (December 2026: `dotnet stryker` on `Data/Visibility.cs` only, with the tests filtered to
+`VisibilityMatrixTests` and `PublicationTests`, about 25 minutes, score 83 %) found one survivor that could expose a name: a person
+who is named on no item at all would have been public. `A_person_with_no_item_is_not_public_and_one_with_a_visible_and_a_hidden_item_is`
+now pins it. The survivors left alone, all of which fail towards showing less or concern text rather than a private detail: the
+embargo day itself is only pinned for items, not for their pictures (`<=` against `<` in `ItemWithMedia` and `Media`); a story whose
+only text is white space is not pinned as hidden; and `PersonNotHidden`, used by the export, has no test of its own in that filter.
+Run it again with the Stryker config pointed at one file when a rule in that file changes.
+
 Before a release, also check by hand what automated tests cannot judge
 ([accessibility.md](accessibility.md#before-each-release)).
 
