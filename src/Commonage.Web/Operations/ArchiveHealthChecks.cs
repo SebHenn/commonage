@@ -18,6 +18,7 @@ public static class ArchiveHealthChecks
     public const string Disk = "disk";
     public const string Backup = "backup";
     public const string Cleanup = "cleanup";
+    public const string Originals = "originals";
 
     public static IHealthChecksBuilder AddArchiveHealthChecks(this IServiceCollection services) =>
         services.AddHealthChecks()
@@ -25,7 +26,8 @@ public static class ArchiveHealthChecks
             .AddCheck<StorageHealthCheck>(Storage)
             .AddCheck<DiskHealthCheck>(Disk)
             .AddCheck<BackupHealthCheck>(Backup)
-            .AddCheck<CleanupHealthCheck>(Cleanup);
+            .AddCheck<CleanupHealthCheck>(Cleanup)
+            .AddCheck<OriginalsHealthCheck>(Originals);
 
     public const string Path = "/health";
 
@@ -109,6 +111,15 @@ public class BackupHealthCheck(ArchiveHealth health) : IHealthCheck
 /// Degraded while the last round of the clean-up failed: the times records are kept (a promised deletion of personal details)
 /// or emptying the bin. Failures were only written to the log, which nobody who runs a small archive reads.
 /// </summary>
+/// <summary>Degraded while the slow check of the originals has found a file that is missing or no longer what was uploaded.</summary>
+public class OriginalsHealthCheck(CommonageDbContext db, BackgroundJobs jobs) : IHealthCheck
+{
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
+        jobs.HasFailed(BackgroundJobs.OriginalsCheck) || await db.MediaFiles.IgnoreQueryFilters().AnyAsync(f => f.ChecksumFailed, cancellationToken)
+            ? HealthCheckResult.Degraded("An original file is missing or damaged.")
+            : HealthCheckResult.Healthy();
+}
+
 public class CleanupHealthCheck(BackgroundJobs jobs) : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>

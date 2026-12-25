@@ -101,6 +101,8 @@ builder.Services.AddSingleton<ArchiveProfile>();
 builder.Services.AddSingleton<LogoImages>();
 builder.Services.AddSingleton<BackgroundJobs>();
 builder.Services.AddHostedService<ArchiveBinPurger>();
+builder.Services.AddScoped<OriginalsFixity>();
+builder.Services.AddHostedService<OriginalsFixityService>();
 
 // Free disk space and the age of the last backup: admins see them, and a nearly full disk stops uploads.
 builder.Services.Configure<BackupOptions>(builder.Configuration.GetSection(BackupOptions.Section));

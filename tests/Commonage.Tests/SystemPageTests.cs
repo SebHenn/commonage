@@ -2,10 +2,12 @@ using System.Net;
 using Commonage.Web;
 using Commonage.Web.Domain;
 using Commonage.Web.Media;
+using Commonage.Web.Operations;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Commonage.Tests;
@@ -189,5 +191,53 @@ public class SystemPageTests(CommonageAppFactory app)
         });
 
         Assert.DoesNotContain("Dates to look at", await admin.GetStringAsync("/Admin/System"));
+    }
+
+    [Fact]
+    public async Task A_stored_original_that_changed_is_found_by_the_check_and_cleared_when_it_is_restored()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        using var admin = archive.CreateClient();
+        await Browser.LogInAsCuratorAsync(admin);
+        var intactId = await UploadAndWaitAsync(archive, admin, "intact.jpg");
+        var damagedId = await UploadAndWaitAsync(archive, admin, "damaged.jpg");
+        var damaged = await archive.WithDbAsync(db => db.MediaFiles.AsNoTracking().SingleAsync(f => f.Id == damagedId));
+        var path = Path.Combine(archive.Services.GetRequiredService<IConfiguration>()["Storage:RootPath"]!, damaged.OriginalKey);
+        var original = await File.ReadAllBytesAsync(path);
+        var rotted = (byte[])original.Clone();
+        rotted[rotted.Length / 2] ^= 0xFF;
+        await File.WriteAllBytesAsync(path, rotted);
+
+        async Task<int> CheckAsync()
+        {
+            using var scope = archive.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<OriginalsFixity>().CheckAsync(long.MaxValue, CancellationToken.None);
+        }
+
+        async Task<HealthStatus> OriginalsHealthAsync() =>
+            (await archive.Services.GetRequiredService<HealthCheckService>().CheckHealthAsync(r => r.Name == ArchiveHealthChecks.Originals)).Status;
+
+        Assert.Equal(2, await CheckAsync());
+        var page = await admin.GetStringAsync("/Admin/System");
+        Assert.Contains("One original is missing or no longer what was uploaded", page);
+        Assert.Contains("damaged.jpg", page);
+        Assert.DoesNotContain("intact.jpg", page);
+        Assert.Equal(HealthStatus.Degraded, await OriginalsHealthAsync());
+        Assert.False(await archive.WithDbAsync(db => db.MediaFiles.Where(f => f.Id == intactId).Select(f => f.ChecksumFailed).SingleAsync()));
+
+        // Put the good file back; a failed file is looked at again after a day.
+        await File.WriteAllBytesAsync(path, original);
+        Assert.Equal(0, await CheckAsync());
+        await archive.WithDbAsync(db => db.MediaFiles.ExecuteUpdateAsync(s => s.SetProperty(f => f.ChecksumCheckedAt, DateTime.UtcNow.AddDays(-2))));
+        Assert.Equal(1, await CheckAsync());
+        Assert.Equal(HealthStatus.Healthy, await OriginalsHealthAsync());
+        Assert.Contains("No original has been found missing or damaged.", await admin.GetStringAsync("/Admin/System"));
+
+        // A file that is gone is flagged too.
+        File.Delete(path);
+        await archive.WithDbAsync(db => db.MediaFiles.ExecuteUpdateAsync(s => s.SetProperty(f => f.ChecksumCheckedAt, DateTime.UtcNow.AddDays(-40))));
+        await CheckAsync();
+        Assert.Equal(HealthStatus.Degraded, await OriginalsHealthAsync());
+        Assert.False(await archive.WithDbAsync(db => db.MediaFiles.Where(f => f.Id == intactId).Select(f => f.ChecksumFailed).SingleAsync()));
     }
 }
