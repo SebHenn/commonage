@@ -130,7 +130,11 @@ redirects or shows the page again.
 - **Sent once.** A form carries a random `SendingKey`. `Contributions/SendingFingerprints.cs` hashes it with what was sent,
   leaving out name and email address, into `Contribution.SendingFingerprint`, which has a unique index. The same form sent
   again gets the first one's reference. Going back and changing something makes a new contribution. If storing a photo fails,
-  the fingerprint is cleared again, so that sending again really sends. Once a request has arrived it is finished regardless
+  the fingerprint stays, and sending again finds that contribution and stores the photos still missing on it
+  (`StoreMissingFilesAsync`, only while it is a submission), instead of adding a second one. Accepted limits: until the resend arrives, curators see the contribution with fewer photos
+  than were sent; and if a curator has already taken it up (it is no longer a submission), the resend is thanked and adds
+  nothing, so the missing photos stay missing. Near the daily limit a resend can be refused, because the photos already stored
+  count again. Once a request has arrived it is finished regardless
   of the connection, because half a contribution would then be recognised as the whole.
 - **Drafts** live in `localStorage` under `commonage-contribution-draft:` plus the path, and only hold title, date and
   description. Expired ones, of any link, are removed when any contribution form opens, so a device that never opens one

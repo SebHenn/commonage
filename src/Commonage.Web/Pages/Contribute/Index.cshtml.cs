@@ -234,20 +234,10 @@ public class IndexModel(
             throw;
         }
 
-        try
-        {
-            foreach (var file in Files)
-                await uploads.AddAsync(item, file, documents: false, CancellationToken.None, headerChecked: true);
-        }
-        catch
-        {
-            // Not all photos are stored, and the person is about to see an error. Sending again has to really send them.
-            await db.Contributions
-                .IgnoreQueryFilters()
-                .Where(c => c.ArchiveItemId == item.Id)
-                .ExecuteUpdateAsync(set => set.SetProperty(c => c.SendingFingerprint, (string?)null), CancellationToken.None);
-            throw;
-        }
+        // If a photo cannot be stored, the person sees an error and the fingerprint stays: sending again finds this contribution
+        // and stores the photos that are missing (StoreMissingFilesAsync), instead of adding a second, empty-looking one.
+        foreach (var file in Files)
+            await uploads.AddAsync(item, file, documents: false, CancellationToken.None, headerChecked: true);
 
         return Sent(token, item.Contribution.ReferenceCode);
     }
