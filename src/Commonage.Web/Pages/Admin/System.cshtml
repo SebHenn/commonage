@@ -7,6 +7,10 @@
     ViewData["Title"] = T["System"];
     var source = Commonage.Web.SourceCode.UrlFrom(Configuration);
 
+    // Days as year-month-day, which reads the same in every language, for the days that differ.
+    string Span(DateOnly? from, DateOnly? to) =>
+        from is null || to is null ? "–" : from == to ? from.Value.ToString("yyyy-MM-dd") : $"{from.Value:yyyy-MM-dd} – {to.Value:yyyy-MM-dd}";
+
     string CheckName(string name) => name switch
     {
         ArchiveHealthChecks.Database => T["Database"],
@@ -182,6 +186,29 @@
                 <button type="submit" class="btn btn-outline-primary">@T["Try the failed ones again"]</button>
             </form>
         }
+    </section>
+}
+
+@if (Model.DriftedCount > 0)
+{
+    <section class="mb-5" aria-labelledby="drift-heading">
+        <h2 id="drift-heading" class="h4">@T["Dates to look at"]</h2>
+        <p class="col-lg-8">@T.Plural("{0, plural, one {# item has days stored that differ from what its date text means now.} other {# items have days stored that differ from what their date text means now.}} Search and the timeline use the stored days. Opening the item and saving it reads the text again.", Model.DriftedCount)</p>
+        <p class="col-lg-8 text-muted">@T["Dates taken over from an export can differ on purpose, when the archive that wrote it knew better."]</p>
+        @if (Model.DriftedCount > Model.Drifted.Count)
+        {
+            <p class="text-muted small">@T["Showing the first {0}.", SystemModel.MaxDriftShown]</p>
+        }
+        <ul class="list-unstyled col-lg-8" aria-label="@T["Items whose stored days differ"]">
+            @foreach (var drift in Model.Drifted)
+            {
+                <li class="border-top py-2 text-break">
+                    <a asp-page="/Admin/Items/Edit" asp-route-id="@drift.ItemId">@Commonage.Web.Domain.ArchiveItem.ShownTitle(T, drift.Title)</a><br />
+                    @drift.Text<br />
+                    <span class="small text-muted">@T["Stored: {0}", Span(drift.StoredFrom, drift.StoredTo)] · @T["From the text: {0}", Span(drift.NewFrom, drift.NewTo)]</span>
+                </li>
+            }
+        </ul>
     </section>
 }
 

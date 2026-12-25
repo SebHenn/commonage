@@ -5,6 +5,7 @@ version may change things that need attention when updating, and these notes say
 
 ## Unreleased
 
+- **The System page lists items whose stored days no longer match their date text.** Search and the timeline use the stored days, so a date entered before a fix to the date reading stayed wrong. Each such item is listed with the stored days and the days its text gives now, and links to its form; opening the item and saving it reads the text again and takes it off the list. Dates taken over from an export can differ on purpose.
 - **The System page shows stored files that no photo owns.** A crash, or a file that could not be removed after its photo was deleted for good, can leave an original on the disk, and so in every later backup. Files older than a week that no photo owns, not even one in the bin, are counted with their size, and an admin can delete them after a confirmation. Nothing is deleted on its own, because after a restore from an older backup good originals look the same.
 
 ## 0.12.0 (2026-12-24)

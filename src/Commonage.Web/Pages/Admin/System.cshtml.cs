@@ -14,6 +14,9 @@ using Microsoft.Extensions.Localization;
 
 namespace Commonage.Web.Pages.Admin;
 
+/// <summary>An item whose stored days differ from what its date text means now: the stored range, and the one the text gives.</summary>
+public record DateDrift(int ItemId, string Title, string Text, DateOnly? StoredFrom, DateOnly? StoredTo, DateOnly? NewFrom, DateOnly? NewTo);
+
 public record FailedPreview(int Id, int ItemId, string ItemTitle, string FileName, string? Error, DateTime UploadedAt);
 
 /// <summary>
@@ -34,6 +37,7 @@ public class SystemModel(
     IStringLocalizer<SharedResource> localizer) : PageModel
 {
     public const int MaxFailedShown = 200;
+    public const int MaxDriftShown = 100;
 
     /// <summary>How far back the pace of growth is measured, at most.</summary>
     public const int GrowthDays = 90;
@@ -64,6 +68,9 @@ public class SystemModel(
     public bool BackupIsOverdue { get; private set; }
     public DateTime? RestoreTestedAt { get; private set; }
     public bool LoginKeyEncrypted => loginKeys.Encrypted;
+
+    public IReadOnlyList<DateDrift> Drifted { get; private set; } = [];
+    public int DriftedCount { get; private set; }
 
     public IReadOnlyList<FailedPreview> Failed { get; private set; } = [];
     public int FailedCount { get; private set; }
@@ -141,6 +148,20 @@ public class SystemModel(
         UnclaimedCount = unclaimed.Count;
         UnclaimedOriginals = unclaimed.Count(f => f.IsOriginal);
         UnclaimedBytes = unclaimed.Sum(f => f.Bytes);
+
+        // Saving an item reads its date text again, so opening and saving it settles the difference.
+        // Only the date columns are read for the scan, and the titles only for the ones shown. Binned items are left out by the query filter.
+        var dated = await db.ArchiveItems.AsNoTracking().Where(i => i.DateText != null).OrderBy(i => i.Id)
+            .Select(i => new { i.Id, i.DateText, i.DateFrom, i.DateTo }).ToListAsync(cancellationToken);
+        var drifted = new List<(int Id, string Text, DateOnly? From, DateOnly? To, DateRange Range)>();
+        foreach (var item in dated)
+            if (DateRange.TryParse(item.DateText, out var range) && (range.From, range.To) != (item.DateFrom, item.DateTo))
+                drifted.Add((item.Id, item.DateText!, item.DateFrom, item.DateTo, range));
+        DriftedCount = drifted.Count;
+        var shown = drifted.Take(MaxDriftShown).ToList();
+        var titles = await db.ArchiveItems.AsNoTracking().Where(i => shown.Select(d => d.Id).Contains(i.Id))
+            .ToDictionaryAsync(i => i.Id, i => i.Title, cancellationToken);
+        Drifted = shown.Select(d => new DateDrift(d.Id, titles.GetValueOrDefault(d.Id, ""), d.Text, d.From, d.To, d.Range.From, d.Range.To)).ToList();
 
         var settings = await db.ArchiveSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken) ?? new ArchiveSettings();
         var offered = settings.OfferIiif;

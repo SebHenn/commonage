@@ -246,6 +246,8 @@
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="Dates are always understood in the language above and in the language of whoever types them. In other languages, a month name can mean a different month: listopad is November in Polish, but October in Croatian." xml:space="preserve"><value>Dates are always understood in the language above and in the language of whoever types them. In other languages, a month name can mean a different month: listopad is November in Polish, but October in Croatian.</value></data>
   <data name="Dates can also be written in" xml:space="preserve"><value>Dates can also be written in</value></data>
+  <data name="Dates taken over from an export can differ on purpose, when the archive that wrote it knew better." xml:space="preserve"><value>Dates taken over from an export can differ on purpose, when the archive that wrote it knew better.</value></data>
+  <data name="Dates to look at" xml:space="preserve"><value>Dates to look at</value></data>
   <data name="Days since the last backup: {0}. Whoever runs the server should check that the nightly backup still works." xml:space="preserve"><value>Days since the last backup: {0}. Whoever runs the server should check that the nightly backup still works.</value></data>
   <data name="Dealt with" xml:space="preserve"><value>Dealt with</value></data>
   <data name="Dealt with on {0}" xml:space="preserve"><value>Dealt with on {0}</value></data>
@@ -373,6 +375,7 @@
   <data name="Free to use with credit, and shared alike (CC BY-SA)" xml:space="preserve"><value>Free to use with credit, and shared alike (CC BY-SA)</value></data>
   <data name="From" xml:space="preserve"><value>From</value></data>
   <data name="From the same time" xml:space="preserve"><value>From the same time</value></data>
+  <data name="From the text: {0}" xml:space="preserve"><value>From the text: {0}</value></data>
   <data name="From year" xml:space="preserve"><value>From year</value></data>
   <data name="From year: {0}" xml:space="preserve"><value>From year: {0}</value></data>
   <data name="From: {0}" xml:space="preserve"><value>From: {0}</value></data>
@@ -444,6 +447,7 @@
   <data name="Items read: {0}" xml:space="preserve"><value>Items read: {0}</value></data>
   <data name="Items that already have one, which is then replaced: {0}." xml:space="preserve"><value>Items that already have one, which is then replaced: {0}.</value></data>
   <data name="Items that can be imported: {0}" xml:space="preserve"><value>Items that can be imported: {0}</value></data>
+  <data name="Items whose stored days differ" xml:space="preserve"><value>Items whose stored days differ</value></data>
   <data name="Items with problems, which are left out: {0}" xml:space="preserve"><value>Items with problems, which are left out: {0}</value></data>
   <data name="Items: {0}" xml:space="preserve"><value>Items: {0}</value></data>
   <data name="JPEG, PNG, TIFF, WebP, AVIF or GIF, at most {0} MB. It is also used as the browser tab's icon." xml:space="preserve"><value>JPEG, PNG, TIFF, WebP, AVIF or GIF, at most {0} MB. It is also used as the browser tab's icon.</value></data>
@@ -925,6 +929,7 @@
   <data name="Still needs a transcription" xml:space="preserve"><value>Still needs a transcription</value></data>
   <data name="Stop sending" xml:space="preserve"><value>Stop sending</value></data>
   <data name="Stopped logging in with an authenticator app" xml:space="preserve"><value>Stopped logging in with an authenticator app</value></data>
+  <data name="Stored: {0}" xml:space="preserve"><value>Stored: {0}</value></data>
   <data name="Stories" xml:space="preserve"><value>Stories</value></data>
   <data name="Subjects" xml:space="preserve"><value>Subjects</value></data>
   <data name="Submitted" xml:space="preserve"><value>Submitted</value></data>
@@ -1377,6 +1382,7 @@
   <data name="{0, plural, =0 {You have no recovery codes left. Create new ones, in case you lose your phone.} one {You have one recovery code left.} other {You have # recovery codes left.}}" xml:space="preserve"><value>{0, plural, =0 {You have no recovery codes left. Create new ones, in case you lose your phone.} one {You have one recovery code left.} other {You have # recovery codes left.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {# asks for removal} other {# ask for removal}}" xml:space="preserve"><value>{0, plural, one {# asks for removal} other {# ask for removal}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {# item asks visitors for help} other {# items ask visitors for help}}" xml:space="preserve"><value>{0, plural, one {# item asks visitors for help} other {# items ask visitors for help}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="{0, plural, one {# item has days stored that differ from what its date text means now.} other {# items have days stored that differ from what their date text means now.}} Search and the timeline use the stored days. Opening the item and saving it reads the text again." xml:space="preserve"><value>{0, plural, one {# item has days stored that differ from what its date text means now.} other {# items have days stored that differ from what their date text means now.}} Search and the timeline use the stored days. Opening the item and saving it reads the text again.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}" xml:space="preserve"><value>{0, plural, one {# item is deleted for good.} other {# items are deleted for good.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {# item is linked to the other person already; it is only taken off this person.} other {# items are linked to the other person already; they are only taken off this person.}}" xml:space="preserve"><value>{0, plural, one {# item is linked to the other person already; it is only taken off this person.} other {# items are linked to the other person already; they are only taken off this person.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="{0, plural, one {# item is moved to this person.} other {# items are moved to this person.}}" xml:space="preserve"><value>{0, plural, one {# item is moved to this person.} other {# items are moved to this person.}}</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>

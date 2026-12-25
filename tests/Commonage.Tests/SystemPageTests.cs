@@ -148,4 +148,46 @@ public class SystemPageTests(CommonageAppFactory app)
         Assert.True(storage.Exists(recent), "A file from the last week may belong to an upload still being saved.");
         Assert.All(owned, f => Assert.True(storage.Exists(f.OriginalKey)));
     }
+
+    [Fact]
+    public async Task An_item_whose_stored_days_differ_from_its_date_text_is_listed_until_it_is_saved()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        using var admin = archive.CreateClient();
+        await Browser.LogInAsCuratorAsync(admin);
+        var item = await archive.CreateContributionAsync(ItemStatus.Submitted);
+        var binned = await archive.CreateContributionAsync(ItemStatus.Submitted);
+        var matching = await archive.CreateContributionAsync(ItemStatus.Submitted);
+        await archive.WithDbAsync(db => db.ArchiveItems.Where(i => i.Id == item.Id || i.Id == binned.Id).ExecuteUpdateAsync(s => s
+            .SetProperty(i => i.DateText, "1953")
+            .SetProperty(i => i.DateFrom, new DateOnly(1900, 1, 1))
+            .SetProperty(i => i.DateTo, new DateOnly(1900, 12, 31))));
+        await archive.WithDbAsync(db => db.ArchiveItems.Where(i => i.Id == matching.Id).ExecuteUpdateAsync(s => s
+            .SetProperty(i => i.DateText, "1953")
+            .SetProperty(i => i.DateFrom, new DateOnly(1953, 1, 1))
+            .SetProperty(i => i.DateTo, new DateOnly(1953, 12, 31))));
+        await archive.WithDbAsync(async db =>
+        {
+            (await db.ArchiveItems.SingleAsync(i => i.Id == binned.Id)).MoveToBin(DateTime.UtcNow);
+            await db.SaveChangesAsync();
+            return true;
+        });
+
+        var before = await admin.GetStringAsync("/Admin/System");
+        Assert.Contains("1900-01-01 – 1900-12-31", before);
+        Assert.Contains("1953-01-01 – 1953-12-31", before);
+        Assert.Contains($"/Admin/Items/Edit/{item.Id}", before);
+        Assert.DoesNotContain($"/Admin/Items/Edit/{binned.Id}\"", before);
+        Assert.DoesNotContain($"/Admin/Items/Edit/{matching.Id}\"", before);
+
+        await Browser.PostFormAsync(admin, $"/Admin/Items/Edit/{item.Id}", new()
+        {
+            ["Input.Title"] = item.Title,
+            ["Input.CollectionId"] = item.CollectionId.ToString(),
+            ["Input.Date"] = "1953",
+            ["command"] = "save",
+        });
+
+        Assert.DoesNotContain("Dates to look at", await admin.GetStringAsync("/Admin/System"));
+    }
 }
