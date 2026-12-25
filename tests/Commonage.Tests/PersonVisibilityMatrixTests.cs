@@ -61,6 +61,32 @@ public partial class PersonVisibilityMatrixTests(CommonageAppFactory app)
     private static IEnumerable<string> ItemIdsIn(string page) => Regex.Matches(page, @"href=""/items/(\d+)""").Select(m => m.Groups[1].Value);
 
     [Fact]
+    public async Task A_person_with_no_item_is_not_public_and_one_with_a_visible_and_a_hidden_item_is()
+    {
+        await using var archive = await PeopleSeed.NewArchiveAsync(app);
+        using var visitor = archive.CreateClient();
+        var (alone, both) = (PersonWords.New("n"), PersonWords.New("m"));
+        await archive.WithDbAsync(async db =>
+        {
+            var now = DateTime.UtcNow;
+            var collection = new Collection { Title = $"Box {TestData.UniqueWord("box")}", CreatedAt = now };
+            var shown = PeopleSeed.NewItem(collection, $"Shown {TestData.UniqueWord("shown")}", now, published: true);
+            var draft = PeopleSeed.NewItem(collection, $"Draft {TestData.UniqueWord("draft")}", now, published: false);
+            var pAlone = PeopleSeed.NewPerson(alone, PersonDisclosure.Deceased, now);
+            var pBoth = PeopleSeed.NewPerson(both, PersonDisclosure.Deceased, now);
+            db.AddRange(collection, shown, draft, pAlone, pBoth);
+            db.AddRange(PeopleSeed.Link(shown, pBoth, now), PeopleSeed.Link(draft, pBoth, now));
+            return await db.SaveChangesAsync();
+        });
+
+        var page = await PeopleSeed.TextAsync(visitor, "/people");
+
+        // Being named on no item at all is not a reason to be public, and one visible item is enough.
+        Assert.DoesNotContain(alone.Name, page);
+        Assert.Contains(both.Name, page);
+    }
+
+    [Fact]
     public async Task Nothing_of_a_hidden_binned_or_draft_only_person_is_on_any_public_page()
     {
         await using var archive = await PeopleSeed.NewArchiveAsync(app);
