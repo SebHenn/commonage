@@ -355,6 +355,46 @@ public class ContributionTests(CommonageAppFactory app)
         Assert.Equal(1, await WithDbAsync(db => db.MediaFiles.CountAsync(f => f.ArchiveItem.Contribution!.ContributionLink!.Token == token)));
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task A_send_that_fails_on_any_one_of_its_photos_is_never_thanked_and_is_whole_once_sent_again(int failingPhoto)
+    {
+        var token = await CreateLinkAsync();
+        var storage = new StorageThatFailsOnNthOriginal(app.Services.GetRequiredService<IFileStorage>(), failingPhoto);
+        await using var server = app.WithWebHostBuilder(b => b.ConfigureTestServices(services => services.AddSingleton<IFileStorage>(storage)));
+        using var visitor = server.CreateClient();
+        var fields = ValidFields($"Failing on photo {failingPhoto}");
+        fields["SendingKey"] = Guid.NewGuid().ToString("N");
+        (string, byte[])[] photos = [("one.jpg", Photo), ("two.jpg", Photo), ("three.jpg", Photo)];
+
+        var failed = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", fields, photos);
+        var again = await Browser.SendFormWithFilesAsync(visitor, $"/contribute/{token}", fields, photos);
+
+        // A failed send is never reported as received, and the second one leaves nothing missing and nothing twice.
+        Assert.DoesNotContain("Thank you", await failed.Content.ReadAsStringAsync());
+        Assert.Contains("Thank you", await again.Content.ReadAsStringAsync());
+        Assert.Equal(1, await CountContributionsAsync(token));
+        Assert.Equal(["one.jpg", "three.jpg", "two.jpg"], await WithDbAsync(db => db.MediaFiles
+            .Where(f => f.ArchiveItem.Contribution!.ContributionLink!.Token == token).Select(f => f.OriginalFileName).OrderBy(n => n).ToListAsync()));
+    }
+
+    /// <summary>Fails once, on the saving of the Nth original of the whole run. Pictures made later pass.</summary>
+    private sealed class StorageThatFailsOnNthOriginal(IFileStorage real, int failOn) : IFileStorage
+    {
+        private int _originals;
+
+        public Task SaveAsync(string key, Stream content, CancellationToken cancellationToken = default) =>
+            key.StartsWith("originals/", StringComparison.Ordinal) && Interlocked.Increment(ref _originals) == failOn
+                ? throw new IOException("A bad moment.")
+                : real.SaveAsync(key, content, cancellationToken);
+
+        public Stream OpenRead(string key) => real.OpenRead(key);
+
+        public void Delete(string key) => real.Delete(key);
+    }
+
     private sealed class StorageThatFailsOnce(IFileStorage real) : IFileStorage
     {
         private int _calls;
