@@ -28,6 +28,9 @@ public class ImportArchiveModel(
     public Guid? StagingId { get; set; }
 
     public ExportPlan? Plan { get; private set; }
+
+    /// <summary>ZIP files that whoever runs the server put into the import folder of the media volume.</summary>
+    public IReadOnlyList<string> Zips => staging.ExportZips();
     public bool CanUpload => health.CanAcceptUploads();
 
     public IEnumerable<(PlannedExportItem Item, ExportIssue Issue)> Problems => IssuesOf(ExportIssueSeverity.Problem);
@@ -70,8 +73,29 @@ public class ImportArchiveModel(
             throw;
         }
 
+        return await PlanStagedAsync(id, cancellationToken);
+    }
+
+    /// <summary>The dry run of a ZIP file that lies in the import folder, for an export too large to send over the web.</summary>
+    public async Task<IActionResult> OnPostFromFolderAsync(string? zip, CancellationToken cancellationToken)
+    {
+        NoStore();
+        if (staging.ExportZipPath(zip) is null)
+        {
+            ModelState.AddModelError("zip", localizer["Please choose one of the ZIP files in the import folder."]);
+            return Page();
+        }
+
+        staging.DeleteOld(TimeSpan.FromDays(1), clock.GetUtcNow().UtcDateTime);
+        var id = staging.Create();
+        staging.ChooseZip(id, zip!);
+        return await PlanStagedAsync(id, cancellationToken);
+    }
+
+    private async Task<IActionResult> PlanStagedAsync(Guid id, CancellationToken cancellationToken)
+    {
         // The ZIP file is closed before it is deleted, which Windows needs.
-        using (var source = ImportSources.OpenZip(staging.ExportPath(id), staging.WorkDirectory(id)))
+        using (var source = ImportSources.OpenZip(staging.SourceZipPath(id), staging.WorkDirectory(id)))
         {
             try
             {
@@ -115,7 +139,7 @@ public class ImportArchiveModel(
         var started = false;
         try
         {
-            source = ImportSources.OpenZip(staging.ExportPath(id), staging.WorkDirectory(id));
+            source = ImportSources.OpenZip(staging.SourceZipPath(id), staging.WorkDirectory(id));
             if (source is null)
             {
                 TempData["Error"] = localizer["The files for this import are no longer there. Please choose them again."].Value;

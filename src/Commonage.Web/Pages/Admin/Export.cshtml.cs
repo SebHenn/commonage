@@ -2,9 +2,11 @@ using Commonage.Web.Audit;
 using Commonage.Web.Data;
 using Commonage.Web.Domain;
 using Commonage.Web.Export;
+using Commonage.Web.Import;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Net.Http.Headers;
 
 namespace Commonage.Web.Pages.Admin;
@@ -18,8 +20,26 @@ public class ExportModel(ArchiveExporter exporter, AuditLog audit, CommonageDbCo
     [BindProperty]
     public bool IncludePersonalData { get; set; }
 
-    public void OnGet()
+    public int ItemCount { get; private set; }
+    public int FileCount { get; private set; }
+    public long OriginalsBytes { get; private set; }
+
+    public bool TooManyItems => ItemCount > ExportImport.MaxItems;
+    public bool TooManyFiles => FileCount > ExportImport.MaxTotalFiles;
+    public bool TooManyBytes => OriginalsBytes > ExportImport.MaxUncompressedBytes;
+
+    /// <summary>The export of this archive would be refused by the import of an archive, as it is today.</summary>
+    public bool TooLargeToReadBack => TooManyItems || TooManyFiles || TooManyBytes;
+
+    /// <summary>Within what an import reads, yet more than a browser can send in one go: it has to be put on the server.</summary>
+    public bool TooLargeToSend => !TooLargeToReadBack && OriginalsBytes > ImportStaging.MaxZipBytes;
+
+    public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        // The whole archive, whatever the options below choose: an export of a part is smaller, so this errs on the side of telling.
+        ItemCount = await db.ArchiveItems.CountAsync(cancellationToken);
+        FileCount = await db.MediaFiles.CountAsync(cancellationToken);
+        OriginalsBytes = await db.MediaFiles.SumAsync(f => f.SizeBytes, cancellationToken);
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)

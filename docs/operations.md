@@ -278,8 +278,12 @@ Backups still contain removed data until they are replaced. Delete backups you n
 
 Admins can read the ZIP file of a Commonage export on the page **Read an export into this archive** (linked from Export). The
 file is kept in `import-staging` on the media volume until the import is done, or a day. It shares the one-at-a-time lock with
-the spreadsheet import and runs inside one web request, so the reverse proxy needs the same long timeout. Limits: a ZIP of at most
-4 GB; `archive.json` at most 256 MB when unpacked, counted as it is read; at most 20,000 items, 5,000 collections, 50,000 tags and
+the spreadsheet import and runs inside one web request, so the reverse proxy needs the same long timeout. A ZIP file of more than 4 GB
+cannot be sent through a web page: put it into the `import` folder of the media volume (directly in it, not in a subfolder), and the
+page lists it under "Or a ZIP file on the server". It is read where it lies and the archive never deletes it. The Export page says
+beforehand when the archive is too large for an import to read back (more than 20,000 items, 100,000 files or 8 GB of originals) or too
+large to send; backup and restore have no such limit and are how to move a large archive to another server. Limits: a ZIP of at most
+4 GB sent over the web; `archive.json` at most 256 MB when unpacked, counted as it is read; at most 20,000 items, 5,000 collections, 50,000 tags and
 500 files per item and 100,000 files in all; at most 8 GB of files in all; at most 50 new collections per run; the dry run keeps
 at most 10,000 lines and counts the rest. The format versions 4 to 10 are read. Stories in an export are counted in the dry run and not imported. People arrive with the items that name them (an older export's tags of the kind Person arrive as people too), each as a new person that only curators see (at most 50,000 people, 20 other names per person and 200 people per item are read); the dry run counts them, and nothing is matched with a person that is here. Every
 item is a draft, and the activity log records the run ("Imported items from a Commonage export", with counts only) and each

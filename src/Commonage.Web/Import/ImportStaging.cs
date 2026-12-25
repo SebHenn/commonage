@@ -48,7 +48,40 @@ public sealed class ImportStaging(string storageRoot)
     /// <summary>Where the ZIP file of an export waits while it is read into the archive.</summary>
     public string ExportPath(Guid id) => Path.Combine(DirectoryOf(id), "export.zip");
 
-    public bool ExportExists(Guid id) => File.Exists(ExportPath(id));
+    /// <summary>The ZIP files that lie directly in the import folder, by name: an export too large to send over the web.</summary>
+    public IReadOnlyList<string> ExportZips()
+    {
+        if (!Directory.Exists(FoldersRoot))
+            return [];
+        try
+        {
+            return new DirectoryInfo(FoldersRoot).EnumerateFiles("*.zip")
+                .Where(f => f.LinkTarget is null && !f.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                .Select(f => f.Name)
+                .Order(StringComparer.CurrentCulture)
+                .ToList();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // An optional way in must never take the ordinary upload form down with it.
+            return [];
+        }
+    }
+
+    /// <summary>The ZIP file with this name, if the listing has it. Never built from what a browser sent.</summary>
+    public string? ExportZipPath(string? name) =>
+        name is not null && ExportZips().Contains(name, StringComparer.Ordinal) ? Path.Combine(FoldersRoot, name) : null;
+
+    private string ChosenZipPath(Guid id) => Path.Combine(DirectoryOf(id), "chosen.txt");
+
+    /// <summary>Remembers that this run reads the ZIP file in the import folder, which is read in place and never deleted by the app.</summary>
+    public void ChooseZip(Guid id, string name) => File.WriteAllText(ChosenZipPath(id), name);
+
+    /// <summary>Where the ZIP file of this run is: the one in the import folder that was chosen, else the copy that was sent.</summary>
+    public string SourceZipPath(Guid id) =>
+        File.Exists(ChosenZipPath(id)) ? ExportZipPath(File.ReadAllText(ChosenZipPath(id))) ?? ExportPath(id) : ExportPath(id);
+
+    public bool ExportExists(Guid id) => File.Exists(SourceZipPath(id));
 
     public string WorkDirectory(Guid id) => Path.Combine(DirectoryOf(id), "work");
 

@@ -165,9 +165,11 @@
   <data name="Check the contribution, complete the details below, then publish it, accept it as a draft or reject it." xml:space="preserve"><value>Check the contribution, complete the details below, then publish it, accept it as a draft or reject it.</value></data>
   <data name="Check the export" xml:space="preserve"><value>Check the export</value></data>
   <data name="Check the spreadsheet" xml:space="preserve"><value>Check the spreadsheet</value></data>
+  <data name="Check this file" xml:space="preserve"><value>Check this file</value></data>
   <data name="Checks" xml:space="preserve"><value>Checks</value></data>
   <data name="Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="Choose a collection" xml:space="preserve"><value>Choose a collection</value></data>
+  <data name="Choose a file" xml:space="preserve"><value>Choose a file</value></data>
   <data name="Choose a logo" xml:space="preserve"><value>Choose a logo</value></data>
   <data name="Choose at least one first." xml:space="preserve"><value>Choose at least one first.</value></data>
   <data name="Choose photos" xml:space="preserve"><value>Choose photos</value></data>
@@ -359,6 +361,7 @@
   <data name="Finished: {0} of {1}" xml:space="preserve"><value>Finished: {0} of {1}</value></data>
   <data name="For a letter or other writing, write out what it says here. Handwriting cannot be searched or read aloud, and this can." xml:space="preserve"><value>For a letter or other writing, write out what it says here. Handwriting cannot be searched or read aloud, and this can.</value></data>
   <data name="For all in this list: {0}" xml:space="preserve"><value>For all in this list: {0}</value></data>
+  <data name="For an export too large to send over the web. Whoever runs the server puts the ZIP file into the &quot;import&quot; folder of the media volume. It is read where it lies, and the archive never deletes it." xml:space="preserve"><value>For an export too large to send over the web. Whoever runs the server puts the ZIP file into the "import" folder of the media volume. It is read where it lies, and the archive never deletes it.</value></data>
   <data name="For example https://archive.example.org. It names the items to those who collect the records; if you change it later, they will see every item as a new one." xml:space="preserve"><value>For example https://archive.example.org. It names the items to those who collect the records; if you change it later, they will see every item as a new one.</value></data>
   <data name="For example: 1953, March 1953, circa 1950 or 1950s." xml:space="preserve"><value>For example: 1953, March 1953, circa 1950 or 1950s.</value></data>
   <data name="For more scans than a web page can send. Whoever runs the server puts a folder into the &quot;import&quot; folder of the media volume." xml:space="preserve"><value>For more scans than a web page can send. Whoever runs the server puts a folder into the "import" folder of the media volume.</value></data>
@@ -434,6 +437,8 @@
   <data name="Internal notes" xml:space="preserve"><value>Internal notes</value></data>
   <data name="Introduction" xml:space="preserve"><value>Introduction</value></data>
   <data name="Invite visitors on the collection's page" xml:space="preserve"><value>Invite visitors on the collection's page</value></data>
+  <data name="It has {0, plural, one {# file} other {# files}}; an import reads at most {1}." xml:space="preserve"><value>It has {0, plural, one {# file} other {# files}}; an import reads at most {1}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="It has {0, plural, one {# item} other {# items}}; an import reads at most {1}." xml:space="preserve"><value>It has {0, plural, one {# item} other {# items}}; an import reads at most {1}.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
   <data name="It should be taken down, for example because it shows me" xml:space="preserve"><value>It should be taken down, for example because it shows me</value></data>
   <data name="Item" xml:space="preserve"><value>Item</value></data>
   <data name="Item number {0}" xml:space="preserve"><value>Item number {0}</value></data>
@@ -665,6 +670,7 @@
   <data name="Open: the link accepts contributions" xml:space="preserve"><value>Open: the link accepts contributions</value></data>
   <data name="Opened a visitor's note again" xml:space="preserve"><value>Opened a visitor's note again</value></data>
   <data name="Optional. Until this day the published item is as hidden as a draft." xml:space="preserve"><value>Optional. Until this day the published item is as hidden as a draft.</value></data>
+  <data name="Or a ZIP file on the server" xml:space="preserve"><value>Or a ZIP file on the server</value></data>
   <data name="Or a folder on the server" xml:space="preserve"><value>Or a folder on the server</value></data>
   <data name="Or start from one of these:" xml:space="preserve"><value>Or start from one of these:</value></data>
   <data name="Or type this key into the app:" xml:space="preserve"><value>Or type this key into the app:</value></data>
@@ -717,6 +723,7 @@
   <data name="Please choose a role." xml:space="preserve"><value>Please choose a role.</value></data>
   <data name="Please choose at least one photo." xml:space="preserve"><value>Please choose at least one photo.</value></data>
   <data name="Please choose either a ZIP file or a folder, not both." xml:space="preserve"><value>Please choose either a ZIP file or a folder, not both.</value></data>
+  <data name="Please choose one of the ZIP files in the import folder." xml:space="preserve"><value>Please choose one of the ZIP files in the import folder.</value></data>
   <data name="Please choose one of the languages." xml:space="preserve"><value>Please choose one of the languages.</value></data>
   <data name="Please choose one of the photos shown." xml:space="preserve"><value>Please choose one of the photos shown.</value></data>
   <data name="Please choose one of the statements." xml:space="preserve"><value>Please choose one of the statements.</value></data>
@@ -1014,6 +1021,7 @@
   <data name="The email address can be at most {1} characters long." xml:space="preserve"><value>The email address can be at most {1} characters long.</value></data>
   <data name="The email address or password is incorrect, or there were too many failed attempts. Please try again in a few minutes." xml:space="preserve"><value>The email address or password is incorrect, or there were too many failed attempts. Please try again in a few minutes.</value></data>
   <data name="The export holds {0, plural, one {# story} other {# stories}}. Stories are not imported." xml:space="preserve"><value>The export holds {0, plural, one {# story} other {# stories}}. Stories are not imported.</value><comment>Has a count. Write a form for each one your language needs, in ICU MessageFormat.</comment></data>
+  <data name="The export is complete and needs no Commonage to read it. To move to another server, use backup and restore: they have no such limit." xml:space="preserve"><value>The export is complete and needs no Commonage to read it. To move to another server, use backup and restore: they have no such limit.</value></data>
   <data name="The file archive.json in this export could not be read." xml:space="preserve"><value>The file archive.json in this export could not be read.</value></data>
   <data name="The file archive.json in this export is too large to read." xml:space="preserve"><value>The file archive.json in this export is too large to read.</value></data>
   <data name="The files for this import are no longer there. Please choose them again." xml:space="preserve"><value>The files for this import are no longer there. Please choose them again.</value></data>
@@ -1053,6 +1061,7 @@
   <data name="The number of the item, or the address of its page, for example /items/12." xml:space="preserve"><value>The number of the item, or the address of its page, for example /items/12.</value></data>
   <data name="The old app no longer works. Set up the new one now: this archive requires it." xml:space="preserve"><value>The old app no longer works. Set up the new one now: this archive requires it.</value></data>
   <data name="The original files exactly as they were uploaded, in one folder per item:" xml:space="preserve"><value>The original files exactly as they were uploaded, in one folder per item:</value></data>
+  <data name="The original files take {0}; an import reads at most {1}." xml:space="preserve"><value>The original files take {0}; an import reads at most {1}.</value></data>
   <data name="The other archive could not export this file, so it is left out." xml:space="preserve"><value>The other archive could not export this file, so it is left out.</value></data>
   <data name="The other person" xml:space="preserve"><value>The other person</value></data>
   <data name="The other person is in the bin. The result stays in the bin, with all the items." xml:space="preserve"><value>The other person is in the bin. The result stays in the bin, with all the items.</value></data>
@@ -1136,6 +1145,7 @@
   <data name="This account is disabled. Please ask an admin." xml:space="preserve"><value>This account is disabled. Please ask an admin.</value></data>
   <data name="This address is shown to anyone who asks, and portals keep it. Use the group’s own mailbox, not a person’s." xml:space="preserve"><value>This address is shown to anyone who asks, and portals keep it. Use the group’s own mailbox, not a person’s.</value></data>
   <data name="This archive cannot take in anything new at the moment, because its storage is full. Please try again later." xml:space="preserve"><value>This archive cannot take in anything new at the moment, because its storage is full. Please try again later.</value></data>
+  <data name="This archive is larger than an import can read back." xml:space="preserve"><value>This archive is larger than an import can read back.</value></data>
   <data name="This archive keeps rejected and withdrawn contributions for a set time. This one goes to the bin on {0}." xml:space="preserve"><value>This archive keeps rejected and withdrawn contributions for a set time. This one goes to the bin on {0}.</value></data>
   <data name="This archive requires an authenticator app for everyone who manages it. Set it up here before you go on." xml:space="preserve"><value>This archive requires an authenticator app for everyone who manages it. Set it up here before you go on.</value></data>
   <data name="This archive requires an authenticator app." xml:space="preserve"><value>This archive requires an authenticator app.</value></data>
@@ -1154,6 +1164,7 @@
   <data name="This export has the format version {0}. This archive reads the versions {1} to {2}." xml:space="preserve"><value>This export has the format version {0}. This archive reads the versions {1} to {2}.</value></data>
   <data name="This export holds more data than one import can read." xml:space="preserve"><value>This export holds more data than one import can read.</value></data>
   <data name="This export holds more items, files, tags, people or collections than one import can read." xml:space="preserve"><value>This export holds more items, files, tags, people or collections than one import can read.</value></data>
+  <data name="This export will be too large to send through a web page. To read it back, put the ZIP file into the &quot;import&quot; folder of the media volume on the server; the import page then lists it." xml:space="preserve"><value>This export will be too large to send through a web page. To read it back, put the ZIP file into the "import" folder of the media volume on the server; the import page then lists it.</value></data>
   <data name="This file does not match its checksum, so it is left out." xml:space="preserve"><value>This file does not match its checksum, so it is left out.</value></data>
   <data name="This file is not in the ZIP file or the folder." xml:space="preserve"><value>This file is not in the ZIP file or the folder.</value></data>
   <data name="This file is not in the ZIP file." xml:space="preserve"><value>This file is not in the ZIP file.</value></data>

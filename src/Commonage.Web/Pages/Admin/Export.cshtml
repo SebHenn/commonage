@@ -9,6 +9,32 @@
     <p>@T["Download everything in the archive as one ZIP file: all original files, and all descriptions as a JSON file and as a table for spreadsheet programs. The export needs no Commonage to read, so the archive's material is never locked in."]</p>
     <p>@T["A large archive can take a while. Keep this page open until the download has finished."]</p>
 
+    @if (Model.TooLargeToReadBack)
+    {
+        <div class="alert alert-warning" role="status">
+            <p class="mb-2">@T["This archive is larger than an import can read back."]</p>
+            <ul class="mb-2">
+                @if (Model.TooManyItems)
+                {
+                    <li>@T.Plural("It has {0, plural, one {# item} other {# items}}; an import reads at most {1}.", Model.ItemCount, Commonage.Web.Import.ExportImport.MaxItems)</li>
+                }
+                @if (Model.TooManyFiles)
+                {
+                    <li>@T.Plural("It has {0, plural, one {# file} other {# files}}; an import reads at most {1}.", Model.FileCount, Commonage.Web.Import.ExportImport.MaxTotalFiles)</li>
+                }
+                @if (Model.TooManyBytes)
+                {
+                    <li>@T["The original files take {0}; an import reads at most {1}.", Sizes.Of(T, Model.OriginalsBytes), Sizes.Of(T, Commonage.Web.Import.ExportImport.MaxUncompressedBytes)]</li>
+                }
+            </ul>
+            <p class="mb-0">@T["The export is complete and needs no Commonage to read it. To move to another server, use backup and restore: they have no such limit."]</p>
+        </div>
+    }
+    else if (Model.TooLargeToSend)
+    {
+        <p class="alert alert-info" role="status">@T["This export will be too large to send through a web page. To read it back, put the ZIP file into the \"import\" folder of the media volume on the server; the import page then lists it."]</p>
+    }
+
     <form method="post">
         <div class="form-check mb-2">
             <input asp-for="PublishedOnly" class="form-check-input" />
