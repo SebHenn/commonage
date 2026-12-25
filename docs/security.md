@@ -115,6 +115,11 @@ server updated and its access limited is what protects against that.
 - **`/health` tells anyone whether the archive needs attention** (a nearly full disk, an overdue backup, a failed clean-up), though not which.
 - **Images are decoded by libvips**, a large C library. Keep the Docker image up to date by installing each new
   release ([deployment.md](deployment.md)) to get its security fixes.
+  The library is the build bundled with the `NetVips.Native` package, not the one of the operating system, and it was checked
+  (December 2026, 8.18) to contain only the loaders the app accepts (JPEG, PNG, TIFF, WebP, GIF, AVIF) and SVG, which the demo
+  pictures use and uploads cannot reach: files in PPM, Radiance, FITS, matrix, CSV, BMP, JPEG XL and PDF form were all refused
+  by it. So blocking untrusted loaders (`VIPS_BLOCK_UNTRUSTED`) would change nothing today, and it is not set; it would also
+  stop the demo's SVG pictures. If the package is ever replaced by a system library, which has many more loaders, block them then.
 - **The activity log and rejected or withdrawn contributions are kept indefinitely** unless an admin sets a time under
   "Settings" → "How long records are kept". The log holds curators' email addresses; rejected contributions hold
   contributors' names, email addresses and material that will not be published.
