@@ -151,6 +151,18 @@ public class AddManyModel(
         };
         item.TrySetDate(Input.Date);
         item.SetTags(tags);
+        // What the owner wrote into the file with their photo software becomes the draft's starting point. A curator reviews it
+        // before anything is published, and nothing here is taken as final.
+        if (examined.ContentType?.StartsWith("image/", StringComparison.Ordinal) == true)
+        {
+            await using var content = upload.OpenReadStream();
+            if (EmbeddedTexts.Read(content) is { } embedded)
+            {
+                item.Title = embedded.Title ?? "";
+                item.Description = embedded.Caption;
+            }
+        }
+
         db.ArchiveItems.Add(item);
         audit.Record(AuditAction.ItemCreated, item.Title, item);
         audit.Record(AuditAction.PhotosAdded, item.Title, item);

@@ -112,6 +112,28 @@ public class ShoeboxTests(CommonageAppFactory app)
     }
 
     [Fact]
+    public async Task A_title_and_a_caption_written_into_the_file_are_the_starting_point_of_its_draft()
+    {
+        using var curator = await CuratorAsync();
+        var collection = await NewCollectionAsync();
+        const string xmp = """
+            <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <dc:title><rdf:Alt><rdf:li xml:lang="x-default">The mill in spring</rdf:li></rdf:Alt></dc:title>
+            <dc:description><rdf:Alt><rdf:li xml:lang="x-default">Taken from the bridge.</rdf:li></rdf:Alt></dc:description>
+            </rdf:Description></rdf:RDF></x:xmpmeta>
+            """;
+        using var picture = NetVips.Image.NewFromBuffer([.. TestData.Photo, .. Guid.NewGuid().ToByteArray()]);
+        using var withText = picture.Mutate(image => image.Set(NetVips.GValue.BlobType, "xmp-data", System.Text.Encoding.UTF8.GetBytes(xmp)));
+
+        var (_, reply) = await AddManyOneAsync(curator, collection, withText.JpegsaveBuffer());
+
+        var item = await ItemAsync(reply.GetProperty("itemId").GetInt32());
+        Assert.Equal("The mill in spring", item.Title);
+        Assert.Equal("Taken from the bridge.", item.Description);
+        Assert.Equal(ItemStatus.Draft, item.Status);
+    }
+
+    [Fact]
     public async Task Without_javascript_all_files_go_in_one_request_and_become_drafts()
     {
         using var curator = await CuratorAsync();

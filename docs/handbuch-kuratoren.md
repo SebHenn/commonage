@@ -303,6 +303,11 @@ haben: die Sammlung und, wenn bekannt, Datum, Schlagwörter und Rechtehinweis. D
 Sie werden einzeln gesendet, und Sie sehen, wie weit es ist. Sie können in einem anderen Tab weiterarbeiten, aber lassen Sie
 diesen offen, bis es fertig ist: Die Seite fragt nach, bevor sie geschlossen wird.
 
+Hat jemand mit seiner Fotosoftware (IPTC oder XMP) einen Titel oder eine Beschriftung in die Fotodatei geschrieben, beginnt der
+Entwurf damit: der Titel als Titel, die Beschriftung als Beschreibung. Sehen Sie beides an, bevor Sie veröffentlichen; nichts
+wird von selbst veröffentlicht. Datum, Stichwörter und Urheber aus der Datei werden nicht übernommen, weil ein Scanner den Tag
+des Scannens einträgt und eine Namensnennung von Ihnen mit Absicht geschrieben wird.
+
 - **Wenn die Verbindung abbricht,** sind die angekommenen Fotos sicher, und **Weiter** macht dort weiter.
 - **Wenn die Seite geschlossen wurde,** wählen Sie dieselben Fotos noch einmal aus. Was das Archiv schon hat, wird ausgelassen, und
   die Liste sagt das.

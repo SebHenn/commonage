@@ -40,6 +40,7 @@
   <data name="A tag can be at most {1} characters long." xml:space="preserve"><value>A tag can be at most {1} characters long.</value></data>
   <data name="A tag name cannot contain commas or semicolons." xml:space="preserve"><value>A tag name cannot contain commas or semicolons.</value></data>
   <data name="A title" xml:space="preserve"><value>A title</value></data>
+  <data name="A title or a caption that someone wrote into a photo file with photo software is taken over as a starting point. Look at it before you publish." xml:space="preserve"><value>A title or a caption that someone wrote into a photo file with photo software is taken over as a starting point. Look at it before you publish.</value></data>
   <data name="A transcription" xml:space="preserve"><value>A transcription</value></data>
   <data name="A visitor sent a note about the item" xml:space="preserve"><value>A visitor sent a note about the item</value></data>
   <data name="A working preview" xml:space="preserve"><value>A working preview</value></data>
