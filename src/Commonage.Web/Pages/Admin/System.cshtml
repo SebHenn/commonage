@@ -18,6 +18,7 @@
         ArchiveHealthChecks.Disk => T["Disk space"],
         ArchiveHealthChecks.Backup => T["Backup"],
         ArchiveHealthChecks.Cleanup => T["Clean-up"],
+        ArchiveHealthChecks.Originals => T["Original files"],
         _ => name,
     };
 
@@ -28,6 +29,7 @@
         (ArchiveHealthChecks.Storage, _) => T["The media folder cannot be written to, or the newest original is missing from it. Is the media volume mounted?"],
         (ArchiveHealthChecks.Disk, _) => T["The disk is filling up, or uploads have already stopped."],
         (ArchiveHealthChecks.Backup, _) => T["There has been no backup for too long, or none yet."],
+        (ArchiveHealthChecks.Originals, _) => T["An original file is missing or damaged. See below."],
         (ArchiveHealthChecks.Cleanup, _) => T["The last round of deleting what has expired failed. The log of the app says why. It tries again every few hours."],
         _ => status.ToString(),
     };
@@ -188,6 +190,36 @@
         }
     </section>
 }
+
+<section class="mb-5" aria-labelledby="originals-heading">
+    <h2 id="originals-heading" class="h4">@T["Original files"]</h2>
+    <p>@T.Plural("{0, plural, =0 {No original has been read and compared yet.} one {# original has been read and compared in the last 30 days.} other {# originals have been read and compared in the last 30 days.}}", Model.OriginalsChecked)</p>
+    <p class="text-muted col-lg-8">@T.Plural("The archive holds {0, plural, one {# original} other {# originals}} in all. It reads a few every quarter of an hour, so a damaged file is found before it has spread into every backup.", Model.OriginalsCount)</p>
+    @if (Model.DamagedCount == 0)
+    {
+        <p class="text-muted">@T["No original has been found missing or damaged."]</p>
+    }
+    else
+    {
+        <p class="col-lg-8 text-warning-emphasis">@T.Plural("{0, plural, one {One original is missing or no longer what was uploaded.} other {# originals are missing or no longer what was uploaded.}} Restore the file from a backup made before it was damaged. A restored file is found right at the next check, within a day.", Model.DamagedCount)</p>
+        <ul class="list-unstyled col-lg-8" aria-label="@T["Originals found missing or damaged"]">
+            @foreach (var damaged in Model.Damaged)
+            {
+                <li class="border-top py-2 text-break">
+                    @if (damaged.InBin)
+                    {
+                        <a asp-page="/Admin/Bin">@Commonage.Web.Domain.ArchiveItem.ShownTitle(T, damaged.ItemTitle)</a> <span class="small text-muted">(@T["in the bin"])</span>
+                    }
+                    else
+                    {
+                        <a asp-page="/Admin/Items/Edit" asp-route-id="@damaged.ItemId">@Commonage.Web.Domain.ArchiveItem.ShownTitle(T, damaged.ItemTitle)</a>
+                    }
+                    <br />@damaged.FileName
+                </li>
+            }
+        </ul>
+    }
+</section>
 
 @if (Model.DriftedCount > 0)
 {

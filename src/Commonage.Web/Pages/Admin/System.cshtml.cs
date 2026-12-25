@@ -17,6 +17,9 @@ namespace Commonage.Web.Pages.Admin;
 /// <summary>An item whose stored days differ from what its date text means now: the stored range, and the one the text gives.</summary>
 public record DateDrift(int ItemId, string Title, string Text, DateOnly? StoredFrom, DateOnly? StoredTo, DateOnly? NewFrom, DateOnly? NewTo);
 
+/// <summary>An original that the slow check found missing or different from what was uploaded.</summary>
+public record DamagedOriginal(int ItemId, string ItemTitle, string FileName, bool InBin);
+
 public record FailedPreview(int Id, int ItemId, string ItemTitle, string FileName, string? Error, DateTime UploadedAt);
 
 /// <summary>
@@ -38,6 +41,7 @@ public class SystemModel(
 {
     public const int MaxFailedShown = 200;
     public const int MaxDriftShown = 100;
+    public const int MaxDamagedShown = 100;
 
     /// <summary>How far back the pace of growth is measured, at most.</summary>
     public const int GrowthDays = 90;
@@ -68,6 +72,11 @@ public class SystemModel(
     public bool BackupIsOverdue { get; private set; }
     public DateTime? RestoreTestedAt { get; private set; }
     public bool LoginKeyEncrypted => loginKeys.Encrypted;
+
+    /// <summary>How many originals were read and compared in the last 30 days, the oldest check among all, and those found wrong.</summary>
+    public int OriginalsChecked { get; private set; }
+    public IReadOnlyList<DamagedOriginal> Damaged { get; private set; } = [];
+    public int DamagedCount { get; private set; }
 
     public IReadOnlyList<DateDrift> Drifted { get; private set; } = [];
     public int DriftedCount { get; private set; }
@@ -148,6 +157,13 @@ public class SystemModel(
         UnclaimedCount = unclaimed.Count;
         UnclaimedOriginals = unclaimed.Count(f => f.IsOriginal);
         UnclaimedBytes = unclaimed.Sum(f => f.Bytes);
+
+        var recheckFrom = now - OriginalsFixity.Recheck;
+        OriginalsChecked = await files.CountAsync(f => f.ChecksumCheckedAt >= recheckFrom, cancellationToken);
+        var damaged = files.Where(f => f.ChecksumFailed);
+        DamagedCount = await damaged.CountAsync(cancellationToken);
+        Damaged = await damaged.OrderBy(f => f.Id).Take(MaxDamagedShown)
+            .Select(f => new DamagedOriginal(f.ArchiveItemId, f.ArchiveItem.Title, f.OriginalFileName, f.ArchiveItem.DeletedAt != null)).ToListAsync(cancellationToken);
 
         // Saving an item reads its date text again, so opening and saving it settles the difference.
         // Only the date columns are read for the scan, and the titles only for the ones shown. Binned items are left out by the query filter.

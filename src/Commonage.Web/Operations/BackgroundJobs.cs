@@ -10,6 +10,7 @@ public class BackgroundJobs
 {
     public const string Retention = "retention";
     public const string BinPurge = "bin-purge";
+    public const string OriginalsCheck = "originals-check";
 
     private readonly ConcurrentDictionary<string, bool> _failed = new();
 

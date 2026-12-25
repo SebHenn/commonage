@@ -37,6 +37,12 @@ public class MediaFile
     /// <summary>SHA-256 of the original, hex-encoded. Lets backups and exports verify the file is intact, and curators notice a file the archive already has.</summary>
     public required string Sha256 { get; set; }
 
+    /// <summary>When the stored original was last read and compared with <see cref="Sha256"/> by the slow check in the background. Null if not yet.</summary>
+    public DateTime? ChecksumCheckedAt { get; set; }
+
+    /// <summary>The last check found the original missing, or different from what was uploaded.</summary>
+    public bool ChecksumFailed { get; set; }
+
     /// <summary>Random name under which the original and its previews are stored.</summary>
     public Guid StorageId { get; set; }
 

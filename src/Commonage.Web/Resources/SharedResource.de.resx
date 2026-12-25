@@ -1459,4 +1459,12 @@
   <data name="Items whose stored days differ" xml:space="preserve"><value>Einträge mit abweichenden gespeicherten Tagen</value></data>
   <data name="Stored: {0}" xml:space="preserve"><value>Gespeichert: {0}</value></data>
   <data name="From the text: {0}" xml:space="preserve"><value>Aus dem Text: {0}</value></data>
+  <data name="Original files" xml:space="preserve"><value>Originaldateien</value></data>
+  <data name="An original file is missing or damaged. See below." xml:space="preserve"><value>Eine Originaldatei fehlt oder ist beschädigt. Siehe unten.</value></data>
+  <data name="{0, plural, =0 {No original has been read and compared yet.} one {# original has been read and compared in the last 30 days.} other {# originals have been read and compared in the last 30 days.}}" xml:space="preserve"><value>{0, plural, =0 {Noch kein Original wurde gelesen und verglichen.} one {# Original wurde in den letzten 30 Tagen gelesen und verglichen.} other {# Originale wurden in den letzten 30 Tagen gelesen und verglichen.}}</value></data>
+  <data name="No original has been found missing or damaged." xml:space="preserve"><value>Es wurde kein Original als fehlend oder beschädigt gefunden.</value></data>
+  <data name="{0, plural, one {One original is missing or no longer what was uploaded.} other {# originals are missing or no longer what was uploaded.}} Restore the file from a backup made before it was damaged. A restored file is found right at the next check, within a day." xml:space="preserve"><value>{0, plural, one {Ein Original fehlt oder ist nicht mehr das, was hochgeladen wurde.} other {# Originale fehlen oder sind nicht mehr das, was hochgeladen wurde.}} Stellen Sie die Datei aus einer Sicherung wieder her, die vor der Beschädigung gemacht wurde. Eine wiederhergestellte Datei wird bei der nächsten Prüfung innerhalb eines Tages als in Ordnung erkannt.</value></data>
+  <data name="Originals found missing or damaged" xml:space="preserve"><value>Originale, die fehlen oder beschädigt sind</value></data>
+  <data name="The archive holds {0, plural, one {# original} other {# originals}} in all. It reads a few every quarter of an hour, so a damaged file is found before it has spread into every backup." xml:space="preserve"><value>Das Archiv enthält insgesamt {0, plural, one {# Original} other {# Originale}}. Es liest alle Viertelstunde einige, damit eine beschädigte Datei auffällt, bevor sie sich in jede Sicherung verbreitet hat.</value></data>
+  <data name="in the bin" xml:space="preserve"><value>im Papierkorb</value></data>
 </root>

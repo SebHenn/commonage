@@ -565,6 +565,12 @@ namespace Commonage.Web.Data.Migrations
                     b.Property<string>("Caption")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("ChecksumCheckedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ChecksumFailed")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(100)
