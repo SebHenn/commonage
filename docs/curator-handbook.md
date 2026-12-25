@@ -276,6 +276,11 @@ you know them, the date, tags and rights statement. Then choose the photos, as m
 They are sent one at a time, and you can see how far it has got. You may go on working in another tab, but keep this one open
 until it is finished: the page asks before you close it.
 
+If someone wrote a title or a caption into a photo file with their photo software (IPTC or XMP), the draft starts with it:
+the title as its title, the caption as its description. Look at both before you publish; nothing is published by itself. The
+date, keywords and creator in the file are not taken over, because a scanner stamps the day of scanning and a credit is yours to
+write on purpose.
+
 - **If the connection breaks,** the photos that arrived are safe, and **Continue** goes on from there.
 - **If the page was closed,** choose the same photos again. What the archive already has is left out, and the list says so.
 - **Files the archive already has** are not added, and you get a link to where they are. **Add anyway** adds one if it really
