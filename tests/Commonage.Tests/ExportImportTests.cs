@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
@@ -130,6 +131,44 @@ public partial class ExportImportTests(CommonageAppFactory app)
             .Where(i => i.Title.Contains(titleContains)).OrderBy(i => i.Id).ToListAsync());
 
     private static string Word() => TestData.UniqueWord("Exportword");
+
+    [Fact]
+    public async Task An_export_too_large_to_send_is_read_from_the_import_folder_where_it_lies_and_stays_there()
+    {
+        await using var archive = await app.NewArchiveAsync();
+        using var admin = await CuratorAsync(archive);
+        var word = Word();
+        var photo = NewPhoto();
+        var zip = Zip(("archive.json", ArchiveJson([Item(1, $"{word} Barn", files: [File(1, 1, "barn.jpg", photo)])], [Collection(1, $"{word} Collection")])),
+            ("files/1/1-barn.jpg", photo));
+        var folder = Path.Combine(archive.Services.GetRequiredService<IConfiguration>()["Storage:RootPath"]!, "import");
+        Directory.CreateDirectory(folder);
+        var onServer = Path.Combine(folder, "export.zip");
+        await System.IO.File.WriteAllBytesAsync(onServer, zip);
+        await System.IO.File.WriteAllTextAsync(Path.Combine(folder, "notes.txt"), "not a ZIP file");
+
+        var listing = await admin.GetStringAsync(Page);
+        Assert.Contains("<option value=\"export.zip\">", listing);
+        Assert.DoesNotContain("notes.txt", listing);
+        // A name that is not in the listing reads nothing, whatever it says.
+        var refused = await Browser.PostFormAsync(admin, $"{Page}?handler=FromFolder", new() { ["zip"] = "../archive.json" }, Page);
+        Assert.Contains("Please choose one of the ZIP files", await refused.Content.ReadAsStringAsync());
+
+        var dryRun = await Browser.PostFormAsync(admin, $"{Page}?handler=FromFolder", new() { ["zip"] = "export.zip" }, Page);
+        var html = await dryRun.Content.ReadAsStringAsync();
+        Assert.Contains("Items that can be imported: 1", html);
+        // Changing one's mind removes the copy in the staging folder, never the file that was put there.
+        await Browser.PostFormAsync(admin, $"{Page}?handler=Cancel", new() { ["StagingId"] = StagingIdPattern().Match(html).Groups[1].Value }, Page);
+        Assert.True(System.IO.File.Exists(onServer));
+        html = await (await Browser.PostFormAsync(admin, $"{Page}?handler=FromFolder", new() { ["zip"] = "export.zip" }, Page)).Content.ReadAsStringAsync();
+        await ImportAsync(admin, html);
+
+        var imported = Assert.Single(await archive.WithDbAsync(db => db.ArchiveItems.IgnoreQueryFilters().Include(i => i.MediaFiles).Where(i => i.Title.Contains(word)).ToListAsync()));
+        Assert.Single(imported.MediaFiles);
+        Assert.True(System.IO.File.Exists(onServer), "The archive never deletes a file that someone put into the import folder.");
+        System.IO.File.Delete(onServer);
+        System.IO.File.Delete(Path.Combine(folder, "notes.txt"));
+    }
 
     [Fact]
     public async Task An_export_of_this_app_comes_back_as_drafts_without_a_single_personal_detail()

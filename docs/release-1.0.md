@@ -62,6 +62,10 @@ The limits are stated, not hidden: contributor details and consent are never car
 identical to the source, and everything arrives as a draft. That is the decision in [security.md](security.md) and the
 plan, not a gap.
 
+The size of an export an import can read back is limited too: at most 20,000 items, 100,000 files and 8 GB of originals, and a
+ZIP file of more than 4 GB is put on the server instead of being sent through a web page. The Export page tells an admin when an
+archive is over these limits. Moving a larger archive to another server is what backup and restore are for.
+
 ### 7. What no test can show
 
 The browser tests run in Chrome. They do not replace real phones, a screen reader in use, or a person with a slow

@@ -137,5 +137,23 @@ else
             </div>
             <button type="submit" class="btn btn-primary">@T["Check the export"]</button>
         </form>
+
+        @if (Model.Zips.Count > 0)
+        {
+            <form method="post" asp-page-handler="FromFolder" class="mt-4">
+                <div class="mb-3">
+                    <label for="zip" class="form-label">@T["Or a ZIP file on the server"]</label>
+                    <select id="zip" name="zip" class="form-select" aria-describedby="zip-help" required>
+                        <option value="">@T["Choose a file"]</option>
+                        @foreach (var zip in Model.Zips)
+                        {
+                            <option value="@zip">@zip</option>
+                        }
+                    </select>
+                    <div id="zip-help" class="form-text">@T["For an export too large to send over the web. Whoever runs the server puts the ZIP file into the \"import\" folder of the media volume. It is read where it lies, and the archive never deletes it."]</div>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">@T["Check this file"]</button>
+            </form>
+        }
     </div>
 }
