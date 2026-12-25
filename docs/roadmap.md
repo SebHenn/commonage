@@ -473,6 +473,15 @@ shows the years of its published items. M19 is complete.
   the first (the page number is clamped), and cached counts would let a just-unpublished or binned item's tags stay public
   for the length of the cache. Counting tags over 45,000 items is the slowest remaining step; revisit it if a real server
   is slow.
+- **Search with PDF text, measured (December 2026).** The figures above had no document text. With 2,000 of 50,000 items
+  carrying 50,000 characters of PDF text each (`Search_stays_fast_when_items_carry_long_document_text`, same PC), search took
+  0.15 s for a word in the items' own text, 0.3-0.5 s for a word in the documents and 0.7 s for two such words. The plan
+  confirms the suspicion: the OR between the item's vector and the joined document vector reads every item (a sequential
+  scan, 0.18-0.28 s) and uses neither GIN index, while the same match as a union of ids takes 5-12 ms. **Rewriting the search
+  that way was tried and made the pages slower** (a broad word such as "scale" went from 0.14 s to 1.6 s, a rare one from
+  0.55 s to 1.2 s: the union has to be sorted and joined back, and the page counts and ranks over it), so the OR stays. Revisit
+  it if a real archive with many PDFs finds search slow: the next thing to try is a union only when the query is rare, or a
+  stored combined vector.
 
 **M22 Release and ARM**
 

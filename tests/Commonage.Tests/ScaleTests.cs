@@ -155,6 +155,57 @@ public class ScaleTests(CommonageAppFactory app, ITestOutputHelper output)
         }
     }
 
+    /// <summary>2,000 items with 50,000 characters of document text each: search for a word only the documents have, a common one and one in the items' own text.</summary>
+    [ScaleFact]
+    public async Task Search_stays_fast_when_items_carry_long_document_text()
+    {
+        await Seed();
+        try
+        {
+            var clock = Stopwatch.StartNew();
+            await app.WithDbAsync(async db =>
+            {
+                db.Database.SetCommandTimeout(TimeSpan.FromMinutes(10)); // building 2,000 long text search vectors takes minutes
+                // Words from a vocabulary of 20,000 made-up words, picked by a repeatable pseudo-random choice, plus a rare word in a few.
+                await db.Database.ExecuteSqlRawAsync("""
+                    INSERT INTO "ItemFileTexts" ("ArchiveItemId", "Text")
+                    SELECT i."Id",
+                        (SELECT string_agg('wort' || ((i."Id" * 7919 + w * 104729) % 20000), ' ') FROM generate_series(1, 6000) AS w)
+                            || CASE WHEN i."Id" % 400 = 0 THEN ' scalerarepdfword' ELSE '' END
+                    FROM "ArchiveItems" i WHERE i."ReferenceNumber" LIKE 'scale-%' AND i."Id" % 25 = 0
+                    """);
+                await db.Database.ExecuteSqlRawAsync("ANALYZE");
+                return 0;
+            });
+            var rows = await app.WithDbAsync(db => db.Database.SqlQueryRaw<int>("""SELECT count(*)::int AS "Value" FROM "ItemFileTexts" """).SingleAsync());
+            output.WriteLine($"seeded {rows} document texts in {clock.ElapsedMilliseconds} ms");
+            // The plan of the match: an OR between the item's vector and the joined document vector.
+            var plan = await app.WithDbAsync(db => db.Database.SqlQueryRaw<string>($"""
+                EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF) SELECT i."Id" AS "Value" FROM "ArchiveItems" i LEFT JOIN "ItemFileTexts" f ON f."ArchiveItemId" = i."Id"
+                WHERE i."Status" = 1 AND (i."{CommonageDbContext.SearchVector}" @@ to_tsquery('{CommonageDbContext.SearchConfiguration}', 'scalerarepdfword')
+                    OR f."{CommonageDbContext.SearchVector}" @@ to_tsquery('{CommonageDbContext.SearchConfiguration}', 'scalerarepdfword'))
+                """).ToListAsync());
+            foreach (var line in plan)
+                output.WriteLine("plan: " + line);
+            // The same match as a union of ids: each side uses its own index (5-12 ms), but the search written that way was slower as a page.
+            var union = await app.WithDbAsync(db => db.Database.SqlQueryRaw<string>($"""
+                EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF) SELECT i."Id" AS "Value" FROM "ArchiveItems" i
+                WHERE i."Status" = 1 AND i."Id" IN (
+                    SELECT a."Id" FROM "ArchiveItems" a WHERE a."{CommonageDbContext.SearchVector}" @@ to_tsquery('{CommonageDbContext.SearchConfiguration}', 'scalerarepdfword')
+                    UNION SELECT f."ArchiveItemId" FROM "ItemFileTexts" f WHERE f."{CommonageDbContext.SearchVector}" @@ to_tsquery('{CommonageDbContext.SearchConfiguration}', 'scalerarepdfword'))
+                """).ToListAsync());
+            foreach (var line in union)
+                output.WriteLine("union: " + line);
+            using var visitor = app.CreateClient();
+            foreach (var url in new[] { "/search?q=scalerarepdfword", "/search?q=wort1234", "/search?q=wort1234+wort77", "/search?q=scale", "/search?q=item+4" })
+                await Time(visitor, url);
+        }
+        finally
+        {
+            await Remove();
+        }
+    }
+
     private Task<int> SeedPeople() => app.WithDbAsync(async db =>
     {
         // Two in three are public (half of them have died), the rest hidden; four items each on average, and a name that is findable.
