@@ -24,7 +24,12 @@ public readonly partial record struct DateRange(DateOnly? From, DateOnly? To)
         if (string.IsNullOrWhiteSpace(text) || text.Length > MaxTextLength)
             return false;
 
-        var s = DateLanguages.Fold(text.Trim()).Replace('–', '-').Replace('—', '-');
+        // "1950 (ca.)" and "[1950]" read like "1950 ca." and "1950": a bracket only sets the word off.
+        var s = DateLanguages.Fold(text.Trim()).Replace('–', '-').Replace('—', '-').Replace('(', ' ').Replace(')', ' ').Replace('[', ' ').Replace(']', ' ');
+        // "3/12/1953" is the 3rd of December in much of Europe and the 12th of March in the United States: neither is guessed, because
+        // a wrong guess is a date a curator never sees as wrong.
+        if (SlashedDate().IsMatch(s))
+            return false;
         var years = Year().Matches(s).Select(m => int.Parse(m.Value)).Distinct().ToList();
 
         DateOnly from, to;
@@ -214,6 +219,9 @@ public readonly partial record struct DateRange(DateOnly? From, DateOnly? To)
         date = new DateOnly(y, m, d);
         return true;
     }
+
+    [GeneratedRegex(@"(?<![\d/])\d{1,2}/\d{1,2}/[12]\d{3}(?!\d)")]
+    private static partial Regex SlashedDate();
 
     // Four-digit years from 1000 to 2999. Other numbers (days, months, house numbers) are not years.
     [GeneratedRegex(@"(?<!\d)[12]\d{3}(?!\d)")]

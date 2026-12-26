@@ -31,6 +31,8 @@ public class DateRangeTests
     [InlineData("seit 1950", "1950–")]
     [InlineData("19. Jahrhundert", "1800–1899")]
     [InlineData("19th century", "1800–1899")]
+    [InlineData("1950 (ca.)", "1945–1955")]
+    [InlineData("[1950]", "1950")]
     public void Reads_dates_as_people_write_them(string text, string expected)
     {
         Assert.True(DateRange.TryParse(text, out var range));
@@ -43,6 +45,7 @@ public class DateRangeTests
     [InlineData("Mitte des Jahrhunderts")]
     [InlineData("31.02.1953")]
     [InlineData("1953-13")]
+    [InlineData("3/12/1953")]
     public void Rejects_text_without_a_usable_date(string text)
     {
         Assert.False(DateRange.TryParse(text, out _));
