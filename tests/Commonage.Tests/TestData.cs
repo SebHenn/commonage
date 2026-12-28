@@ -44,6 +44,8 @@ public static partial class TestData
         return app.WithWebHostBuilder(b =>
         {
             b.UseSetting("ConnectionStrings:Default", connectionString);
+            // Its own erasure ledger: what one test removes must not be removed again in another archive that starts later.
+            b.UseSetting("Storage:LedgerPath", Path.Combine(Path.GetTempPath(), "commonage-tests", name, "ledger"));
             configure?.Invoke(b);
         });
     }

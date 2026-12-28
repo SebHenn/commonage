@@ -821,6 +821,7 @@
   <data name="Remove this text from the story? It cannot be brought back." xml:space="preserve"><value>Remove this text from the story? It cannot be brought back.</value></data>
   <data name="Remove {0}" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Remove: {0}" xml:space="preserve"><value>Remove: {0}</value></data>
+  <data name="Removed again what had been removed before the archive was restored from a backup" xml:space="preserve"><value>Removed again what had been removed before the archive was restored from a backup</value></data>
   <data name="Removed an item from the story" xml:space="preserve"><value>Removed an item from the story</value></data>
   <data name="Removed another name from the person" xml:space="preserve"><value>Removed another name from the person</value></data>
   <data name="Removed the contributor's name and email address" xml:space="preserve"><value>Removed the contributor's name and email address</value></data>

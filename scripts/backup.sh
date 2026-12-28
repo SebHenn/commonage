@@ -59,9 +59,16 @@ if [ "$status" -gt 1 ]; then
     exit 1
 fi
 
+# The list of what the archive has had removed (items deleted for good, in the bin or withdrawn, as hashes without names). It lives
+# in App_Data/ledger, beside the media folder, so that restoring an older backup does not take it back in time; this copy lets a
+# new server that restores the backup start with it too. An archive without one gets an empty file.
+echo "Backing up the list of removals..."
+docker compose run --rm --no-deps -T --entrypoint sh web -c 'cat /app/App_Data/ledger/erasures.jsonl 2>/dev/null || true' > "$partial/erasures.jsonl" \
+    || { echo "The list of removals could not be read. No backup was made." >&2; exit 1; }
+
 # The backup is only kept once it can be read back.
 echo "Checking the backup..."
-(cd "$partial" && sha256 database.dump media.tar > SHA256SUMS)
+(cd "$partial" && sha256 database.dump media.tar erasures.jsonl > SHA256SUMS)
 docker compose exec -T db pg_restore --list < "$partial/database.dump" > /dev/null \
     || { echo "The database dump cannot be read. No backup was made." >&2; exit 1; }
 # tar also exits with 1 when the container did not start at all, which leaves an empty file that reads as an empty archive.

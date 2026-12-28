@@ -32,7 +32,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(
         "ConnectionStrings:Default is not configured. See docs/development.md.");
 
-builder.Services.AddDbContext<CommonageDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddSingleton<ErasureLedgerInterceptor>();
+builder.Services.AddDbContext<CommonageDbContext>((services, options) =>
+    options.UseNpgsql(connectionString).AddInterceptors(services.GetRequiredService<ErasureLedgerInterceptor>()));
 // The database, the media folder, free disk space and the last backup. See Operations/ArchiveHealthChecks.cs.
 builder.Services.AddArchiveHealthChecks();
 // Login keys live in the database, encrypted with COMMONAGE_LOGIN_KEY from outside it. See Security/LoginKeys.cs.
@@ -84,6 +86,14 @@ var storageRoot = Path.GetFullPath(
     builder.Configuration["Storage:RootPath"] ?? Path.Combine("App_Data", "media"), builder.Environment.ContentRootPath);
 builder.Services.AddSingleton<IFileStorage>(new LocalFileStorage(storageRoot));
 builder.Services.AddSingleton(new ImportStaging(storageRoot));
+// What the archive has had removed, kept outside the database and the folder of uploaded files, so that a restore of an older backup
+// can remove it again. In Docker that is App_Data/ledger, beside App_Data/media, which a restore replaces. See Data/ErasureLedger.cs.
+var ledgerFolder = builder.Configuration["Storage:LedgerPath"] is { Length: > 0 } configuredLedger
+    ? Path.GetFullPath(configuredLedger, builder.Environment.ContentRootPath)
+    : Path.GetFileName(storageRoot) == "media"
+        ? Path.Combine(Path.GetDirectoryName(storageRoot)!, "ledger")
+        : Path.Combine(storageRoot, "ledger");
+builder.Services.AddSingleton(new ErasureLedger(ledgerFolder));
 builder.Services.AddScoped<ItemImport>();
 builder.Services.AddScoped<ExportImport>();
 builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection("Uploads"));
@@ -155,6 +165,15 @@ using (var scope = app.Services.CreateScope())
     // and saves operators a manual upgrade step.
     var db = scope.ServiceProvider.GetRequiredService<CommonageDbContext>();
     await db.Database.MigrateAsync();
+    try
+    {
+        await ErasureReplay.RunAsync(app.Services);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        // The archive still starts: refusing to start would take the whole archive down for what the next start can try again.
+        app.Logger.LogError(exception, "Could not repeat the removals in the erasure ledger. Items removed after the backup that was restored may be back.");
+    }
     await LoginKeys.RemoveUnencryptedAsync(db, app.Services.GetRequiredService<LoginKeyStatus>(), app.Logger);
     await AccentFolding.TryUseUnaccentAsync(db, app.Logger);
 
