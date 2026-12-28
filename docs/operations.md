@@ -274,6 +274,18 @@ or email address, including items in the bin. On each item, curators can:
 
 Backups still contain removed data until they are replaced. Delete backups you no longer need.
 
+**Restoring an older backup does not bring removals back.** The archive keeps a list of what has been removed since it was
+started: items, photos, stories and people deleted for good or moved to the bin, and contributions withdrawn. The list holds
+no names or titles, only a hash of each item's number and creation time (or the random name of a photo) and the day, in
+`App_Data/ledger/erasures.jsonl` in the files volume, beside the folder of uploaded files, so that a restore (which replaces the
+database and that folder) leaves it alone. When the app starts it compares the list with the database and deletes again what
+was deleted for good, bins again what was binned and withdraws again what was withdrawn; the activity log says "Removed again what
+had been removed before the archive was restored from a backup" once, and the app's log says how many. Each backup carries a copy
+(`erasures.jsonl`), and a restore adds its lines to the list already on the server, so a new server that restores the backup also
+starts with it. What the list cannot do: it does not know about removals that were never written to it (before this version, or
+when the file could not be written, which the log reports). The files that an old backup brings back with its uploads are deleted
+together with the item or photo the replay deletes.
+
 ## Reading an export
 
 Admins can read the ZIP file of a Commonage export on the page **Read an export into this archive** (linked from Export). The
@@ -355,7 +367,7 @@ scripts/backup.sh                    # writes backups/commonage-<date>-<time>/
 scripts/backup.sh /mnt/usb-disk      # or into another folder
 ```
 
-Each backup folder holds `database.dump` (`pg_dump`), `media.tar` (all originals and previews, but not the zoom pictures, which are made again, nor the staging folder of imports) and `SHA256SUMS`.
+Each backup folder holds `database.dump` (`pg_dump`), `erasures.jsonl` (the list of removals, see [Removing something for good](#personal-data)), `media.tar` (all originals and previews, but not the zoom pictures, which are made again, nor the staging folder of imports) and `SHA256SUMS`.
 A backup is written to a hidden `.partial-commonage-...` folder and renamed only after the dump and the archive have been read back, so a failed
 backup leaves no `commonage-*` folder that could take the place of a good one. The app can keep running during a backup; files that
 change while it is read (an upload arriving) are not an error. The database is saved first, so a photo uploaded meanwhile may be in

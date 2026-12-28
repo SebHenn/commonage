@@ -204,6 +204,11 @@ How these work for the people running an archive is in [operations.md](operation
   update operations.md.
   It reads items 500 at a time and writes `archive.json` and `items.csv` as it goes; keep it that way, nothing may collect
   all items in a list. `ScaleTests` (see the roadmap, M21) times pages and the export with `COMMONAGE_SCALE_ITEMS=50000`.
+- `Data/ErasureLedger.cs` keeps the list of removals that a restore must not undo (see operations.md, "Personal data").
+  `ErasureLedgerInterceptor` writes to it from any `SaveChanges` that deletes, bins, unbins or withdraws an item, photo, story or
+  person, so a new way to remove one of them is noted without a change here; a bulk `ExecuteDelete` or raw SQL would bypass it,
+  so do not use them for these tables. `ErasureReplay` runs at startup after the migrations. A new kind of thing that can be
+  removed and is shown to visitors belongs in both. The ledger is not part of the database: the export leaves it out on purpose.
 - `scripts/backup.sh`, `scripts/restore.sh`, `scripts/update.sh` and their tests are POSIX `sh` and must keep working
   in Git Bash on Windows (`MSYS_NO_PATHCONV=1`, and paths through `cygpath -m` for native programs such as curl).
   Run the restore test with `sh scripts/test-backup-restore.sh`; it uses its own Compose project and ports.

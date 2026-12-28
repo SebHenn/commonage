@@ -94,6 +94,7 @@ public enum AuditAction
     PeopleImported,
     TilesRetried,
     UnclaimedFilesDeleted,
+    ErasureRepeated,
 }
 
 /// <summary>

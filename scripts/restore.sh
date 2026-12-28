@@ -124,6 +124,18 @@ psql_postgres 'ALTER DATABASE commonage_restore RENAME TO commonage' >/dev/null
 phase=done
 db dropdb --username=commonage --if-exists --force commonage_old >/dev/null 2>&1 \
     || warn "the old database (commonage_old) could not be removed; remove it with: docker compose exec db dropdb --username=commonage commonage_old"
+if [ "$database_only" != yes ] && [ -f "$folder/erasures.jsonl" ]; then
+    # What the archive has had removed (items deleted for good, binned or withdrawn) lives outside the database and the files, so it
+    # is still the newer list. The backup's lines are added to it, and when the app starts it removes again whatever the older
+    # database brought back. A backup from before the list existed has no such file.
+    # A line is always ended first, so that a torn last line of one file is not glued to the first line of the other.
+    if ! app_files 'umask 077; mkdir -p /app/App_Data/ledger && { cat; echo; cat /app/App_Data/ledger/erasures.jsonl 2>/dev/null || true; echo; } | grep -v "^$" | sort -u > /app/App_Data/ledger/erasures.new; mv /app/App_Data/ledger/erasures.new /app/App_Data/ledger/erasures.jsonl' \
+        < "$folder/erasures.jsonl"; then
+        # Starting the app now would show whatever was removed after this backup. The app stays stopped.
+        echo "The archive was restored, but the list of removals could not be updated, so the app was NOT started: items removed after this backup was made would be public again. Fix the files volume, then run: docker compose up -d web (docs/operations.md)." >&2
+        exit 1
+    fi
+fi
 if [ "$database_only" = yes ]; then
     echo "Leaving the uploaded files as they are."
 else

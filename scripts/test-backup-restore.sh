@@ -173,4 +173,14 @@ status=$(curl -sS -b "$work/cookies-before.txt" -o "$work/original.jpg" -w '%{ht
 rm -f "$jar"
 case "$(log_in)" in */Admin) ;; *) fail "the admin account was not restored" ;; esac
 
+echo "Restoring the older backup does not bring back an item deleted after it..."
+post "/Admin/Items/Edit/$item" "/Admin/Items/Edit/$item?handler=Delete" --data-urlencode "confirmed=true" >/dev/null
+post /Admin/Bin "/Admin/Bin?handler=DeleteItem&id=$item" --data-urlencode "confirmed=true" >/dev/null
+[ "$(curl -sS -o /dev/null -w '%{http_code}' "$base/items/$item")" = 404 ] || fail "the item was not deleted"
+# The volumes stay, as on a server that restores an old backup: the list of removals is still there and the backup's lines are added.
+sh scripts/restore.sh --yes "$backup"
+wait_for_app
+[ "$(curl -sS -o /dev/null -w '%{http_code}' "$base/items/$item")" = 404 ] || fail "an item deleted after the backup was back after restoring it"
+docker compose logs web | grep -q "removed again" || fail "the app did not say it removed anything again"
+
 echo "Backup and restore work."

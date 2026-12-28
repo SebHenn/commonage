@@ -129,6 +129,7 @@ public static class AuditText
         AuditAction.PreviewRetried => localizer["Asked for a failed preview to be made again"],
         AuditAction.TilesRetried => localizer["Asked for failed zoom pictures to be made again"],
         AuditAction.UnclaimedFilesDeleted => localizer["Deleted stored files that no photo owned any more"],
+        AuditAction.ErasureRepeated => localizer["Removed again what had been removed before the archive was restored from a backup"],
         AuditAction.TagChanged => localizer["Changed the tag"],
         AuditAction.TagsMerged => localizer["Merged two tags into one"],
         AuditAction.TagDeleted => localizer["Deleted the unused tag"],
@@ -167,7 +168,7 @@ public static class AuditText
             or AuditAction.TwoFactorEnabled or AuditAction.TwoFactorDisabled or AuditAction.TwoFactorTurnedOff
             or AuditAction.RecoveryCodesCreated or AuditAction.RecoveryCodeUsed => AuditKind.Accounts,
         AuditAction.ArchiveExported or AuditAction.ArchiveExportedWithPersonalData or AuditAction.SettingsChanged
-            or AuditAction.RestoreTested or AuditAction.ActivityLogShortened or AuditAction.UnclaimedFilesDeleted => AuditKind.Archive,
+            or AuditAction.RestoreTested or AuditAction.ActivityLogShortened or AuditAction.UnclaimedFilesDeleted or AuditAction.ErasureRepeated => AuditKind.Archive,
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Every action needs a kind, for the activity log's filter."),
     };
 
